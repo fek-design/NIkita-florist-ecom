@@ -22,3 +22,13 @@ export function maskEmail(email: string): string {
   if (!name || !domain) return email;
   return `${name[0]}${"•".repeat(Math.max(3, name.length - 1))}@${domain}`;
 }
+
+/** After a save: the shop shows the change at once (vaerksted/opdater). */
+export async function refreshShop(tags: ("shop" | "catalogue")[]) {
+  await fetch("/vaerksted/opdater", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "x-nn-admin": "1", "content-type": "application/json" },
+    body: JSON.stringify({ tags }),
+  }).catch(() => {});
+}

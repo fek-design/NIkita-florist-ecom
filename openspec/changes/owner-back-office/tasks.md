@@ -18,8 +18,8 @@
 ## 3. Shop details
 
 - [x] 3.1 `GET /shop`, `PUT /admin/shop` with the change email; the login-email change with a fresh passkey and a code to the new address; verify with route tests — *30 Nov: `GET /shop` (no "orders go to"), `GET/PUT /vaerksted/shop` with the change email, login-email change behind a fresh passkey (`/vaerksted/auth/passkey/confirm`) and a code to the new address, notice to the old; emails read the details and slips go to "orders go to"; `OWNER_EMAIL` retired; 8 route and email tests*
-- [ ] 3.2 Storefront and emails read the details (footer, Besøg Nikita, order pages, emails); remove the constants; verify that a changed phone number appears everywhere without a deploy
-- [ ] 3.3 "Butiksoplysninger" screen; verify at 390 px
+- [x] 3.2 Storefront and emails read the details (footer, Besøg Nikita, order pages, emails); remove the constants; verify that a changed phone number appears everywhere without a deploy — *30 Nov: footer, front page, occasion page, order page and error page read her details (server fetch with a `shop` cache tag, passed to client components as props); the constants are gone. Saving in the back office clears the tags and marks the shop's pages for a fresh render (`/vaerksted/opdater`), because the tag alone left the front page one visit behind. Checked: a changed phone shows on the front page on the first visit after saving*
+- [x] 3.3 "Butiksoplysninger" screen; verify at 390 px — *30 Nov: "Butiksoplysninger" (Polaris settings form: grouped fields, one save) with the login-email change (new address, Face ID, code to the new address); reached through a fourth tab "Mere" (DD-46, a proposal for Felix). Checked at 390 px: save, notice mail to the login address, shop updated at once*
 
 ## 4. I dag and the order
 

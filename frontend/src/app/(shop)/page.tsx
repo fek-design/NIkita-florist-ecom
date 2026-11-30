@@ -6,7 +6,8 @@ import { Photo } from "@/components/photo";
 import { getDeliveryRules, getOccasions } from "@/lib/catalog";
 import { kroner } from "@/lib/format";
 import { openingHoursInWords } from "@/lib/opening-hours";
-import { SHOP } from "@/lib/shop";
+import { phoneHref, shopAddress } from "@/lib/shop";
+import { getShop } from "@/lib/shop-server";
 import { HERO_STAND_IN, VISIT_STAND_IN } from "@/lib/stand-ins";
 import styles from "./page.module.css";
 
@@ -30,7 +31,8 @@ export default async function Home() {
   // orders to rank by, the owner's order stands in (DD-04, DD-13).
   const featured = occasions[0];
   const topFour = occasions.slice(0, 4);
-  const address = `${SHOP.street}, ${SHOP.postcode} ${SHOP.town}`;
+  const shop = await getShop();
+  const address = shopAddress(shop);
 
   return (
     <>
@@ -98,8 +100,8 @@ export default async function Home() {
           <p className="muted">
             Butikken og værkstedet ligger i Tuse, lidt uden for Holbæk. Her kan
             du hente din bestilling på det tidspunkt, du har valgt, eller ringe
-            på <a href={SHOP.phoneHref}>{SHOP.phone}</a> og høre om en buket til
-            en særlig lejlighed.
+            på <a href={phoneHref(shop.phone)}>{shop.phone}</a> og høre om en
+            buket til en særlig lejlighed.
           </p>
           <a
             className={styles.address}

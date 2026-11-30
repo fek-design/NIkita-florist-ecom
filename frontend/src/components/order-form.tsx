@@ -26,7 +26,7 @@ import {
   weekdaysInWords,
 } from "@/lib/dates";
 import { kroner } from "@/lib/format";
-import { SHOP } from "@/lib/shop";
+import { DELIVERY_AREA, type Shop } from "@/lib/shop";
 import { standInFor } from "@/lib/stand-ins";
 import styles from "./order-form.module.css";
 
@@ -52,9 +52,11 @@ type Slot = { hour: number; label: string; available: boolean };
 export function OrderForm({
   occasion,
   rules,
+  shop,
 }: {
   occasion: OccasionDetail;
   rules: DeliveryRules | null;
+  shop: Shop;
 }) {
   const [tier, setTier] = useState<Tier>("mellem");
   const [fulfilment, setFulfilment] = useState<"delivery" | "pickup">(
@@ -329,8 +331,8 @@ export function OrderForm({
         {rules && (
           <p className={`muted ${styles.facts}`}>
             {fulfilment === "delivery"
-              ? `Vi leverer i ${SHOP.deliveryArea} ${weekdaysInWords(rules.deliveryWeekdays)} for ${kroner(rules.deliveryFeeOere)}${rules.pickupEnabled ? ` Du kan også hente gratis i butikken i ${SHOP.town}.` : ""}`
-              : `Hent gratis i butikken på ${SHOP.street}, ${SHOP.postcode} ${SHOP.town}. Vælg dag og tidspunkt, så er buketten klar, når du kommer.`}
+              ? `Vi leverer i ${DELIVERY_AREA} ${weekdaysInWords(rules.deliveryWeekdays)} for ${kroner(rules.deliveryFeeOere)}${rules.pickupEnabled ? ` Du kan også hente gratis i butikken i ${shop.town}.` : ""}`
+              : `Hent gratis i butikken på ${shop.street}, ${shop.postcode} ${shop.town}. Vælg dag og tidspunkt, så er buketten klar, når du kommer.`}
             {rules.placeholder && <em> · Eksempel</em>}
           </p>
         )}
@@ -411,7 +413,7 @@ export function OrderForm({
                 className={styles.secondary}
                 onClick={() => setFulfilment("pickup")}
               >
-                Hent i butikken i {SHOP.town} i stedet
+                Hent i butikken i {shop.town} i stedet
               </button>
             )}
           </div>

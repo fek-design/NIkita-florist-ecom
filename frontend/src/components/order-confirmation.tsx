@@ -9,7 +9,7 @@ import { CheckIcon } from "@/components/icons";
 import { clearCart, getCart } from "@/lib/cart-store";
 import { longDate } from "@/lib/dates";
 import { kroner } from "@/lib/format";
-import { SHOP } from "@/lib/shop";
+import { phoneHref, type Shop } from "@/lib/shop";
 import { TIER_NAME } from "@/lib/use-cart";
 import form from "./order-form.module.css";
 import styles from "./order-confirmation.module.css";
@@ -54,7 +54,13 @@ const NOT_HOME = {
   call_buyer: "Er ingen hjemme, ringer vi til dig.",
 };
 
-export function OrderConfirmation({ token }: { token: string }) {
+export function OrderConfirmation({
+  token,
+  shop,
+}: {
+  token: string;
+  shop: Shop;
+}) {
   const [state, setState] = useState<State>({ kind: "loading" });
 
   useEffect(() => {
@@ -97,7 +103,7 @@ export function OrderConfirmation({ token }: { token: string }) {
     return (
       <div className={styles.page}>
         <h1>Vi kan ikke finde ordren</h1>
-        <p>Tjek linket i din bekræftelse, eller ring til os på {SHOP.phone}.</p>
+        <p>Tjek linket i din bekræftelse, eller ring til os på {shop.phone}.</p>
         <Link href="/" className={form.secondary}>
           Tilbage til forsiden
         </Link>
@@ -174,7 +180,7 @@ export function OrderConfirmation({ token }: { token: string }) {
             </li>
           ) : (
             <li>
-              Du kan hente den i butikken, {SHOP.street}, {SHOP.town}, {day} kl.{" "}
+              Du kan hente den i butikken, {shop.street}, {shop.town}, {day} kl.{" "}
               {order.pickupSlot}.
             </li>
           )}
@@ -196,8 +202,9 @@ export function OrderConfirmation({ token }: { token: string }) {
       </section>
 
       <p>
-        Spørgsmål? Ring til Nikita på <a href={SHOP.phoneHref}>{SHOP.phone}</a>{" "}
-        eller skriv til <a href={`mailto:${SHOP.email}`}>{SHOP.email}</a>.
+        Spørgsmål? Ring til Nikita på{" "}
+        <a href={phoneHref(shop.phone)}>{shop.phone}</a> eller skriv til{" "}
+        <a href={`mailto:${shop.email}`}>{shop.email}</a>.
       </p>
       <Link href="/" className={form.secondary}>
         Tilbage til forsiden

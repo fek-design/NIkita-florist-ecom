@@ -5,6 +5,7 @@ import { OrderForm } from "@/components/order-form";
 import { Photo } from "@/components/photo";
 import { getDeliveryRules, getOccasion } from "@/lib/catalog";
 import { standInFor } from "@/lib/stand-ins";
+import { getShop } from "@/lib/shop-server";
 import { siteUrl } from "@/env";
 import styles from "./page.module.css";
 
@@ -37,9 +38,10 @@ export default function OccasionPage({
 }
 
 async function Occasion({ slug }: { slug: string }) {
-  const [occasion, rules] = await Promise.all([
+  const [occasion, rules, shop] = await Promise.all([
     getOccasion(slug),
     getDeliveryRules(),
+    getShop(),
   ]);
   if (!occasion) notFound();
   const own = occasion.photos.find((p) => p.role === "main");
@@ -56,7 +58,7 @@ async function Occasion({ slug }: { slug: string }) {
         </p>
         {occasion.soldOut && <p className={styles.soldOut}>Udsolgt lige nu</p>}
       </div>
-      <OrderForm occasion={occasion} rules={rules} />
+      <OrderForm occasion={occasion} rules={rules} shop={shop} />
     </article>
   );
 }

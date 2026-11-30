@@ -1,4 +1,4 @@
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { backendFetch } from "@/lib/backend";
 
 export type OccasionSummary = {
@@ -31,6 +31,8 @@ export async function getOccasions(): Promise<OccasionSummary[]> {
 async function fetchOccasions(): Promise<OccasionSummary[]> {
   "use cache";
   cacheLife("minutes");
+  // Cleared at once when she changes the catalogue (vaerksted/opdater).
+  cacheTag("catalogue");
   const res = await backendFetch("/occasions");
   if (!res.ok) throw new Error(`occasions: ${res.status}`);
   return ((await res.json()) as { occasions: OccasionSummary[] }).occasions;
@@ -69,6 +71,8 @@ export async function getOccasion(
 ): Promise<OccasionDetail | null> {
   "use cache";
   cacheLife("minutes");
+  // Cleared at once when she changes the catalogue (vaerksted/opdater).
+  cacheTag("catalogue");
   const res = await backendFetch(`/occasions/${encodeURIComponent(slug)}`);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`occasion ${slug}: ${res.status}`);
@@ -101,6 +105,8 @@ export async function getDeliveryRules(): Promise<DeliveryRules | null> {
 async function fetchDeliveryRules(): Promise<DeliveryRules> {
   "use cache";
   cacheLife("minutes");
+  // Cleared at once when she changes the catalogue (vaerksted/opdater).
+  cacheTag("catalogue");
   const res = await backendFetch("/delivery");
   if (!res.ok) throw new Error(`delivery: ${res.status}`);
   return (await res.json()) as DeliveryRules;

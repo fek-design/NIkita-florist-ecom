@@ -1,18 +1,39 @@
-// The shop's public details, in one place so they are identical everywhere
-// (P10: same name, address and phone on every page). From the owner via
-// Felix, 21 Nov; already public online.
-export const SHOP = {
+// The shop's public details as the website uses them (DD-44). They come from
+// the database through `getShop()` in `shop-server.ts`; this file holds only
+// the type, the fallback and helpers, so client components can import it.
+
+export type Shop = {
+  name: string;
+  street: string;
+  postcode: string;
+  town: string;
+  phone: string;
+  email: string;
+  cvr: string | null;
+  facebookUrl: string | null;
+};
+
+/** Shown when the backend cannot be reached (as when CI builds without one). */
+export const FALLBACK_SHOP: Shop = {
   name: "Nikita Nielsen",
   street: "Tuse Byvej 94",
   postcode: "4300",
   town: "Tuse",
   phone: "+45 28 25 74 13",
-  /** The delivery area in words (owner interview, 16 Nov). */
-  deliveryArea: "Holbæk og omegn",
-  phoneHref: "tel:+4528257413",
   email: "Nikita_nielsen@hotmail.com",
-  /** Placeholder: the page address is not known yet (hand-over sheet). */
-  facebookUrl: null as string | null,
-  /** Placeholder: the owner has not supplied the CVR number yet. */
-  cvr: null as string | null,
-} as const;
+  cvr: null,
+  facebookUrl: null,
+};
+
+/** The delivery area in words (owner interview, 16 Nov); not hers to edit. */
+export const DELIVERY_AREA = "Holbæk og omegn";
+
+/** "+45 28 25 74 13" → "tel:+4528257413" */
+export function phoneHref(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
+
+/** "Tuse Byvej 94, 4300 Tuse" */
+export function shopAddress(shop: Shop): string {
+  return `${shop.street}, ${shop.postcode} ${shop.town}`;
+}

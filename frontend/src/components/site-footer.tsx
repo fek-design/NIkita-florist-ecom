@@ -12,7 +12,8 @@ import {
   MobilePayMark,
   VisaMark,
 } from "@/components/payment-marks";
-import { SHOP } from "@/lib/shop";
+import { phoneHref, shopAddress } from "@/lib/shop";
+import { getShop } from "@/lib/shop-server";
 import styles from "./site-footer.module.css";
 
 /**
@@ -23,8 +24,9 @@ import styles from "./site-footer.module.css";
  * both (DD-36). The phone keeps one column: a 390 px screen has no room
  * for the logo beside the email address (found with footer variant A).
  */
-export function SiteFooter() {
-  const address = `${SHOP.street}, ${SHOP.postcode} ${SHOP.town}`;
+export async function SiteFooter() {
+  const shop = await getShop();
+  const address = shopAddress(shop);
   return (
     <footer className={styles.footer} id="kontakt">
       <Image
@@ -39,13 +41,13 @@ export function SiteFooter() {
         <h2 className={styles.heading}>Kontakt</h2>
         <ul className={styles.list}>
           <li>
-            <a className={styles.row} href={`mailto:${SHOP.email}`}>
-              <EnvelopeIcon /> {SHOP.email}
+            <a className={styles.row} href={`mailto:${shop.email}`}>
+              <EnvelopeIcon /> {shop.email}
             </a>
           </li>
           <li>
-            <a className={styles.row} href={SHOP.phoneHref}>
-              <PhoneIcon /> {SHOP.phone}
+            <a className={styles.row} href={phoneHref(shop.phone)}>
+              <PhoneIcon /> {shop.phone}
             </a>
           </li>
           <li>
@@ -57,8 +59,8 @@ export function SiteFooter() {
             </a>
           </li>
           <li>
-            {SHOP.facebookUrl ? (
-              <a className={styles.row} href={SHOP.facebookUrl}>
+            {shop.facebookUrl ? (
+              <a className={styles.row} href={shop.facebookUrl}>
                 <FacebookLogoIcon /> Facebook
               </a>
             ) : (
@@ -71,8 +73,8 @@ export function SiteFooter() {
         </ul>
         <div className={styles.legal}>
           <p>
-            {SHOP.cvr ? (
-              `CVR-nr. ${SHOP.cvr}`
+            {shop.cvr ? (
+              `CVR-nr. ${shop.cvr}`
             ) : (
               <>
                 CVR-nr. <span className={styles.placeholder}>(følger)</span>

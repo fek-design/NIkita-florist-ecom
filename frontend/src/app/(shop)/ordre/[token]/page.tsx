@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { OrderConfirmation } from "@/components/order-confirmation";
+import { getShop } from "@/lib/shop-server";
 
 export const metadata: Metadata = {
   title: "Tak for din bestilling · Nikita Nielsen",
@@ -11,8 +12,8 @@ export const metadata: Metadata = {
 export default function OrderPage({ params }: PageProps<"/ordre/[token]">) {
   return (
     <Suspense fallback={null}>
-      {params.then(({ token }) => (
-        <OrderConfirmation token={token} />
+      {params.then(async ({ token }) => (
+        <OrderConfirmation token={token} shop={await getShop()} />
       ))}
     </Suspense>
   );

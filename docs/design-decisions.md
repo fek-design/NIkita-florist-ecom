@@ -307,3 +307,9 @@ Rejected: constants in code (two copies, a deploy per change); environment varia
 Date: 2026-11-30 · Principles: DD-23, D-012 (backups), D-013 (few suppliers) · Evidence grade: C (Felix's call)
 Decision: She takes or picks a photo in "Ret anledning"; the phone shrinks it before upload; it is stored in the database, so it is in the backup and moves with the shop. Stand-ins stay until her own are uploaded (photo day 7 Dec).
 Rejected: Felix putting photos in as files (a deploy per photo; Felix: "I know it will come"); Vercel Blob (outside the backup, one more thing to move); Cloudinary (a supplier); links to Instagram (they expire).
+
+### DD-46 A fourth tab, "Mere" (proposal for Felix)
+Date: 2026-11-30 · Principles: P1 (thumb reach), P11 · Evidence grade: C (the standard "More" tab on phones; Polaris allows up to five tabs)
+Decision, proposed: B2's tab bar (I dag, Anledninger, Levering) gets a fourth tab, "Mere", holding Salg, Butiksoplysninger and Log ud, which had no place in it. Built so the screens can be reached; **marked as Claude's proposal**, not yet reviewed by Felix.
+Rejected: five tabs (Salg and Butiksoplysninger each a tab; crowded at 390 px for screens she rarely opens); a menu button in the top bar (a second navigation pattern beside the tabs).
+Test: in the owner's first week, does she find Salg without help?
