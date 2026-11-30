@@ -71,6 +71,13 @@
       "when": 1795782507315,
       "tag": "0009_card_price_and_wish",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796040751895,
+      "tag": "0010_owner_back_office",
+      "breakpoints": true
     }
   ]
 }

@@ -29,6 +29,8 @@ export const seedOccasions: {
   prices: Record<Tier, number>;
   /** Set where the position must not follow the list (added later). */
   sortOrder?: number;
+  /** Deliveries count against the funeral limit (DD-43). */
+  isFuneral?: boolean;
 }[] = [
   {
     slug: "fodselsdag",
@@ -41,6 +43,7 @@ export const seedOccasions: {
     name: "Bisættelse",
     intro: "Blomster til bisættelse og begravelse i tre størrelser.",
     prices: { lille: 300, mellem: 400, stor: 550 },
+    isFuneral: true,
   },
   {
     slug: "bare-fordi",
@@ -107,6 +110,7 @@ export async function seed(db: Db) {
         intro: o.intro,
         description: commonDescription,
         sortOrder: o.sortOrder ?? (i + 1) * 10,
+        isFuneral: o.isFuneral ?? false,
       })),
     )
     .onConflictDoNothing({ target: occasions.slug });

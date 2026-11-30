@@ -5,6 +5,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  customType,
   char,
   check,
   date,
@@ -20,6 +21,13 @@ import {
   timestamp,
   unique,
 } from "drizzle-orm/pg-core";
+
+/** Raw bytes, for photos stored with the shop's data (DD-45). */
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType() {
+    return "bytea";
+  },
+});
 
 /** Postgres orders enum values as declared, so lille < mellem < stor. */
 export const tier = pgEnum("tier", ["lille", "mellem", "stor"]);
@@ -38,6 +46,8 @@ export const occasions = pgTable(
     sortOrder: integer().notNull().default(0),
     isVisible: boolean().notNull().default(true),
     isSoldOut: boolean().notNull().default(false),
+    /** Its deliveries count against the funeral limit (DD-43). */
+    isFuneral: boolean().notNull().default(false),
     isPlaceholder: boolean().notNull().default(true),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -75,7 +85,31 @@ export const occasionPhotos = pgTable("occasion_photos", {
   alt: text().notNull(),
   role: photoRole().notNull(),
   sortOrder: integer().notNull().default(0),
+  /** Set when the photo was uploaded in the back office (DD-45). */
+  fileId: integer().references(() => photoFiles.id, { onDelete: "set null" }),
 });
+
+/** Uploaded photos, stored with the shop's data so they are backed up and
+ * move with it (DD-45). At most 1 MB each; resized on the phone first. */
+export const photoFiles = pgTable(
+  "photo_files",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    data: bytea().notNull(),
+    contentType: text().notNull(),
+    width: integer().notNull(),
+    height: integer().notNull(),
+    byteSize: integer().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("photo_files_size", sql`${t.byteSize} between 1 and 1048576`),
+    check(
+      "photo_files_type",
+      sql`${t.contentType} in ('image/jpeg', 'image/png', 'image/webp')`,
+    ),
+  ],
+);
 
 export const deliveryPostcodes = pgTable(
   "delivery_postcodes",
@@ -104,8 +138,14 @@ export const shopSettings = pgTable(
     sameDayCutoff: time().notNull(),
     /** ISO weekdays with delivery: 1 = Monday ... 7 = Sunday. */
     deliveryWeekdays: integer().array().notNull(),
-    /** Orders accepted per day. Internal: never sent to the storefront. */
+    /** Ordinary deliveries per day (DD-43). Internal: never sent out. */
     dailyCapacity: integer().notNull(),
+    /** Funeral deliveries per day, counted apart (DD-43). Internal. */
+    funeralCapacity: integer().notNull().default(10),
+    /** The occasion the front page recommends; none = the first (DD-23). */
+    featuredOccasionId: integer().references(() => occasions.id, {
+      onDelete: "set null",
+    }),
     /** Pickups the owner can have ready per one-hour slot (DD-18). Internal. */
     pickupsPerSlot: smallint().notNull().default(4),
     pickupEnabled: boolean().notNull().default(true),
@@ -151,6 +191,8 @@ export const paymentState = pgEnum("payment_state", [
   "paid",
   "expired",
   "refunded",
+  /** Phone orders, paid when picked up (DD-21). */
+  "unpaid",
 ]);
 
 /** How it is paid: online through Stripe, at pickup, or already in the shop. */
@@ -329,4 +371,108 @@ export const emailOutbox = pgTable(
     sentAt: timestamp({ withTimezone: true }),
   },
   (t) => [unique("email_outbox_one_per_kind").on(t.orderId, t.kind)],
+);
+
+/** The one owner account (one user, interview 16 Nov). */
+export const owner = pgTable(
+  "owner",
+  {
+    id: smallint().primaryKey().default(1),
+    /** Where the fallback sign-in code goes (DD-41). */
+    loginEmail: text().notNull(),
+    /** scrypt, as "salt:hash" in hex. */
+    passwordHash: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check("owner_single_row", sql`${t.id} = 1`)],
+);
+
+/** Her passkeys, one per device or password manager (DD-20). */
+export const passkeys = pgTable("passkeys", {
+  /** The credential id, base64url. */
+  id: text().primaryKey(),
+  publicKey: bytea().notNull(),
+  counter: integer().notNull().default(0),
+  transports: text().array().notNull().default(sql`'{}'::text[]`),
+  name: text().notNull().default(""),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  lastUsedAt: timestamp({ withTimezone: true }),
+});
+
+export const codePurpose = pgEnum("code_purpose", ["sign_in", "email_change"]);
+
+/** Six-digit codes by email: 10 minutes, one use, five tries (DD-41). */
+export const loginCodes = pgTable("login_codes", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  purpose: codePurpose().notNull(),
+  codeHash: text().notNull(),
+  /** For an email change: the address the code was sent to. */
+  newEmail: text(),
+  attempts: smallint().notNull().default(0),
+  expiresAt: timestamp({ withTimezone: true }).notNull(),
+  usedAt: timestamp({ withTimezone: true }),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+/** WebAuthn challenges between "options" and "verify", short-lived. */
+export const authChallenges = pgTable("auth_challenges", {
+  challenge: text().primaryKey(),
+  purpose: text().notNull(),
+  expiresAt: timestamp({ withTimezone: true }).notNull(),
+});
+
+/** Signed-in devices: only a hash of the cookie's token is stored. */
+export const sessions = pgTable("sessions", {
+  tokenHash: text().primaryKey(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  lastSeenAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp({ withTimezone: true }).notNull(),
+  /** Last time the owner proved herself with a passkey (for sensitive changes). */
+  passkeyAt: timestamp({ withTimezone: true }),
+});
+
+/** The shop's public details and where orders go, in one place (DD-44). */
+export const shopDetails = pgTable(
+  "shop_details",
+  {
+    id: smallint().primaryKey().default(1),
+    name: text().notNull(),
+    street: text().notNull(),
+    postcode: char({ length: 4 }).notNull(),
+    town: text().notNull(),
+    phone: text().notNull(),
+    email: text().notNull(),
+    cvr: text(),
+    facebookUrl: text(),
+    /** Where order slips are emailed; may be a printer's address. */
+    ordersEmail: text().notNull(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check("shop_details_single_row", sql`${t.id} = 1`)],
+);
+
+export const printKind = pgEnum("print_kind", ["slip", "copy", "morning"]);
+
+/** Work for the shop's receipt printer, fetched by Star CloudPRNT (DD-42). */
+export const printJobs = pgTable(
+  "print_jobs",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    kind: printKind().notNull(),
+    orderId: integer().references(() => orders.id, { onDelete: "cascade" }),
+    /** The day a morning sheet is for. */
+    forDate: date(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    /** Handed to the printer and not yet confirmed. */
+    sentAt: timestamp({ withTimezone: true }),
+    printedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [
+    index("print_jobs_waiting_idx").on(t.printedAt, t.createdAt),
+    check(
+      "print_jobs_has_subject",
+      sql`(${t.kind} = 'morning') = (${t.forDate} is not null and ${t.orderId} is null)`,
+    ),
+  ],
 );

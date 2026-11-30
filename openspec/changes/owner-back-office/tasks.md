@@ -6,7 +6,7 @@
 
 ## 1. Data
 
-- [ ] 1.1 Migrations: `owner`, `passkeys`, `login_codes`, `sessions`; `shop_details` seeded from today's constants; `photo_files`; `print_jobs`; `shop_settings.funeral_capacity` (10) and `featured_occasion_id`; `occasions.is_funeral` (Bisættelse true); verify on the local database and in the test database
+- [x] 1.1 Migrations: `owner`, `passkeys`, `login_codes`, `sessions`; `shop_details` seeded from today's constants; `photo_files`; `print_jobs`; `shop_settings.funeral_capacity` (10) and `featured_occasion_id`; `occasions.is_funeral` (Bisættelse true); verify on the local database and in the test database — *30 Nov: migration 0010 (owner, passkeys, login codes, challenges, sessions, shop details seeded from the constants, photo files, print jobs, funeral limit 10, featured occasion, `is_funeral`, payment state `unpaid` for phone orders); applied locally, 165 tests pass*
 
 ## 2. Sign-in
 
