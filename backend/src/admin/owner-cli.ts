@@ -28,7 +28,11 @@ function ask(question: string, hidden = false): Promise<string> {
 }
 
 const email = await ask("Ejerens login-e-mail: ");
-if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+// A real address needs a dot in the domain; locally "navn@localhost" is
+// allowed too, since Mailpit catches every mail there anyway.
+const local =
+  process.env.NODE_ENV !== "production" && /^[^\s@]+@localhost$/.test(email);
+if (!local && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
   console.error("Det ligner ikke en e-mail. Intet er ændret.");
   process.exit(1);
 }
