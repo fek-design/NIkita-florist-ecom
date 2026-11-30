@@ -1,0 +1,16 @@
+// Server side: who is signed in, from the session cookie the browser sent.
+import { cookies } from "next/headers";
+import { backendFetch } from "@/lib/backend";
+
+export type Owner = { email: string; passkeys: number };
+
+export async function currentOwner(): Promise<Owner | null> {
+  const cookie = (await cookies()).toString();
+  if (!cookie.includes("nn_admin=")) return null;
+  try {
+    const res = await backendFetch("/admin/auth/me", { headers: { cookie } });
+    return res.ok ? ((await res.json()) as Owner) : null;
+  } catch {
+    return null;
+  }
+}

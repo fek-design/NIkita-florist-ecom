@@ -31,3 +31,11 @@ See design.md and the decision log entries of 30 Nov. Each cites a principle or 
 
 - The Star model and the shop's network.
 - The shop's own domain (passkeys must be added again on it).
+
+## Build log
+
+- **Data (30 Nov).** Migration 0010; phone orders needed their own payment state (`unpaid`), because `pending` means "being paid through Stripe, with a hold".
+- **Sign-in (30 Nov).** Backend: password and code by email, passkeys with `@simplewebauthn`, 30-day sessions as a hash of an HttpOnly cookie, an own header on every change against cross-site requests, three codes per 15 minutes, five tries per code. The route tests found that a made-up passkey answer without a challenge crashed the route; now refused. Frontend: B1 and B1b from the frame, with DD-41's wording. The shop pages moved into a `(shop)` route group so the back office has no shop header; an unknown address now answers 404 instead of 200 as a side effect.
+  - *Browser check with a virtual authenticator:* the whole sequence works (code, add Face ID, sign out, Face ID). Two slips caught on the way: the "Face ID er sat op" message vanished at once (a page refresh removed its panel); and the six code boxes, first drawn as a background pattern and then by letter spacing, drifted and scrolled in the browser. Now one invisible field with six boxes that display the digits.
+  - *A temporary local owner* (`ejer@localhost`, a throwaway password) was inserted for the checks; Felix replaces it with `npm run owner:create -w backend`.
+  - *Raised, not built:* "Glemt adgangskoden?" from the frame. A reset by email would make her mailbox the only key; to decide with Felix.

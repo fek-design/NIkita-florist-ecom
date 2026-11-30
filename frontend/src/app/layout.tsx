@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { siteUrl } from "@/env";
 import localFont from "next/font/local";
 import "./globals.css";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 
 // Brand fonts, self-hosted subsets from ref/brand/fonts (no requests to
 // Google; P7 and GDPR). Both are variable fonts limited to weights 400–700.
@@ -30,14 +28,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="da" className={`${ancizarSerif.variable} ${inter.variable}`}>
-      <body>
-        <a href="#indhold" className="skip-link">
-          Gå til indhold
-        </a>
-        <SiteHeader />
-        <main id="indhold">{children}</main>
-        <SiteFooter />
-      </body>
+      {/* The shop's header and footer live in (shop)/layout.tsx; the back
+          office under /admin has its own (change owner-back-office). */}
+      <body>{children}</body>
     </html>
   );
 }

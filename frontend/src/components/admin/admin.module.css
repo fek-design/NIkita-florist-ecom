@@ -1,0 +1,189 @@
+/* The back office: the shop's brand at phone size, one column (spec
+   back-office "Usable on a phone": 390 px, 44 px targets, no hover-only). */
+.shell {
+  min-height: 100svh;
+  background: var(--color-bg);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-3) var(--grid-margin) var(--space-6);
+}
+
+.centred {
+  align-items: stretch;
+  text-align: center;
+}
+
+.logo {
+  align-self: center;
+  width: 120px;
+  height: auto;
+}
+
+.title {
+  font-size: var(--text-2xl);
+}
+
+.note {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.divider {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  text-align: left;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.label {
+  font-weight: var(--weight-semibold);
+}
+
+/* 16 px so iPhones do not zoom in on focus (brand guide). */
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid var(--sand);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-base);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.primary,
+.secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.secondary {
+  border: 1px solid var(--ink);
+  background: none;
+  color: var(--color-text);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.link {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.error {
+  color: var(--color-error);
+  font-weight: var(--weight-semibold);
+}
+
+/* B1b: six boxes that show what is typed into one invisible field on top.
+   The field keeps the phone's "fill in code from mail", the keyboard and
+   screen readers; the boxes only display the digits. */
+.codeWrap {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-self: center;
+}
+
+.codeWrap span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 56px;
+  border: 1px solid var(--sand);
+  border-radius: 4px;
+  background: var(--paper);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The next box to fill, while the field has focus. */
+.codeWrap:focus-within span[data-next] {
+  border: 2px solid var(--ink);
+}
+
+.code {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+  opacity: 0.01;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: 4px;
+  background: var(--linen);
+  color: var(--ink);
+}

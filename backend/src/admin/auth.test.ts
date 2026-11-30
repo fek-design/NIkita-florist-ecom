@@ -140,6 +140,18 @@ describe("password and email code", () => {
 });
 
 describe("sessions", () => {
+  it('ends with the browser when "Husk mig" is off', async () => {
+    await post("/admin/auth/password", {
+      email: "nikita@eksempel.dk",
+      password: "rigtig-lang-kode",
+    });
+    const res = await post("/admin/auth/code", {
+      code: lastCode(),
+      remember: false,
+    });
+    expect(String(res.headers["set-cookie"])).not.toContain("Max-Age");
+  });
+
   it("answers 401 without a session (spec: not signed in)", async () => {
     const res = await app.inject({ method: "GET", url: "/admin/auth/me" });
     expect(res.statusCode).toBe(401);

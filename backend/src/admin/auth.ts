@@ -63,9 +63,15 @@ function cookieFrom(request: FastifyRequest): string | null {
   return null;
 }
 
-function sessionCookie(token: string, frontendUrl: string, maxAge: number) {
+/** maxAge null: a cookie that ends when the browser closes ("Husk mig" off). */
+function sessionCookie(
+  token: string,
+  frontendUrl: string,
+  maxAge: number | null,
+) {
   const secure = frontendUrl.startsWith("https://") ? "; Secure" : "";
-  return `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+  const age = maxAge === null ? "" : `; Max-Age=${maxAge}`;
+  return `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax${age}${secure}`;
 }
 
 /**
@@ -117,6 +123,7 @@ async function startSession(
   options: AuthOptions,
   at: Date,
   viaPasskey: boolean,
+  remember = true,
 ) {
   const token = newToken();
   await db.insert(sessions).values({
@@ -128,7 +135,11 @@ async function startSession(
   });
   reply.header(
     "Set-Cookie",
-    sessionCookie(token, options.frontendUrl, SESSION_DAYS * 86_400),
+    sessionCookie(
+      token,
+      options.frontendUrl,
+      remember ? SESSION_DAYS * 86_400 : null,
+    ),
   );
 }
 
@@ -314,7 +325,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
     },
   );
 
-  app.post<{ Body: { code: string } }>(
+  app.post<{ Body: { code: string; remember?: boolean } }>(
     "/admin/auth/code",
     {
       schema: {
@@ -322,7 +333,10 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
           type: "object",
           required: ["code"],
           additionalProperties: false,
-          properties: { code: { type: "string", maxLength: 12 } },
+          properties: {
+            code: { type: "string", maxLength: 12 },
+            remember: { type: "boolean" },
+          },
         },
       },
     },
@@ -332,7 +346,14 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
       const at = now();
       const row = await useCode(db(), "sign_in", request.body.code.trim(), at);
       if (!row) return reply.code(401).send({ error: "wrong or expired code" });
-      await startSession(db(), reply, options, at, false);
+      await startSession(
+        db(),
+        reply,
+        options,
+        at,
+        false,
+        request.body.remember !== false,
+      );
       return reply.send({ signedIn: true });
     },
   );
@@ -349,54 +370,61 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
     return reply.send(opts);
   });
 
-  app.post<{ Body: AuthenticationResponseJSON }>(
-    "/admin/auth/passkey/verify",
-    async (request, reply) => {
-      if (!fromOwnPage(request))
-        return reply.code(403).send({ error: "missing header" });
-      const at = now();
-      const response = request.body;
-      const challenge = await takeChallenge(
-        db(),
-        response?.response?.clientDataJSON ?? "",
-        "sign_in",
-        at,
-      );
-      const [key] = response?.id
-        ? await db().select().from(passkeys).where(eq(passkeys.id, response.id))
-        : [];
-      if (!challenge || !key)
-        return reply.code(401).send({ error: "unknown passkey" });
-      try {
-        const result = await verifyAuthenticationResponse({
-          response,
-          expectedChallenge: challenge,
-          expectedOrigin: origin,
-          expectedRPID: rpID,
-          requireUserVerification: true,
-          credential: {
-            id: key.id,
-            publicKey: new Uint8Array(key.publicKey),
-            counter: key.counter,
-            transports: key.transports,
-          },
-        });
-        if (!result.verified) throw new Error("not verified");
-        await db()
-          .update(passkeys)
-          .set({
-            counter: result.authenticationInfo.newCounter,
-            lastUsedAt: at,
-          })
-          .where(eq(passkeys.id, key.id));
-      } catch (error) {
-        request.log.warn({ err: error }, "passkey sign-in refused");
-        return reply.code(401).send({ error: "passkey not accepted" });
-      }
-      await startSession(db(), reply, options, at, true);
-      return reply.send({ signedIn: true });
-    },
-  );
+  app.post<{
+    Body: AuthenticationResponseJSON;
+    Querystring: { remember?: string };
+  }>("/admin/auth/passkey/verify", async (request, reply) => {
+    if (!fromOwnPage(request))
+      return reply.code(403).send({ error: "missing header" });
+    const at = now();
+    const response = request.body;
+    const challenge = await takeChallenge(
+      db(),
+      response?.response?.clientDataJSON ?? "",
+      "sign_in",
+      at,
+    );
+    const [key] = response?.id
+      ? await db().select().from(passkeys).where(eq(passkeys.id, response.id))
+      : [];
+    if (!challenge || !key)
+      return reply.code(401).send({ error: "unknown passkey" });
+    try {
+      const result = await verifyAuthenticationResponse({
+        response,
+        expectedChallenge: challenge,
+        expectedOrigin: origin,
+        expectedRPID: rpID,
+        requireUserVerification: true,
+        credential: {
+          id: key.id,
+          publicKey: new Uint8Array(key.publicKey),
+          counter: key.counter,
+          transports: key.transports,
+        },
+      });
+      if (!result.verified) throw new Error("not verified");
+      await db()
+        .update(passkeys)
+        .set({
+          counter: result.authenticationInfo.newCounter,
+          lastUsedAt: at,
+        })
+        .where(eq(passkeys.id, key.id));
+    } catch (error) {
+      request.log.warn({ err: error }, "passkey sign-in refused");
+      return reply.code(401).send({ error: "passkey not accepted" });
+    }
+    await startSession(
+      db(),
+      reply,
+      options,
+      at,
+      true,
+      request.query.remember !== "0",
+    );
+    return reply.send({ signedIn: true });
+  });
 
   // Adding a passkey needs a session (after the first sign-in by code).
   app.post(

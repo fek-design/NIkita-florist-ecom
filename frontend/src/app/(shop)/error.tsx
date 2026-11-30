@@ -4,7 +4,7 @@
 // Brand voice: say what happened and what to do (brand guide section 6).
 import Link from "next/link";
 import { SHOP } from "@/lib/shop";
-import styles from "./not-found.module.css";
+import styles from "../not-found.module.css";
 
 export default function ErrorPage({
   retry,
