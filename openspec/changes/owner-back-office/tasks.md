@@ -1,0 +1,60 @@
+# Tasks
+
+## 0. Records
+
+- [ ] 0.1 Log the explore's decisions in `docs/design-decisions.md` (DD-20 changed to the email code; CloudPRNT and the morning print; limits by kind, provisional; shop details; photos in the database); add the WebAuthn dependency rows to `docs/decisions.md`; verify each entry names what was turned down
+
+## 1. Data
+
+- [ ] 1.1 Migrations: `owner`, `passkeys`, `login_codes`, `sessions`; `shop_details` seeded from today's constants; `photo_files`; `print_jobs`; `shop_settings.funeral_capacity` (10) and `featured_occasion_id`; `occasions.is_funeral` (Bisættelse true); verify on the local database and in the test database
+
+## 2. Sign-in
+
+- [ ] 2.1 `npm run owner:create -w backend` with hidden prompts; password hashing with `scrypt`; verify the hash and that no secret is printed
+- [ ] 2.2 Password + email code, sessions (30 days, cookie through `/api`), sign-out, attempt limits; verify with route tests (wrong code five times, expired code, reused code, no session → 401)
+- [ ] 2.3 Passkey registration and sign-in with `@simplewebauthn`; verify registration and sign-in in route tests with a test authenticator, and once in a real browser
+- [ ] 2.4 `/admin/log-ind` (B1) and the session guard for every `/admin` page; `noindex`, `robots.txt` disallow; verify at 390 px and by keyboard
+
+## 3. Shop details
+
+- [ ] 3.1 `GET /shop`, `PUT /admin/shop` with the change email; the login-email change with a fresh passkey and a code to the new address; verify with route tests
+- [ ] 3.2 Storefront and emails read the details (footer, Besøg Nikita, order pages, emails); remove the constants; verify that a changed phone number appears everywhere without a deploy
+- [ ] 3.3 "Butiksoplysninger" screen; verify at 390 px
+
+## 4. I dag and the order
+
+- [ ] 4.1 `GET /admin/days` (today, tomorrow, the next days with counts against the limits) and `GET /admin/orders/:id`; verify the sort and the counts in route tests
+- [ ] 4.2 "I dag" (B2) and the order detail (B3) without status buttons; "Print seddel" and "Print dagens sedler" through the print queue, or the device's print dialog without a printer; verify at 390 px
+
+## 5. Printing
+
+- [ ] 5.1 Spike: Star CloudPRNT media types and Danish letters; decide the job format and write it into design.md
+- [ ] 5.2 `POST/GET/DELETE /cloudprnt` with Basic authentication and the print queue (slip on payment and phone order, copy, morning sheet); verify with a simulated printer in tests (poll, fetch, confirm, unconfirmed again, wrong secret)
+
+## 6. The till
+
+- [ ] 6.1 `POST /admin/orders` for *Telefon* (pickup, card, wish, slot, unpaid, slip queued) and *I butikken nu* (paid, no slip); verify limits and sales counting in tests
+- [ ] 6.2 "+ Ny ordre" screens (B8a, B8b); verify a phone order end to end at 390 px
+
+## 7. Anledninger
+
+- [ ] 7.1 Admin routes for occasions: list, toggles, edit with tiers and the funeral flag, the featured choice; photo upload (1 MB, JPEG/PNG/WebP), order and delete; `GET /photos/:id`; verify in route tests
+- [ ] 7.2 "Anledninger" (B4) and "Ret anledning" (B5) with the phone-side resize; storefront shows uploaded photos instead of stand-ins; verify by uploading a large phone photo
+
+## 8. Levering og kapacitet
+
+- [ ] 8.1 Limits by kind in the capacity rule (deliveries, funerals, pickups per slot); verify the spec scenarios in tests
+- [ ] 8.2 Settings routes and the screen (B6): fee, card price, weekdays, cut-off, opening hours, closed dates, postcodes, the three limits; verify a closed date and a full day on the storefront
+
+## 9. Salg
+
+- [ ] 9.1 Sales route and screen: today, week, month against the period before, top three occasions; expired and refunded excluded; verify with test orders from web, phone and counter
+
+## 10. Jobs
+
+- [ ] 10.1 `/jobs/retry-emails` and `/jobs/morning` (pickup reminders, morning sheet); the GitHub Actions schedule; verify in tests and by one manual run of the workflow
+
+## 11. Checks and records
+
+- [ ] 11.1 Playwright: sign-in by code, I dag, a phone order, toggling sold out reflected on the storefront; all pass
+- [ ] 11.2 Hand-over rows (login email, printer secret, GitHub secrets, passkeys and the domain); process note; screenshots in `docs/design/implemented/`; validate the change

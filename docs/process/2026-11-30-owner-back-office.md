@@ -1,0 +1,33 @@
+# Owner back office (week 4)
+
+**Change:** `owner-back-office` · **Branch:** `feature/owner-back-office` (off `feature/occasion-page-choices`)
+**Inputs:** back-office spec (16 Nov, outdated), hi-fi B1–B8, DD-16 to DD-23, owner interview 27 Nov, the compressed schedule (feature freeze 3 Dec)
+
+## Goal
+
+Give the owner what she needs to receive, print and manage orders, register phone orders, and keep her occasions, limits and details up to date, with as little screen time as possible (DD-16).
+
+## The explore, 30 Nov
+
+Felix asked for every recommendation to be weighed against what it turns down ("it sounds good at a glance but is it the best solution here?"). That changed two of Claude's first suggestions.
+
+**Sign-in fallback.** Weighed: passkey with SMS (DD-20), with an email code, with printed recovery codes; email link only; Microsoft sign-in; a login service; password with an authenticator app. What decided it: the fallback is the weakest door, and passkeys sync to a new phone, so it is rarely used. Claude's first suggestion was the email code; on weighing, printed recovery codes came out stronger and fitted her liking for paper, so Claude recommended them instead. Felix chose the email code: "no one wants to keep track of a sheet, it takes a certain person". Condition written down: she turns on two-step login on Hotmail.
+
+**Her details everywhere.** Felix asked whether her email and details could be kept in one place. Weighed: code constants (today, two copies), environment variables, one database record edited by her. Chosen: one record, with the login email guarded by a fresh passkey and a code, and an email on every change.
+
+**Photos.** Weighed: upload now, Felix puts them in as files, files now and upload later, links to Instagram. Felix: build the upload now ("I know it will come"), stand-ins until 7 Dec. Storage weighed: Vercel Blob, the database, Cloudinary. Chosen: the database, so the photos are in the backup and "can move with her if she decides something else in the future" (Felix).
+
+**Printing on arrival.** Claude first offered email-to-print, a browser kept open, a print service and a print button, and recommended email-to-print. Felix: the functionality of the open browser is what is wanted, "how they do it in Interflora". A search found no public description of Interflora's florist system (only that it runs its own, IFOS, since 2018), but found the restaurants' answer: receipt printers with cloud printing (Star CloudPRNT, Epson Server Direct Print), where the printer fetches slips from the server and nothing else must stay on. Chosen: Star CloudPRNT, with "Print dagens sedler" each morning as the fallback, since there is no same-day ordering (Felix).
+
+**Limits.** Checking the code showed the daily limit counts pickups too, so five pickups would block every delivery, while her limit of five is about driving. Weighed: limits by kind, counting trips by address, a limit per occasion, deliveries only. Felix: "I don't have a really good solution for this or think any of these are", chose limits by kind as provisional.
+
+**Sales, the till, jobs.** Numbers only; the till gets the same card and wish as the web; the scheduled jobs run on GitHub Actions as D-012 decided.
+
+## Decisions
+
+See design.md and the decision log entries of 30 Nov. Each cites a principle or is marked as Felix's call.
+
+## Open questions
+
+- The Star model and the shop's network.
+- The shop's own domain (passkeys must be added again on it).
