@@ -11,6 +11,7 @@ import { expirePendingOrders } from "./orders/expire.js";
 import { sendPaidOrderEmails, type Mailer } from "./email/order-emails.js";
 import { smtpMailer, smtpSettingsFromEnv } from "./email/mailer.js";
 import { registerOrderRoutes } from "./orders/routes.js";
+import { registerAuthRoutes } from "./admin/auth.js";
 import { stripeProvider, type PaymentProvider } from "./payments/provider.js";
 import { ipCheckMode, type IpList } from "./payments/stripe-ips.js";
 
@@ -130,6 +131,24 @@ export function registerRoutes(
     },
     options.now,
   );
+
+  // The owner's back office (change owner-back-office).
+  const smtp = smtpSettingsFromEnv();
+  const adminMailer =
+    options.mailer !== undefined
+      ? options.mailer
+      : smtp
+        ? smtpMailer(smtp)
+        : null;
+  registerAuthRoutes(app, {
+    getDatabase: options.getDatabase ?? getDb,
+    mailer: adminMailer,
+    frontendUrl:
+      options.frontendUrl ??
+      process.env.FRONTEND_URL ??
+      "http://localhost:3000",
+    now: options.now,
+  });
 
   app.get("/health", async (request, reply) => {
     const result = await checkHealth(pingDatabase, (message) =>

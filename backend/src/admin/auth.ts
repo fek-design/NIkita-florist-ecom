@@ -1,0 +1,491 @@
+// The owner's sign-in (spec back-office "Protected sign-in", DD-20, DD-41):
+// a passkey ("Log ind med Face ID"), or her password plus a six-digit code
+// to her login email. Sessions last 30 days on a device; only a hash of the
+// cookie's token is stored. Every admin request after this goes through
+// `requireOwner`.
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { and, desc, eq, gt, gte, isNull, lt } from "drizzle-orm";
+import {
+  generateAuthenticationOptions,
+  generateRegistrationOptions,
+  verifyAuthenticationResponse,
+  verifyRegistrationResponse,
+  type AuthenticationResponseJSON,
+  type RegistrationResponseJSON,
+} from "@simplewebauthn/server";
+import type { Db } from "../catalog/queries.js";
+import {
+  authChallenges,
+  loginCodes,
+  owner,
+  passkeys,
+  sessions,
+} from "../db/schema.js";
+import type { Mailer } from "../email/order-emails.js";
+import {
+  newCode,
+  newToken,
+  sameHash,
+  sha256,
+  verifyPassword,
+} from "./secrets.js";
+
+export const COOKIE = "nn_admin";
+const SESSION_DAYS = 30;
+const CODE_MINUTES = 10;
+const CODE_TRIES = 5;
+/** Codes she may ask for in 15 minutes; enough for a typo, not a flood. */
+const CODES_PER_WINDOW = 3;
+/** A passkey confirmation counts as fresh for sensitive changes this long. */
+export const FRESH_MINUTES = 10;
+
+export type AuthOptions = {
+  getDatabase: () => Db;
+  mailer: Mailer | null;
+  /** The shop's address, e.g. https://…; decides the passkeys' domain. */
+  frontendUrl: string;
+  now?: () => Date;
+};
+
+declare module "fastify" {
+  interface FastifyRequest {
+    /** Set by `requireOwner` for a signed-in owner. */
+    adminSession?: { tokenHash: string; passkeyAt: Date | null };
+  }
+}
+
+function cookieFrom(request: FastifyRequest): string | null {
+  const header = request.headers.cookie ?? "";
+  for (const part of header.split(";")) {
+    const [name, ...rest] = part.trim().split("=");
+    if (name === COOKIE) return rest.join("=") || null;
+  }
+  return null;
+}
+
+function sessionCookie(token: string, frontendUrl: string, maxAge: number) {
+  const secure = frontendUrl.startsWith("https://") ? "; Secure" : "";
+  return `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+}
+
+/**
+ * Admin requests that change something must carry the shop's own header:
+ * a page on another site cannot add it without a cross-origin preflight,
+ * which this backend never allows (protection against cross-site requests).
+ */
+export function fromOwnPage(request: FastifyRequest): boolean {
+  if (request.method === "GET" || request.method === "HEAD") return true;
+  return request.headers["x-nn-admin"] === "1";
+}
+
+/** Rejects a request without a valid owner session (401) or own header (403). */
+export function requireOwner(options: AuthOptions) {
+  const now = options.now ?? (() => new Date());
+  return async (request: FastifyRequest, reply: FastifyReply) => {
+    if (!fromOwnPage(request)) {
+      return reply.code(403).send({ error: "missing header" });
+    }
+    const token = cookieFrom(request);
+    if (!token) return reply.code(401).send({ error: "not signed in" });
+    const db = options.getDatabase();
+    const [session] = await db
+      .select()
+      .from(sessions)
+      .where(
+        and(
+          eq(sessions.tokenHash, sha256(token)),
+          gt(sessions.expiresAt, now()),
+        ),
+      );
+    if (!session) return reply.code(401).send({ error: "not signed in" });
+    request.adminSession = {
+      tokenHash: session.tokenHash,
+      passkeyAt: session.passkeyAt,
+    };
+  };
+}
+
+/** True when the owner confirmed with her passkey in the last few minutes. */
+export function passkeyIsFresh(request: FastifyRequest, now: Date): boolean {
+  const at = request.adminSession?.passkeyAt;
+  return !!at && now.getTime() - at.getTime() < FRESH_MINUTES * 60_000;
+}
+
+async function startSession(
+  db: Db,
+  reply: FastifyReply,
+  options: AuthOptions,
+  at: Date,
+  viaPasskey: boolean,
+) {
+  const token = newToken();
+  await db.insert(sessions).values({
+    tokenHash: sha256(token),
+    createdAt: at,
+    lastSeenAt: at,
+    expiresAt: new Date(at.getTime() + SESSION_DAYS * 86_400_000),
+    passkeyAt: viaPasskey ? at : null,
+  });
+  reply.header(
+    "Set-Cookie",
+    sessionCookie(token, options.frontendUrl, SESSION_DAYS * 86_400),
+  );
+}
+
+export function signInCodeEmail(to: string, code: string) {
+  return {
+    to,
+    subject: `Din kode til butikken: ${code}`,
+    text: `Din kode er ${code}. Den virker i ${CODE_MINUTES} minutter og kun én gang.\n\nHar du ikke bedt om en kode, kan du se bort fra denne mail. Ingen kan logge ind uden både din adgangskode og koden.`,
+    html: `<p>Din kode er <strong style="font-size:24px;letter-spacing:4px">${code}</strong></p><p>Den virker i ${CODE_MINUTES} minutter og kun én gang.</p><p>Har du ikke bedt om en kode, kan du se bort fra denne mail. Ingen kan logge ind uden både din adgangskode og koden.</p>`,
+  };
+}
+
+/** Creates a code, stores its hash and mails it. False when sent too often. */
+export async function sendCode(
+  db: Db,
+  options: AuthOptions,
+  to: string,
+  purpose: "sign_in" | "email_change",
+  at: Date,
+  newEmail: string | null = null,
+): Promise<boolean> {
+  const recent = await db
+    .select({ id: loginCodes.id })
+    .from(loginCodes)
+    .where(
+      and(
+        eq(loginCodes.purpose, purpose),
+        gte(loginCodes.createdAt, new Date(at.getTime() - 15 * 60_000)),
+      ),
+    );
+  if (recent.length >= CODES_PER_WINDOW) return false;
+  const code = newCode();
+  await db.insert(loginCodes).values({
+    purpose,
+    codeHash: sha256(code),
+    newEmail,
+    expiresAt: new Date(at.getTime() + CODE_MINUTES * 60_000),
+    createdAt: at,
+  });
+  if (options.mailer) {
+    await options.mailer.send(signInCodeEmail(to, code));
+  } else if (process.env.NODE_ENV !== "production") {
+    // Without SMTP, locally only: the code goes to the server log.
+    console.warn(`[dev] sign-in code for ${to}: ${code}`);
+  }
+  return true;
+}
+
+/**
+ * Checks a code against the newest unused one of its purpose. A wrong code
+ * counts a try; after five the code is spent. Returns the row when right.
+ */
+export async function useCode(
+  db: Db,
+  purpose: "sign_in" | "email_change",
+  code: string,
+  at: Date,
+) {
+  const [row] = await db
+    .select()
+    .from(loginCodes)
+    .where(
+      and(
+        eq(loginCodes.purpose, purpose),
+        isNull(loginCodes.usedAt),
+        gt(loginCodes.expiresAt, at),
+      ),
+    )
+    .orderBy(desc(loginCodes.createdAt))
+    .limit(1);
+  if (!row) return null;
+  if (!/^[0-9]{6}$/.test(code) || !sameHash(row.codeHash, sha256(code))) {
+    const attempts = row.attempts + 1;
+    await db
+      .update(loginCodes)
+      .set({ attempts, usedAt: attempts >= CODE_TRIES ? at : null })
+      .where(eq(loginCodes.id, row.id));
+    return null;
+  }
+  await db
+    .update(loginCodes)
+    .set({ usedAt: at })
+    .where(eq(loginCodes.id, row.id));
+  return row;
+}
+
+function rp(frontendUrl: string) {
+  const url = new URL(frontendUrl);
+  return { rpID: url.hostname, origin: url.origin };
+}
+
+async function keepChallenge(
+  db: Db,
+  challenge: string,
+  purpose: string,
+  at: Date,
+) {
+  await db.delete(authChallenges).where(lt(authChallenges.expiresAt, at));
+  await db.insert(authChallenges).values({
+    challenge,
+    purpose,
+    expiresAt: new Date(at.getTime() + 5 * 60_000),
+  });
+}
+
+/** The challenge the browser signed, if we issued it for this purpose. */
+async function takeChallenge(
+  db: Db,
+  clientDataJSON: string,
+  purpose: string,
+  at: Date,
+): Promise<string | null> {
+  let challenge: string;
+  try {
+    challenge = JSON.parse(
+      Buffer.from(clientDataJSON, "base64url").toString("utf8"),
+    ).challenge;
+  } catch {
+    return null;
+  }
+  // A made-up answer may carry no challenge at all.
+  if (typeof challenge !== "string" || challenge.length === 0) return null;
+  const [row] = await db
+    .delete(authChallenges)
+    .where(
+      and(
+        eq(authChallenges.challenge, challenge),
+        eq(authChallenges.purpose, purpose),
+        gt(authChallenges.expiresAt, at),
+      ),
+    )
+    .returning();
+  return row?.challenge ?? null;
+}
+
+export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
+  const now = options.now ?? (() => new Date());
+  const db = () => options.getDatabase();
+  const guard = requireOwner(options);
+  const { rpID, origin } = rp(options.frontendUrl);
+
+  // Password, then a code by email (DD-41).
+  app.post<{ Body: { email: string; password: string } }>(
+    "/admin/auth/password",
+    {
+      schema: {
+        body: {
+          type: "object",
+          required: ["email", "password"],
+          additionalProperties: false,
+          properties: {
+            email: { type: "string", maxLength: 200 },
+            password: { type: "string", maxLength: 200 },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      if (!fromOwnPage(request))
+        return reply.code(403).send({ error: "missing header" });
+      const [account] = await db().select().from(owner);
+      const emailOk =
+        !!account &&
+        account.loginEmail.trim().toLowerCase() ===
+          request.body.email.trim().toLowerCase();
+      const passwordOk =
+        emailOk &&
+        (await verifyPassword(request.body.password, account!.passwordHash));
+      if (!passwordOk) {
+        // The same answer for a wrong email and a wrong password, a little late.
+        await new Promise((r) => setTimeout(r, 400));
+        return reply.code(401).send({ error: "wrong email or password" });
+      }
+      const sent = await sendCode(
+        db(),
+        options,
+        account!.loginEmail,
+        "sign_in",
+        now(),
+      );
+      if (!sent) return reply.code(429).send({ error: "too many codes" });
+      return reply.send({ codeSent: true });
+    },
+  );
+
+  app.post<{ Body: { code: string } }>(
+    "/admin/auth/code",
+    {
+      schema: {
+        body: {
+          type: "object",
+          required: ["code"],
+          additionalProperties: false,
+          properties: { code: { type: "string", maxLength: 12 } },
+        },
+      },
+    },
+    async (request, reply) => {
+      if (!fromOwnPage(request))
+        return reply.code(403).send({ error: "missing header" });
+      const at = now();
+      const row = await useCode(db(), "sign_in", request.body.code.trim(), at);
+      if (!row) return reply.code(401).send({ error: "wrong or expired code" });
+      await startSession(db(), reply, options, at, false);
+      return reply.send({ signedIn: true });
+    },
+  );
+
+  // Passkey sign-in: any of her passkeys (discoverable credentials).
+  app.post("/admin/auth/passkey/options", async (request, reply) => {
+    if (!fromOwnPage(request))
+      return reply.code(403).send({ error: "missing header" });
+    const opts = await generateAuthenticationOptions({
+      rpID,
+      userVerification: "required",
+    });
+    await keepChallenge(db(), opts.challenge, "sign_in", now());
+    return reply.send(opts);
+  });
+
+  app.post<{ Body: AuthenticationResponseJSON }>(
+    "/admin/auth/passkey/verify",
+    async (request, reply) => {
+      if (!fromOwnPage(request))
+        return reply.code(403).send({ error: "missing header" });
+      const at = now();
+      const response = request.body;
+      const challenge = await takeChallenge(
+        db(),
+        response?.response?.clientDataJSON ?? "",
+        "sign_in",
+        at,
+      );
+      const [key] = response?.id
+        ? await db().select().from(passkeys).where(eq(passkeys.id, response.id))
+        : [];
+      if (!challenge || !key)
+        return reply.code(401).send({ error: "unknown passkey" });
+      try {
+        const result = await verifyAuthenticationResponse({
+          response,
+          expectedChallenge: challenge,
+          expectedOrigin: origin,
+          expectedRPID: rpID,
+          requireUserVerification: true,
+          credential: {
+            id: key.id,
+            publicKey: new Uint8Array(key.publicKey),
+            counter: key.counter,
+            transports: key.transports,
+          },
+        });
+        if (!result.verified) throw new Error("not verified");
+        await db()
+          .update(passkeys)
+          .set({
+            counter: result.authenticationInfo.newCounter,
+            lastUsedAt: at,
+          })
+          .where(eq(passkeys.id, key.id));
+      } catch (error) {
+        request.log.warn({ err: error }, "passkey sign-in refused");
+        return reply.code(401).send({ error: "passkey not accepted" });
+      }
+      await startSession(db(), reply, options, at, true);
+      return reply.send({ signedIn: true });
+    },
+  );
+
+  // Adding a passkey needs a session (after the first sign-in by code).
+  app.post(
+    "/admin/auth/passkey/register/options",
+    { preHandler: guard },
+    async (_request, reply) => {
+      const [account] = await db().select().from(owner);
+      const existing = await db().select().from(passkeys);
+      const opts = await generateRegistrationOptions({
+        rpName: "Nikita Nielsen · butik",
+        rpID,
+        userName: account?.loginEmail ?? "ejer",
+        attestationType: "none",
+        excludeCredentials: existing.map((k) => ({
+          id: k.id,
+          transports: k.transports as never,
+        })),
+        authenticatorSelection: {
+          residentKey: "required",
+          userVerification: "required",
+        },
+      });
+      await keepChallenge(db(), opts.challenge, "register", now());
+      return reply.send(opts);
+    },
+  );
+
+  app.post<{ Body: { response: RegistrationResponseJSON; name?: string } }>(
+    "/admin/auth/passkey/register/verify",
+    { preHandler: guard },
+    async (request, reply) => {
+      const at = now();
+      const response = request.body?.response;
+      const challenge = await takeChallenge(
+        db(),
+        response?.response?.clientDataJSON ?? "",
+        "register",
+        at,
+      );
+      if (!challenge)
+        return reply.code(400).send({ error: "unknown challenge" });
+      try {
+        const result = await verifyRegistrationResponse({
+          response,
+          expectedChallenge: challenge,
+          expectedOrigin: origin,
+          expectedRPID: rpID,
+          requireUserVerification: true,
+        });
+        if (!result.verified) throw new Error("not verified");
+        const credential = result.registrationInfo.credential;
+        await db()
+          .insert(passkeys)
+          .values({
+            id: credential.id,
+            publicKey: Buffer.from(credential.publicKey),
+            counter: credential.counter,
+            transports: credential.transports ?? [],
+            name: (request.body.name ?? "").slice(0, 60),
+            createdAt: at,
+          })
+          .onConflictDoNothing();
+      } catch (error) {
+        request.log.warn({ err: error }, "passkey registration refused");
+        return reply.code(400).send({ error: "passkey not accepted" });
+      }
+      return reply.send({ added: true });
+    },
+  );
+
+  app.get("/admin/auth/me", { preHandler: guard }, async (_request, reply) => {
+    const [account] = await db()
+      .select({ email: owner.loginEmail })
+      .from(owner);
+    const keys = await db().select({ id: passkeys.id }).from(passkeys);
+    return reply
+      .header("Cache-Control", "no-store")
+      .send({ email: account?.email ?? "", passkeys: keys.length });
+  });
+
+  app.post(
+    "/admin/auth/sign-out",
+    { preHandler: guard },
+    async (request, reply) => {
+      await db()
+        .delete(sessions)
+        .where(eq(sessions.tokenHash, request.adminSession!.tokenHash));
+      reply.header("Set-Cookie", sessionCookie("", options.frontendUrl, 0));
+      return reply.send({ signedOut: true });
+    },
+  );
+}

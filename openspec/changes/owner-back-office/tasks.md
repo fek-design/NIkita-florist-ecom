@@ -10,8 +10,8 @@
 
 ## 2. Sign-in
 
-- [ ] 2.1 `npm run owner:create -w backend` with hidden prompts; password hashing with `scrypt`; verify the hash and that no secret is printed
-- [ ] 2.2 Password + email code, sessions (30 days, cookie through `/api`), sign-out, attempt limits; verify with route tests (wrong code five times, expired code, reused code, no session → 401)
+- [x] 2.1 `npm run owner:create -w backend` with hidden prompts; password hashing with `scrypt`; verify the hash and that no secret is printed — *30 Nov: `npm run owner:create -w backend`, hidden password prompt, at least 12 characters, scrypt hash; a new password signs every device out. A hashing test shows the password never appears in the stored value*
+- [x] 2.2 Password + email code, sessions (30 days, cookie through `/api`), sign-out, attempt limits; verify with route tests (wrong code five times, expired code, reused code, no session → 401) — *30 Nov: 13 route tests: same answer for wrong email and wrong password; own header required; code by email signs in with an HttpOnly, Secure cookie; five wrong tries spend the code; expired and reused codes refused; three codes per 15 minutes; 401 without a session; sign-out; 30-day expiry. Found by the tests: a made-up passkey answer without a challenge crashed the route (500); now refused (401)*
 - [ ] 2.3 Passkey registration and sign-in with `@simplewebauthn`; verify registration and sign-in in route tests with a test authenticator, and once in a real browser
 - [ ] 2.4 `/admin/log-ind` (B1) and the session guard for every `/admin` page; `noindex`, `robots.txt` disallow; verify at 390 px and by keyboard
 

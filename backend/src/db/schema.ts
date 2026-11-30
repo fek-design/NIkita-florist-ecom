@@ -394,7 +394,10 @@ export const passkeys = pgTable("passkeys", {
   id: text().primaryKey(),
   publicKey: bytea().notNull(),
   counter: integer().notNull().default(0),
-  transports: text().array().notNull().default(sql`'{}'::text[]`),
+  transports: text()
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
   name: text().notNull().default(""),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   lastUsedAt: timestamp({ withTimezone: true }),

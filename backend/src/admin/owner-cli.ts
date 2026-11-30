@@ -1,0 +1,58 @@
+// `npm run owner:create -w backend`: creates or replaces the owner account
+// (one owner, spec back-office). Email and password are typed into prompts;
+// the password is not echoed and never printed, and only its scrypt hash is
+// stored. Run it once per database (local, then production with its URL).
+import { createInterface } from "node:readline";
+import { Writable } from "node:stream";
+import { getDb } from "../db/index.js";
+import { owner, sessions } from "../db/schema.js";
+import { hashPassword } from "./secrets.js";
+
+function ask(question: string, hidden = false): Promise<string> {
+  let muted = false;
+  const output = new Writable({
+    write(chunk, _encoding, done) {
+      if (!muted) process.stdout.write(chunk);
+      done();
+    },
+  });
+  const rl = createInterface({ input: process.stdin, output, terminal: true });
+  return new Promise((resolve) => {
+    rl.question(question, (answer) => {
+      rl.close();
+      if (hidden) process.stdout.write("\n");
+      resolve(answer.trim());
+    });
+    muted = hidden;
+  });
+}
+
+const email = await ask("Ejerens login-e-mail: ");
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  console.error("Det ligner ikke en e-mail. Intet er ændret.");
+  process.exit(1);
+}
+const password = await ask("Adgangskode (vises ikke): ", true);
+const again = await ask("Gentag adgangskoden: ", true);
+if (password.length < 12) {
+  console.error("Adgangskoden skal være mindst 12 tegn. Intet er ændret.");
+  process.exit(1);
+}
+if (password !== again) {
+  console.error("De to adgangskoder er forskellige. Intet er ændret.");
+  process.exit(1);
+}
+
+const db = getDb();
+const passwordHash = await hashPassword(password);
+await db
+  .insert(owner)
+  .values({ id: 1, loginEmail: email, passwordHash })
+  .onConflictDoUpdate({
+    target: owner.id,
+    set: { loginEmail: email, passwordHash, updatedAt: new Date() },
+  });
+// A new password signs every device out.
+await db.delete(sessions);
+console.log(`Ejerkontoen er sat op for ${email}. Alle enheder er logget ud.`);
+process.exit(0);
