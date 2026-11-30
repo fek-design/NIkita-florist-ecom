@@ -49,21 +49,21 @@ beforeEach(async () => {
 });
 
 async function signInByCode() {
-  await post("/admin/auth/password", {
+  await post("/vaerksted/auth/password", {
     email: "Nikita@Eksempel.dk",
     password: "rigtig-lang-kode",
   });
-  const res = await post("/admin/auth/code", { code: lastCode() });
+  const res = await post("/vaerksted/auth/code", { code: lastCode() });
   return res;
 }
 
 describe("password and email code", () => {
   it("refuses a wrong password with the same answer as a wrong email", async () => {
-    const wrongPassword = await post("/admin/auth/password", {
+    const wrongPassword = await post("/vaerksted/auth/password", {
       email: "nikita@eksempel.dk",
       password: "forkert",
     });
-    const wrongEmail = await post("/admin/auth/password", {
+    const wrongEmail = await post("/vaerksted/auth/password", {
       email: "andre@eksempel.dk",
       password: "rigtig-lang-kode",
     });
@@ -74,7 +74,7 @@ describe("password and email code", () => {
 
   it("refuses a request from another page (no own header)", async () => {
     const res = await post(
-      "/admin/auth/password",
+      "/vaerksted/auth/password",
       { email: "nikita@eksempel.dk", password: "rigtig-lang-kode" },
       {},
     );
@@ -91,61 +91,63 @@ describe("password and email code", () => {
     expect(cookie).toContain("Secure");
     const me = await app.inject({
       method: "GET",
-      url: "/admin/auth/me",
+      url: "/vaerksted/auth/me",
       headers: { cookie: cookie.split(";")[0]! },
     });
     expect(me.json()).toEqual({ email: "nikita@eksempel.dk", passkeys: 0 });
   });
 
   it("spends a code after five wrong tries (spec: guessing the code)", async () => {
-    await post("/admin/auth/password", {
+    await post("/vaerksted/auth/password", {
       email: "nikita@eksempel.dk",
       password: "rigtig-lang-kode",
     });
     const code = lastCode();
     const wrong = code === "000000" ? "111111" : "000000";
     for (let i = 0; i < 5; i++) {
-      expect((await post("/admin/auth/code", { code: wrong })).statusCode).toBe(
-        401,
-      );
+      expect(
+        (await post("/vaerksted/auth/code", { code: wrong })).statusCode,
+      ).toBe(401);
     }
-    expect((await post("/admin/auth/code", { code })).statusCode).toBe(401);
+    expect((await post("/vaerksted/auth/code", { code })).statusCode).toBe(401);
   });
 
   it("refuses an expired code and a used one", async () => {
-    await post("/admin/auth/password", {
+    await post("/vaerksted/auth/password", {
       email: "nikita@eksempel.dk",
       password: "rigtig-lang-kode",
     });
     const code = lastCode();
     clock = new Date(clock.getTime() + 11 * 60_000);
-    expect((await post("/admin/auth/code", { code })).statusCode).toBe(401);
+    expect((await post("/vaerksted/auth/code", { code })).statusCode).toBe(401);
 
     clock = new Date("2026-12-01T09:00:00Z");
     const ok = await signInByCode();
     expect(ok.statusCode).toBe(200);
     const used = mails.at(-1)!.subject.match(/[0-9]{6}/)![0];
-    expect((await post("/admin/auth/code", { code: used })).statusCode).toBe(
-      401,
-    );
+    expect(
+      (await post("/vaerksted/auth/code", { code: used })).statusCode,
+    ).toBe(401);
   });
 
   it("sends at most three codes in fifteen minutes", async () => {
     const body = { email: "nikita@eksempel.dk", password: "rigtig-lang-kode" };
     for (let i = 0; i < 3; i++) {
-      expect((await post("/admin/auth/password", body)).statusCode).toBe(200);
+      expect((await post("/vaerksted/auth/password", body)).statusCode).toBe(
+        200,
+      );
     }
-    expect((await post("/admin/auth/password", body)).statusCode).toBe(429);
+    expect((await post("/vaerksted/auth/password", body)).statusCode).toBe(429);
   });
 });
 
 describe("sessions", () => {
   it('ends with the browser when "Husk mig" is off', async () => {
-    await post("/admin/auth/password", {
+    await post("/vaerksted/auth/password", {
       email: "nikita@eksempel.dk",
       password: "rigtig-lang-kode",
     });
-    const res = await post("/admin/auth/code", {
+    const res = await post("/vaerksted/auth/code", {
       code: lastCode(),
       remember: false,
     });
@@ -153,7 +155,7 @@ describe("sessions", () => {
   });
 
   it("answers 401 without a session (spec: not signed in)", async () => {
-    const res = await app.inject({ method: "GET", url: "/admin/auth/me" });
+    const res = await app.inject({ method: "GET", url: "/vaerksted/auth/me" });
     expect(res.statusCode).toBe(401);
   });
 
@@ -161,11 +163,11 @@ describe("sessions", () => {
     const cookie = String((await signInByCode()).headers["set-cookie"]).split(
       ";",
     )[0]!;
-    const out = await post("/admin/auth/sign-out", {}, { ...OWN, cookie });
+    const out = await post("/vaerksted/auth/sign-out", {}, { ...OWN, cookie });
     expect(out.statusCode).toBe(200);
     const me = await app.inject({
       method: "GET",
-      url: "/admin/auth/me",
+      url: "/vaerksted/auth/me",
       headers: { cookie },
     });
     expect(me.statusCode).toBe(401);
@@ -178,7 +180,7 @@ describe("sessions", () => {
     clock = new Date(clock.getTime() + 31 * 86_400_000);
     const me = await app.inject({
       method: "GET",
-      url: "/admin/auth/me",
+      url: "/vaerksted/auth/me",
       headers: { cookie },
     });
     expect(me.statusCode).toBe(401);
@@ -187,7 +189,7 @@ describe("sessions", () => {
 
 describe("passkeys", () => {
   it("gives sign-in options with a challenge for the shop's domain", async () => {
-    const res = await post("/admin/auth/passkey/options", {});
+    const res = await post("/vaerksted/auth/passkey/options", {});
     expect(res.json()).toMatchObject({
       rpId: "shop.test",
       userVerification: "required",
@@ -196,7 +198,7 @@ describe("passkeys", () => {
   });
 
   it("refuses a made-up passkey answer", async () => {
-    const res = await post("/admin/auth/passkey/verify", {
+    const res = await post("/vaerksted/auth/passkey/verify", {
       id: "abc",
       rawId: "abc",
       type: "public-key",
@@ -207,7 +209,7 @@ describe("passkeys", () => {
   });
 
   it("only lets a signed-in owner add a passkey", async () => {
-    const res = await post("/admin/auth/passkey/register/options", {});
+    const res = await post("/vaerksted/auth/passkey/register/options", {});
     expect(res.statusCode).toBe(401);
   });
 });

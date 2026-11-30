@@ -283,7 +283,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
 
   // Password, then a code by email (DD-41).
   app.post<{ Body: { email: string; password: string } }>(
-    "/admin/auth/password",
+    "/vaerksted/auth/password",
     {
       schema: {
         body: {
@@ -326,7 +326,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
   );
 
   app.post<{ Body: { code: string; remember?: boolean } }>(
-    "/admin/auth/code",
+    "/vaerksted/auth/code",
     {
       schema: {
         body: {
@@ -359,7 +359,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
   );
 
   // Passkey sign-in: any of her passkeys (discoverable credentials).
-  app.post("/admin/auth/passkey/options", async (request, reply) => {
+  app.post("/vaerksted/auth/passkey/options", async (request, reply) => {
     if (!fromOwnPage(request))
       return reply.code(403).send({ error: "missing header" });
     const opts = await generateAuthenticationOptions({
@@ -373,7 +373,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
   app.post<{
     Body: AuthenticationResponseJSON;
     Querystring: { remember?: string };
-  }>("/admin/auth/passkey/verify", async (request, reply) => {
+  }>("/vaerksted/auth/passkey/verify", async (request, reply) => {
     if (!fromOwnPage(request))
       return reply.code(403).send({ error: "missing header" });
     const at = now();
@@ -428,7 +428,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
 
   // Adding a passkey needs a session (after the first sign-in by code).
   app.post(
-    "/admin/auth/passkey/register/options",
+    "/vaerksted/auth/passkey/register/options",
     { preHandler: guard },
     async (_request, reply) => {
       const [account] = await db().select().from(owner);
@@ -453,7 +453,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
   );
 
   app.post<{ Body: { response: RegistrationResponseJSON; name?: string } }>(
-    "/admin/auth/passkey/register/verify",
+    "/vaerksted/auth/passkey/register/verify",
     { preHandler: guard },
     async (request, reply) => {
       const at = now();
@@ -495,18 +495,22 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
     },
   );
 
-  app.get("/admin/auth/me", { preHandler: guard }, async (_request, reply) => {
-    const [account] = await db()
-      .select({ email: owner.loginEmail })
-      .from(owner);
-    const keys = await db().select({ id: passkeys.id }).from(passkeys);
-    return reply
-      .header("Cache-Control", "no-store")
-      .send({ email: account?.email ?? "", passkeys: keys.length });
-  });
+  app.get(
+    "/vaerksted/auth/me",
+    { preHandler: guard },
+    async (_request, reply) => {
+      const [account] = await db()
+        .select({ email: owner.loginEmail })
+        .from(owner);
+      const keys = await db().select({ id: passkeys.id }).from(passkeys);
+      return reply
+        .header("Cache-Control", "no-store")
+        .send({ email: account?.email ?? "", passkeys: keys.length });
+    },
+  );
 
   app.post(
-    "/admin/auth/sign-out",
+    "/vaerksted/auth/sign-out",
     { preHandler: guard },
     async (request, reply) => {
       await db()

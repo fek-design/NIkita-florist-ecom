@@ -8,7 +8,9 @@ export async function currentOwner(): Promise<Owner | null> {
   const cookie = (await cookies()).toString();
   if (!cookie.includes("nn_admin=")) return null;
   try {
-    const res = await backendFetch("/admin/auth/me", { headers: { cookie } });
+    const res = await backendFetch("/vaerksted/auth/me", {
+      headers: { cookie },
+    });
     return res.ok ? ((await res.json()) as Owner) : null;
   } catch {
     return null;

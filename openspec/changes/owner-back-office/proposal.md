@@ -34,6 +34,6 @@ Orders can be placed and paid, but the owner has no way to receive, print or man
 ## Impact
 
 - **Backend:** new tables (owner account, passkeys, sign-in codes, sessions; shop details; photo data; print jobs), migrations from 0010, admin routes behind the session, the CloudPRNT endpoint, the job routes; new dependency for WebAuthn (`@simplewebauthn/server`, with a decision-log row); capacity rule changes.
-- **Frontend:** the `/admin` area (sign-in, I dag, order, + Ny ordre, Anledninger, Levering og kapacitet, Butiksoplysninger, Salg), `@simplewebauthn/browser`; the storefront and emails read shop details from the API instead of constants.
+- **Frontend:** the `/vaerksted` area (sign-in, I dag, order, + Ny ordre, Anledninger, Levering og kapacitet, Butiksoplysninger, Salg), `@simplewebauthn/browser`; the storefront and emails read shop details from the API instead of constants.
 - **Accounts and hand-over:** no new supplier. A GitHub Actions schedule with `JOB_SECRET`; the printer's server address; rows in `docs/handover.md` for the login email and the printer.
 - **The owner buys** a Star printer with CloudPRNT (model confirmed with Felix first) and turns on two-step login on her Hotmail.

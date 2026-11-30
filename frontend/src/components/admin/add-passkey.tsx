@@ -30,12 +30,12 @@ export function AddPasskey() {
     setMessage(null);
     try {
       const options = await (
-        await adminFetch("/admin/auth/passkey/register/options", {
+        await adminFetch("/vaerksted/auth/passkey/register/options", {
           method: "POST",
         })
       ).json();
       const answer = await startRegistration({ optionsJSON: options });
-      const res = await adminFetch("/admin/auth/passkey/register/verify", {
+      const res = await adminFetch("/vaerksted/auth/passkey/register/verify", {
         method: "POST",
         body: JSON.stringify({ response: answer, name: navigator.platform }),
       });

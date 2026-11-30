@@ -27,15 +27,15 @@ export function SignIn() {
     setBusy(true);
     try {
       const options = await (
-        await adminFetch("/admin/auth/passkey/options", { method: "POST" })
+        await adminFetch("/vaerksted/auth/passkey/options", { method: "POST" })
       ).json();
       const answer = await startAuthentication({ optionsJSON: options });
       const res = await adminFetch(
-        `/admin/auth/passkey/verify${remember ? "" : "?remember=0"}`,
+        `/vaerksted/auth/passkey/verify${remember ? "" : "?remember=0"}`,
         { method: "POST", body: JSON.stringify(answer) },
       );
       if (!res.ok) throw new Error();
-      router.replace("/admin");
+      router.replace("/vaerksted");
     } catch {
       setError(
         "Face ID virkede ikke her. Log ind med adgangskode og en kode på mail.",
@@ -49,7 +49,7 @@ export function SignIn() {
     event?.preventDefault();
     setError(null);
     setBusy(true);
-    const res = await adminFetch("/admin/auth/password", {
+    const res = await adminFetch("/vaerksted/auth/password", {
       method: "POST",
       body: JSON.stringify({ email, password }),
     }).catch(() => null);
@@ -70,12 +70,12 @@ export function SignIn() {
     event.preventDefault();
     setError(null);
     setBusy(true);
-    const res = await adminFetch("/admin/auth/code", {
+    const res = await adminFetch("/vaerksted/auth/code", {
       method: "POST",
       body: JSON.stringify({ code, remember }),
     }).catch(() => null);
     setBusy(false);
-    if (res?.ok) router.replace("/admin");
+    if (res?.ok) router.replace("/vaerksted");
     else setError("Koden passer ikke, eller den er udløbet.");
   }
 

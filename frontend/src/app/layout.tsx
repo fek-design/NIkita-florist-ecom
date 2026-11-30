@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="da" className={`${ancizarSerif.variable} ${inter.variable}`}>
       {/* The shop's header and footer live in (shop)/layout.tsx; the back
-          office under /admin has its own (change owner-back-office). */}
+          office under /vaerksted has its own (change owner-back-office). */}
       <body>{children}</body>
     </html>
   );
