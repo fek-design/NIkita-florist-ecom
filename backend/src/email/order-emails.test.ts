@@ -5,7 +5,8 @@ import { buildApp } from "../build-app.js";
 import { connectTestDatabase } from "../test/test-database.js";
 import { resetCatalog } from "../test/reset.js";
 import { seed } from "../db/seed.js";
-import { emailOutbox, occasions, orders } from "../db/schema.js";
+import { emailOutbox, occasions, orders, shopDetails } from "../db/schema.js";
+import { FALLBACK_SHOP } from "../shop/details.js";
 import { placeOrder } from "../orders/capacity.js";
 import {
   danishLongDate,
@@ -87,6 +88,22 @@ beforeEach(async () => {
 });
 
 describe("sendPaidOrderEmails", () => {
+  it('sends the slip to her "orders go to" address (DD-44)', async () => {
+    await db
+      .update(shopDetails)
+      .set({ ordersEmail: "printer@eksempel.dk", phone: "+45 11 22 33 44" });
+    const order = await paidOrder();
+    await sendPaidOrderEmails(db, mailer, [order.id], {}, NOW);
+    expect(sent.map((m) => m.to)).toContain("printer@eksempel.dk");
+    const confirmation = sent.find((m) => m.to === "mette@eksempel.dk")!;
+    expect(confirmation.text).toContain("Ring til +45 11 22 33 44");
+    // Back to the seeded details for the other tests.
+    await db.update(shopDetails).set({
+      ordersEmail: FALLBACK_SHOP.ordersEmail,
+      phone: FALLBACK_SHOP.phone,
+    });
+  });
+
   it("prints the wish under its bouquet and the card in a box to cut out", async () => {
     const order = await paidOrder({}, "Kh. familien", "Ingen liljer");
     await sendPaidOrderEmails(db, mailer, [order.id], settings, NOW);

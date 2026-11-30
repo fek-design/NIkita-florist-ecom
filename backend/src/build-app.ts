@@ -12,6 +12,7 @@ import { sendPaidOrderEmails, type Mailer } from "./email/order-emails.js";
 import { smtpMailer, smtpSettingsFromEnv } from "./email/mailer.js";
 import { registerOrderRoutes } from "./orders/routes.js";
 import { registerAuthRoutes } from "./admin/auth.js";
+import { registerShopRoutes } from "./shop/routes.js";
 import { stripeProvider, type PaymentProvider } from "./payments/provider.js";
 import { ipCheckMode, type IpList } from "./payments/stripe-ips.js";
 
@@ -39,7 +40,7 @@ export type AppOptions = {
   frontendUrl?: string;
   /** Replaced in tests; by default SMTP from the SMTP_* variables. */
   mailer?: Mailer | null;
-  /** Where order slips go; OWNER_EMAIL. */
+  /** Where order slips go in tests; otherwise her "orders go to" (DD-44). */
   ownerEmail?: string;
 };
 
@@ -119,7 +120,8 @@ export function registerRoutes(
             (options.getDatabase ?? getDb)(),
             mailer,
             ids,
-            { ownerEmail: options.ownerEmail ?? process.env.OWNER_EMAIL ?? "" },
+            // Slips go to her "orders go to" address (DD-44); tests override.
+            { ownerEmail: options.ownerEmail },
             options.now?.() ?? new Date(),
           );
         }),
@@ -140,7 +142,7 @@ export function registerRoutes(
       : smtp
         ? smtpMailer(smtp)
         : null;
-  registerAuthRoutes(app, {
+  const authOptions = {
     getDatabase: options.getDatabase ?? getDb,
     mailer: adminMailer,
     frontendUrl:
@@ -148,7 +150,9 @@ export function registerRoutes(
       process.env.FRONTEND_URL ??
       "http://localhost:3000",
     now: options.now,
-  });
+  };
+  registerAuthRoutes(app, authOptions);
+  registerShopRoutes(app, authOptions);
 
   app.get("/health", async (request, reply) => {
     const result = await checkHealth(pingDatabase, (message) =>

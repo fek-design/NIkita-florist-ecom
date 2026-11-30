@@ -30,7 +30,10 @@ Stored only in each service's settings, never in the repository. Every one must 
 | `STRIPE_WEBHOOK_IP_CHECK` (not a secret) | Vercel backend project; `backend/.env.local` locally | Keep: `report` until the hardening week, then `enforce` (see D-018) | `report` by default |
 | `FRONTEND_URL` (not a secret) | Vercel backend project; `backend/.env.local` locally | The shop's own address on her domain, so Stripe sends customers back to it | default `http://localhost:3000`; must be set in Vercel before checkout runs there |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` (SMTP password is a secret) | Vercel backend project; `backend/.env.local` locally (Mailpit, no password) | The shop's mailbox: her provider's SMTP server and an app password | Mailpit locally; mailbox not chosen yet |
-| `MAIL_FROM`, `OWNER_EMAIL` (not secrets) | Vercel backend project; `backend/.env.local` locally | Sender name and address on emails; the owner's inbox for order slips | local placeholders; her addresses at hand-over |
+| `MAIL_FROM` (not a secret) | Vercel backend project; `backend/.env.local` locally | Sender name and address on emails | local placeholder; her address at hand-over |
+| `OWNER_EMAIL` (retired 30 Nov) | Remove from Vercel if set | Nothing: where slips go is "Ordrer sendes til" in Butiksoplysninger (DD-44) | not read any more |
+| Owner login email and password (the back office) | The `owner` table, set with `npm run owner:create -w backend` (hidden prompts) | Her own email and a password she chooses; she adds Face ID after the first sign-in. She should turn on two-step login on her Hotmail (DD-41) | **Felix's until hand-over** (locally `ejer@localhost`); switch to hers in Butiksoplysninger → Skift login-e-mail, or run `owner:create` against the production database |
+| Her passkeys (Face ID) | The `passkeys` table; tied to the shop's domain | Added again by her on her own domain after it moves from `…vercel.app` (the email code works meanwhile) | none yet |
 
 ## Platform ties
 

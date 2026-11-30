@@ -11,18 +11,10 @@ import {
   orders,
 } from "../db/schema.js";
 import { formatKroner } from "../lib/money.js";
+import { getShopDetails, shopAddress } from "../shop/details.js";
 
 export type Mail = { to: string; subject: string; html: string; text: string };
 export type Mailer = { send: (mail: Mail) => Promise<void> };
-
-/** The shop's details as shown on emails (public, from the owner; P8). */
-export const SHOP = {
-  name: "Nikita Nielsen",
-  address: "Tuse Byvej 94, 4300 Tuse",
-  phone: "+45 28 25 74 13",
-  email: "Nikita_nielsen@hotmail.com",
-  // CVR: not supplied by the owner yet; added to the footer when it is.
-} as const;
 
 const TIER = { lille: "Lille", mellem: "Mellem", stor: "Stor" } as const;
 const NOT_HOME = {
@@ -54,6 +46,8 @@ export function danishLongDate(date: string): string {
 type OrderForEmail = Awaited<ReturnType<typeof loadOrders>>[number];
 
 async function loadOrders(db: Db, ids: number[]) {
+  // Her details from one place (DD-44), read once for the batch.
+  const shop = await getShopDetails(db);
   const rows = await db.select().from(orders).where(inArray(orders.id, ids));
   return Promise.all(
     rows.map(async (order) => {
@@ -68,7 +62,7 @@ async function loadOrders(db: Db, ids: number[]) {
             .from(deliveryPostcodes)
             .where(eq(deliveryPostcodes.postcode, order.recipientPostcode))
         : [];
-      return { order, lines, town: zone?.town ?? null };
+      return { order, lines, town: zone?.town ?? null, shop };
     }),
   );
 }
@@ -85,13 +79,14 @@ function when({ order }: OrderForEmail): string {
   return `Levering ${day} i løbet af dagen${latest}`;
 }
 
-function where({ order, town }: OrderForEmail): string {
-  if (order.fulfilment === "pickup") return `${SHOP.name}, ${SHOP.address}`;
+function where({ order, town, shop }: OrderForEmail): string {
+  if (order.fulfilment === "pickup")
+    return `${shop.name}, ${shopAddress(shop)}`;
   return `${order.recipientName}, ${order.recipientAddress}, ${order.recipientPostcode} ${town ?? ""}`.trim();
 }
 
 export function confirmationEmail(data: OrderForEmail): Mail {
-  const { order, lines } = data;
+  const { order, lines, shop } = data;
   const subject = `Tak for din bestilling, ordre ${order.number}`;
   const lineText = lines.flatMap((l) => [
     `${l.quantity} × ${l.occasionName} · ${TIER[l.tier]}: ${formatKroner(l.unitPriceOere * l.quantity)}`,
@@ -106,7 +101,7 @@ export function confirmationEmail(data: OrderForEmail): Mail {
       ? `Er ingen hjemme: ${NOT_HOME[order.notHome].toLowerCase()}.`
       : "";
   const text = [
-    `Tak for din bestilling hos ${SHOP.name}.`,
+    `Tak for din bestilling hos ${shop.name}.`,
     "",
     `Ordre ${order.number}`,
     ...lineText,
@@ -120,8 +115,8 @@ export function confirmationEmail(data: OrderForEmail): Mail {
     notHome,
     ...cards.map((c) => `Kortet lyder: "${c}"`),
     "",
-    `Spørgsmål? Ring til ${SHOP.phone} eller skriv til ${SHOP.email}.`,
-    `${SHOP.name} · ${SHOP.address}`,
+    `Spørgsmål? Ring til ${shop.phone} eller skriv til ${shop.email}.`,
+    `${shop.name} · ${shopAddress(shop)}`,
   ]
     .filter((line, i, all) => line !== "" || all[i - 1] !== "")
     .join("\n");
@@ -141,8 +136,8 @@ ${order.deliveryFeeOere > 0 ? `<p style="margin:0">Levering: ${formatKroner(orde
 <p style="margin:0 0 4px">${e(where(data))}</p>
 ${notHome ? `<p style="margin:0 0 4px">${e(notHome)}</p>` : ""}
 ${cards.map((c) => `<p style="margin:12px 0 0">Kortet lyder: “${e(c)}”</p>`).join("")}
-<p style="margin:24px 0 0">Spørgsmål? Ring til ${SHOP.phone} eller skriv til ${SHOP.email}.</p>
-<p style="margin:8px 0 0;color:#7a644f;font-size:14px">${SHOP.name} · ${SHOP.address}</p>
+<p style="margin:24px 0 0">Spørgsmål? Ring til ${e(shop.phone)} eller skriv til ${e(shop.email)}.</p>
+<p style="margin:8px 0 0;color:#7a644f;font-size:14px">${e(shop.name)} · ${e(shopAddress(shop))}</p>
 </div></body></html>`;
   return { to: order.buyerEmail ?? "", subject, html, text };
 }
@@ -228,7 +223,8 @@ ${to.length ? `<hr style="border:0;border-top:1px solid #000;margin:10px 0"><div
   return { to: ownerEmail, subject, html, text };
 }
 
-export type EmailSettings = { ownerEmail: string };
+/** ownerEmail overrides where slips go (tests); normally her "orders go to". */
+export type EmailSettings = { ownerEmail?: string };
 
 /**
  * Writes the two emails for each newly paid order to the outbox (once per
@@ -249,7 +245,10 @@ export async function sendPaidOrderEmails(
       { kind: "confirmation" as const, mail: confirmationEmail(data) },
       {
         kind: "owner_slip" as const,
-        mail: ownerSlipEmail(data, settings.ownerEmail),
+        mail: ownerSlipEmail(
+          data,
+          settings.ownerEmail || data.shop.ordersEmail,
+        ),
       },
     ].filter((m) => m.mail.to);
     for (const { kind, mail } of mails) {

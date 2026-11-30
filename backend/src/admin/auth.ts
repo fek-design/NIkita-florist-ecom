@@ -495,6 +495,78 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
     },
   );
 
+  // Confirming with the passkey again, for sensitive changes (spec
+  // shop-details: the login email is guarded).
+  app.post(
+    "/vaerksted/auth/passkey/confirm/options",
+    { preHandler: guard },
+    async (_request, reply) => {
+      const keys = await db().select().from(passkeys);
+      const opts = await generateAuthenticationOptions({
+        rpID,
+        userVerification: "required",
+        allowCredentials: keys.map((k) => ({
+          id: k.id,
+          transports: k.transports as never,
+        })),
+      });
+      await keepChallenge(db(), opts.challenge, "confirm", now());
+      return reply.send(opts);
+    },
+  );
+
+  app.post<{ Body: AuthenticationResponseJSON }>(
+    "/vaerksted/auth/passkey/confirm/verify",
+    { preHandler: guard },
+    async (request, reply) => {
+      const at = now();
+      const response = request.body;
+      const challenge = await takeChallenge(
+        db(),
+        response?.response?.clientDataJSON ?? "",
+        "confirm",
+        at,
+      );
+      const [key] = response?.id
+        ? await db().select().from(passkeys).where(eq(passkeys.id, response.id))
+        : [];
+      if (!challenge || !key) {
+        return reply.code(401).send({ error: "unknown passkey" });
+      }
+      try {
+        const result = await verifyAuthenticationResponse({
+          response,
+          expectedChallenge: challenge,
+          expectedOrigin: origin,
+          expectedRPID: rpID,
+          requireUserVerification: true,
+          credential: {
+            id: key.id,
+            publicKey: new Uint8Array(key.publicKey),
+            counter: key.counter,
+            transports: key.transports,
+          },
+        });
+        if (!result.verified) throw new Error("not verified");
+        await db()
+          .update(passkeys)
+          .set({
+            counter: result.authenticationInfo.newCounter,
+            lastUsedAt: at,
+          })
+          .where(eq(passkeys.id, key.id));
+      } catch (error) {
+        request.log.warn({ err: error }, "passkey confirmation refused");
+        return reply.code(401).send({ error: "passkey not accepted" });
+      }
+      await db()
+        .update(sessions)
+        .set({ passkeyAt: at })
+        .where(eq(sessions.tokenHash, request.adminSession!.tokenHash));
+      return reply.send({ confirmed: true });
+    },
+  );
+
   app.get(
     "/vaerksted/auth/me",
     { preHandler: guard },
