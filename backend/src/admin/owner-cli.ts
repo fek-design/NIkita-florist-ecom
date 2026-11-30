@@ -38,8 +38,10 @@ if (!local && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
 }
 const password = await ask("Adgangskode (vises ikke): ", true);
 const again = await ask("Gentag adgangskoden: ", true);
-if (password.length < 12) {
-  console.error("Adgangskoden skal være mindst 12 tegn. Intet er ændret.");
+// NIST SP 800-63B's minimum when a second factor follows, as the email code
+// does here (Felix, 30 Nov: 8 rather than 12).
+if (password.length < 8) {
+  console.error("Adgangskoden skal være mindst 8 tegn. Intet er ændret.");
   process.exit(1);
 }
 if (password !== again) {
