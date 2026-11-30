@@ -157,6 +157,8 @@ Roadmap rule 8: each package needs a reason.
 | `postgres` | runtime | Postgres driver used by Drizzle (D-002) |
 | `nodemailer` | runtime | Sends email over SMTP through the shop's mailbox (D-011). Added 25 Nov; MIT-0; `npm audit --omit=dev` 0 vulnerabilities |
 | `stripe` | runtime | Stripe's server library: Checkout Sessions, webhook signature checks (D-016). Added 25 Nov; `npm audit --omit=dev` 0 vulnerabilities |
+| `@simplewebauthn/server` | runtime | Passkey registration and sign-in for the owner (DD-20, DD-41): the most used WebAuthn library for Node, MIT. Added 30 Nov |
+| `@simplewebauthn/browser` | runtime (frontend) | The browser side of the same passkey ceremonies. Added 30 Nov |
 | `typescript`, `@types/node` | dev | Type checking and the production build |
 | `tsx` | dev | Runs the TypeScript server directly in development, restarting on change |
 | `eslint`, `typescript-eslint`, `eslint-config-prettier` | dev | Lint rules for TypeScript |

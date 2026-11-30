@@ -2,7 +2,7 @@
 
 ## 0. Records
 
-- [ ] 0.1 Log the explore's decisions in `docs/design-decisions.md` (DD-20 changed to the email code; CloudPRNT and the morning print; limits by kind, provisional; shop details; photos in the database); add the WebAuthn dependency rows to `docs/decisions.md`; verify each entry names what was turned down
+- [x] 0.1 Log the explore's decisions in `docs/design-decisions.md` (DD-20 changed to the email code; CloudPRNT and the morning print; limits by kind, provisional; shop details; photos in the database); add the WebAuthn dependency rows to `docs/decisions.md`; verify each entry names what was turned down — *30 Nov: DD-41 to DD-45; DD-16 and DD-20 point to them; dependency rows for `@simplewebauthn/server` and `/browser`*
 
 ## 1. Data
 

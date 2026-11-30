@@ -113,7 +113,7 @@ Decision: The remaining screens, front page to checkout and the back office, are
 Rejected: 2–3 variants per key choice for every screen (does not fit the four weeks left); Mobbin as the pattern source.
 Test: the versions' changelogs show which test findings changed the design.
 
-### DD-16 Orders reach the owner on paper
+### DD-16 Orders reach the owner on paper (how it prints: DD-42)
 Date: 2026-11-23 · Principles: P1 (her phone is not her workplace), back-office spec purpose ("less of her time than the phone orders it replaces") · Evidence grade: C (owner's way of working, via Felix)
 Decision: Every order becomes a printed slip for her pinboard, laid out for a receipt printer (80 mm), the same way kitchens receive tickets and florist networks send work slips. She has no printer yet, so until one is bought the order email is laid out as the same slip and printed by hand. A morning sheet at 7:00 lists the day's deliveries and pickups. Felix's call, after the owner's preference for paper.
 Rejected: managing orders on the phone (v1's back office; she treats technology as a medium, not a pleasure, and less screen time means more time with flowers); a printer with its own email address (no printer to build on).
@@ -138,7 +138,7 @@ Decision: Delivery is promised for the chosen day ("i løbet af dagen"), not a w
 Rejected: a "på vej" message from one scan of the morning sheet (b; parked until it is known how she drives, owner question 10); morning/afternoon at checkout (c; binds her round to the customers' choices).
 Test: in the usability test, ask the buyer whether "i løbet af dagen" is enough; collect what they would want instead.
 
-### DD-20 The owner signs in with a passkey
+### DD-20 The owner signs in with a passkey (fallback changed 30 Nov, see DD-41)
 Date: 2026-11-23 · Principles: P9; DD-16 (least screen time) · Evidence grade: A (NIST SP 800-63B rates passkeys as phishing-resistant multi-factor)
 Decision: "Log ind med Face ID" (a passkey) is the main way into the back office: one touch, and it counts as two factors (her phone and her face or finger). Password plus a 6-digit SMS code remains for the first sign-in on a new phone and as the fallback. "Husk mig i 30 dage" keeps her signed in. Felix's call.
 Rejected: an authenticator app as second factor (too complicated for the owner, Felix); password with no second factor (the spec requires one, and a forgotten password would still lock her out).
@@ -277,3 +277,33 @@ Date: 2026-11-28 · Principles: P3 (price before choosing, the card's too), P11 
 Decision: Card and wishes are per bouquet and folded behind links: "+ Tilføj et kort (20 kr.)" (the owner charges 20 kr. a card; priced on the server, its own line on the payment page) and "+ Ønsker til buketten" with the line "Nikita binder med sæsonens blomster og følger dit ønske, så vidt det kan lade sig gøre." (her wording, 27 Nov). The slip prints the wish under its bouquet and the card text in a dashed box marked "✂ KLIP UD", to cut out and put in the card as with Interflora's slips. Delivery asks for "Postnummer eller by" in one field with suggestions from her delivery list. Felix's calls from the explore of 27 Nov (rule: ask only what changes the bouquet or whether delivery succeeds); change `occasion-page-choices`.
 Rejected: card and wish once per order (two senders cannot each have a card); the card always shown (the old page); a national address service (15 places do not need one); add-ons in this change (chocolate waits for its own change).
 Test: in the usability test, does anyone miss the card link when they want a card? Does a town name find the place without help?
+
+### DD-41 The sign-in fallback is a code by email, not SMS
+Date: 2026-11-30 · Principles: P9 (security), DD-16 (least screen time) · Evidence grade: B (NIST SP 800-63B: SMS is a "restricted" authenticator; passkeys sync between a person's devices)
+Decision: The passkey ("Log ind med Face ID") stays the way in. When it is not available, her password plus a 6-digit code to her login email opens the back office (10 minutes, one use, five tries). Replaces DD-20's SMS code. Felix's call after weighing seven options in the explore of 30 Nov.
+Condition: she turns on two-step login on her Hotmail, because the shop's fallback is as strong as that mailbox (hand-over sheet).
+Rejected: SMS (supplier and cost, weakest of the second factors); printed recovery codes (strongest and on paper, but Felix: "no one wants to keep track of a sheet, it takes a certain person"); email link only (one factor, a mail every time); Microsoft sign-in (Azure registration to hand over); a login service (supplier with customer data, D-013); password with an authenticator app (too complicated, 23 Nov).
+Test: in the owner's first week, does she get in without help, and how often does she need the code?
+
+### DD-42 Slips print by themselves through Star CloudPRNT; the morning print is the fallback
+Date: 2026-11-30 · Principles: DD-16, DD-17 (the slip is the status) · Evidence grade: B (restaurant order printing: Star CloudPRNT, Epson Server Direct Print)
+Decision: A Star receipt printer with CloudPRNT fetches each new slip from the backend by itself, so nothing else has to stay on; 80 mm with a cutter as DD-16 decided. When the printer is off or missing, "Print dagens sedler" in the morning prints all of the day's slips; with no same-day ordering that is enough (Felix). The owner wanted it to "run through the system and print by itself", as at Interflora.
+Rejected: email-to-print on an inkjet (Claude's first recommendation; A4 and dependent on email delivery); a browser kept open in a print mode (stops quietly after a restart); a paid print service with a program on an always-on computer; only a print button.
+Depends on: the owner buying the Star model Felix confirms, and the shop's network.
+Test: during her first week, does every paid order's slip print without her touching a screen?
+
+### DD-43 Delivery limits by kind, pickups apart (provisional)
+Date: 2026-11-30 · Principles: owner interview 27 Nov (5 deliveries a day because she drives them; 10 funerals) · Evidence grade: C (Felix's call, marked provisional)
+Decision: Ordinary deliveries max 5 a day, funeral deliveries max 10 a day (an occasion is marked as a funeral), pickups only by their hourly slot. Found in the explore: the old rule counted pickups too, so five pickups would have blocked every delivery.
+Rejected: counting trips by address (most precise, but hand-typed addresses would miscount); a limit per occasion (more to understand); deliveries only with no funeral limit (funerals would eat ordinary days). Felix: none is really good; revisit after her first weeks.
+Test: in December, does a funeral week or a busy Saturday hit a limit she would not have set?
+
+### DD-44 Her details in one place, the login email guarded
+Date: 2026-11-30 · Principles: P10 (same name, address and phone everywhere), DD-23 (hers to change) · Evidence grade: B (re-authentication and notice for sensitive account changes, common practice)
+Decision: The shop's public details and the address orders go to are one record she edits in "Butiksoplysninger"; the website and the emails read it. Every change emails her login address. The login email itself changes only after a fresh Face ID and a code to the new address, with a notice to the old one. Felix asked for one place instead of her details in several files.
+Rejected: constants in code (two copies, a deploy per change); environment variables (still a deploy, only Felix can change them); one email for everything (no printer address, and the login email as easy to change as the phone number).
+
+### DD-45 Photos are uploaded from her phone and stored with the shop's data
+Date: 2026-11-30 · Principles: DD-23, D-012 (backups), D-013 (few suppliers) · Evidence grade: C (Felix's call)
+Decision: She takes or picks a photo in "Ret anledning"; the phone shrinks it before upload; it is stored in the database, so it is in the backup and moves with the shop. Stand-ins stay until her own are uploaded (photo day 7 Dec).
+Rejected: Felix putting photos in as files (a deploy per photo; Felix: "I know it will come"); Vercel Blob (outside the backup, one more thing to move); Cloudinary (a supplier); links to Instagram (they expire).
