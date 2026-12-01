@@ -24,7 +24,7 @@
 ## 4. I dag and the order
 
 - [x] 4.1 `GET /vaerksted/days` (today, tomorrow, the next days with counts against the limits) and `GET /vaerksted/orders/:id` (plus the slip as HTML, one or the whole day); verify the sort and the counts in route tests
-- [ ] 4.2 "I dag" (B2) and the order detail (B3) without status buttons; "Print seddel" and "Print dagens sedler" through the print queue, or the device's print dialog without a printer; verify at 390 px
+- [x] 4.2 "I dag" (B2) and the order detail (B3) without status buttons; "Print seddel" and "Print dagens sedler" through the print queue, or the device's print dialog without a printer; verify at 390 px
 
 ## 5. Printing
 

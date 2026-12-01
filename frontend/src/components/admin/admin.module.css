@@ -280,3 +280,79 @@
   color: var(--color-success);
   font-weight: var(--weight-semibold);
 }
+
+/* B2: one day of orders; the date left, the count against the limits under it. */
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.dayHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dayTitle {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+/* Two lines: where or when, then number and bouquets (B2). */
+.order {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 72px;
+  padding: var(--space-1) 0;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* B3 */
+.back {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.orderTitle {
+  font-size: var(--text-xl);
+}
+
+/* The card as it will be written: the largest text on the screen (B3). */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-2);
+  border-radius: 4px;
+  background: var(--linen);
+}
+
+.cardText {
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+/* B3's small headings (Modtager, Køber): labels, not page sections. */
+.subhead {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}

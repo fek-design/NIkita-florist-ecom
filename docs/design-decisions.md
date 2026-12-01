@@ -313,3 +313,10 @@ Date: 2026-11-30 · Principles: P1 (thumb reach), P11 · Evidence grade: C (the 
 Decision, proposed: B2's tab bar (I dag, Anledninger, Levering) gets a fourth tab, "Mere", holding Salg, Butiksoplysninger and Log ud, which had no place in it. Built so the screens can be reached; **marked as Claude's proposal**, not yet reviewed by Felix.
 Rejected: five tabs (Salg and Butiksoplysninger each a tab; crowded at 390 px for screens she rarely opens); a menu button in the top bar (a second navigation pattern beside the tabs).
 Test: in the owner's first week, does she find Salg without help?
+
+### DD-47 "I dag" counts by kind (proposal for Felix)
+Date: 2026-12-01 · Principles: DD-43 (limits by kind), DD-17 (no statuses) · Evidence grade: C (follows from DD-43; wording is Claude's)
+Decision, proposed: B2's "3 af 15 pladser" became one line under each day: "Levering 3 af 5 · Bisættelse 1 af 10 · 2 afhentninger", so each count sits next to its own limit. Bisættelse and afhentninger appear only when there are any; deliveries always, as that is the limit she drives to. Pickups list first, by hour, since she has them ready by the slot. Unpaid phone pickups say "betales ved afhentning" in the row. Days after tomorrow with orders are listed too (up to 14 days), so a Christmas order is not a surprise.
+Rejected: one total against one limit (DD-43 dropped it); three numbers on the right of the heading (too wide at 390 px).
+Left out of B2 for now, raised with Felix: the "Luk for bestillinger i dag" switch (no closing per day exists in the backend beyond closed dates, and with no same-day ordering it would close tomorrow's orders, which needs deciding); "+ Ny ordre" comes with the till (task group 6).
+Test: in her first week, does she read the day's load at a glance without asking?
