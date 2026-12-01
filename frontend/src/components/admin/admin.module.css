@@ -1,5 +1,15 @@
 /* The back office: the shop's brand at phone size, one column (spec
-   back-office "Usable on a phone": 390 px, 44 px targets, no hover-only). */
+   back-office "Usable on a phone": 390 px, 44 px targets, no hover-only).
+
+   Type follows the brand guide's scale and nothing else (ref/brand/
+   brand-guide.md "Scale"; Felix 1 Dec: no Frankenstein sizes). Each role
+   has one treatment, and a level under another is never larger:
+     page heading     h1, Ancizar Serif, --text-2xl   (global h1)
+     section heading  h2, Ancizar Serif, --text-xl    .sectionTitle .dayTitle .subhead
+     item name        Inter semibold, --text-base     .orderName .label
+     lead text        Inter, --text-lg                .cardText
+     body, buttons    Inter, --text-base
+     meta             Inter, --text-sm, muted         .hint .orderMeta .dayTotal .facts dt */
 .shell {
   min-height: 100svh;
   background: var(--color-bg);
@@ -299,6 +309,7 @@
 }
 
 .dayTotal {
+  color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
 
@@ -307,9 +318,9 @@
 }
 
 .dayTitle {
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
 }
 
 /* Two lines (where or when, then number and bouquets) and the chevron on
@@ -342,10 +353,11 @@
 }
 
 .orderTitle {
-  font-size: var(--text-xl);
+  font-size: var(--text-2xl);
 }
 
-/* The card as it will be written: the largest text on the screen (B3). */
+/* The card as it will be written, as lead text (brand scale), in a box
+   like the slip's cut-out (B3). */
 .card {
   display: flex;
   flex-direction: column;
@@ -361,11 +373,13 @@
   white-space: pre-wrap;
 }
 
-/* B3's small headings (Modtager, Køber): labels, not page sections. */
+/* B3's Modtager, Køber, Kommentar: sections of the order, so section
+   headings (brand scale), like the days on I dag. */
 .subhead {
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
+  margin-top: var(--space-1);
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
 }
 
 .orderText {
@@ -397,7 +411,6 @@
   background: none;
   color: var(--color-text);
   font: inherit;
-  font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   cursor: pointer;
 }
@@ -445,11 +458,12 @@
   color: var(--paper);
 }
 
-/* B2 rows: the name is the one bold line; kind and place under it; number
-   and bouquet quietest. The time stands apart on the right, tabular, so the
-   hours line up down the list. */
+/* B2 rows: the name is the item's one semibold line, below the day's
+   section heading in rank; kind and place under it; number and bouquet as
+   meta. The time stands apart on the right, tabular, so the hours line up
+   down the list. */
 .orderName {
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
   font-weight: var(--weight-semibold);
   overflow-wrap: anywhere;
 }
@@ -462,8 +476,6 @@
 .orderTime {
   flex: none;
   align-self: flex-start;
-  padding-top: 2px;
-  font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }

@@ -66,6 +66,7 @@ This is a design-oriented education: the project is judged on why every screen l
 - **Shown, not only told.** Each finished screen gets an annotated screenshot (numbered markers, each saying why that element is there, in that place, looking that way), and the rejected variants are kept as images beside it, under `docs/design/`.
 - Small details that follow directly from the brand guide or an already logged decision do not need variants; say which rule they follow.
 - **When Felix supplies his own design** (Figma), build it exactly. Only font sizes and the spacing around elements and text may be adjusted, plus anything he explicitly hands over; anything else that looks off is raised, not changed.
+- **One type scale, roles not sizes (Felix, 1 Dec).** Every text takes its size, font and weight from its role in the brand guide's scale (`ref/brand/brand-guide.md`, "Scale"): page heading, section heading, item name, lead, body and buttons, meta. Never a one-off size to make something stand out; a level under another is never larger or louder than it (a day is a section, an order under it is an item). Before adding text to a screen, name its role; if none fits, raise it with Felix instead of inventing one. Mixing sizes screen by screen is how a page turns Frankenstein.
 
 ## Skill overrides
 
