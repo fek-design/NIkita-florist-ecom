@@ -19,12 +19,17 @@ import styles from "@/components/admin/admin.module.css";
  * "I dag" (B2): a read-only list by delivery date, no statuses (DD-17, the
  * slip on the pinboard is the status); Polaris index pattern. Each row opens
  * the order (B3). Layout reasons per element: docs/design/back-office/
- * 2026-12-01-b2-b3-audit.md. "+ Ny ordre" comes with the till (task group 6).
+ * 2026-12-01-b2-b3-audit.md.
  */
 export default function Today() {
   return (
     <div className={styles.page}>
       <h1>I dag</h1>
+      {/* The screen's one primary action, under the title as in B2
+          (Polaris Page primaryAction; DD-21). */}
+      <Link href="/vaerksted/ny-ordre" className={styles.primary}>
+        + Ny ordre (telefon eller butik)
+      </Link>
       <Suspense fallback={null}>
         <PasskeyOffer />
       </Suspense>

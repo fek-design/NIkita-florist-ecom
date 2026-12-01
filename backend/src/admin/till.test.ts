@@ -123,6 +123,26 @@ describe("a phone order", () => {
   });
 });
 
+describe("what the till offers", () => {
+  it("lists visible occasions with each size's price and the card price", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/vaerksted/till",
+      headers: { cookie },
+    });
+    const body = res.json();
+    const birthday = body.occasions.find(
+      (o: { id: number }) => o.id === occasionId,
+    );
+    expect(birthday.tiers.map((t: { tier: string }) => t.tier)).toEqual([
+      "lille",
+      "mellem",
+      "stor",
+    ]);
+    expect(body.cardPriceOere).toBeGreaterThan(0);
+  });
+});
+
 describe("a sale in the shop", () => {
   it("is paid, today, without a slip, and takes no place", async () => {
     const res = await till({ type: "shop", occasionId, tier: "lille" });

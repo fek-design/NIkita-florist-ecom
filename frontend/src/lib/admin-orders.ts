@@ -98,3 +98,14 @@ export function dayName(date: string): string {
     timeZone: "UTC",
   }).format(new Date(`${date}T12:00:00Z`));
 }
+
+/** What the till offers (GET /vaerksted/till). */
+export type TillData = {
+  occasions: {
+    id: number;
+    name: string;
+    soldOut: boolean;
+    tiers: { tier: Tier; priceOere: number }[];
+  }[];
+  cardPriceOere: number;
+};

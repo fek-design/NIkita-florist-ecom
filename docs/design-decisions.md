@@ -346,3 +346,11 @@ Decision (Felix): "zoom out … we want consistency. The names are bigger than t
 Rejected: keeping the v2 frames' small Inter headings (they predate the scale's use in the back office; font sizes are the one thing the build may adjust).
 Test: in the owner's first test, does she read a day as a group of orders?
 Screenshots: [b2](design/implemented/2026-12-01-admin-b2-type-scale.png), [b3](design/implemented/2026-12-01-admin-b3-type-scale.png).
+
+### DD-51 The till as built from B8a and B8b (proposals marked)
+Date: 2026-12-01 · Principles: DD-21 (a till), DD-50 (type by role), Nielsen heuristic 6 · Evidence grade: C (restaurant tills; Polaris Page primary action)
+Decision: "+ Ny ordre (telefon eller butik)" is I dag's primary button under the title, as in B2. B8a: type, occasion, size as choices drawn as buttons (radio inputs underneath; chosen = Ink with a check in the corner, never colour alone); for a phone order "+ Tilføj et kort (20 kr.)" and "Ønske til buketten (valgfrit)", the web's own fields and words (DD-22). B8b: what was chosen as labelled facts, the day (I dag, I morgen, Anden dato), the free hour slots (full ones struck through, "fuldt"), name, phone, payment, "Opret og print seddel"; then the new order opens.
+**Proposals for Felix (not in the frames):** a sale in the shop is registered from the first screen with "Registrér salg · 250 kr." instead of "Videre" (DD-21 says one tap; there is nothing more to ask), and the screen stays ready for the next customer with a confirmation; B8a's "Kommentar (valgfri)" became the web's card and wish fields, as the spec asks for the same slip; B8b got a page heading, "Afhentning", for the type rule's page level; "Telefon" is chosen when the screen opens, as drawn in B8a.
+Rejected: a separate confirmation screen for a counter sale (one tap more for every sale).
+Test: DD-21's target, a phone order registered in under 30 seconds, in the owner walkthrough. Scripted run at 390 px: about 10 seconds of taps and typing.
+Screenshots: [b8a](design/implemented/2026-12-01-admin-b8a.png), [b8b](design/implemented/2026-12-01-admin-b8b.png), [result](design/implemented/2026-12-01-admin-b8-result.png), [counter sale](design/implemented/2026-12-01-admin-b8-sale.png).

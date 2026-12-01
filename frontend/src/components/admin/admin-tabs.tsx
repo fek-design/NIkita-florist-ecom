@@ -20,7 +20,9 @@ export function AdminTabs() {
   const path = usePathname();
   const active = (href: string) =>
     href === "/vaerksted"
-      ? path === "/vaerksted" || path.startsWith("/vaerksted/ordre")
+      ? path === "/vaerksted" ||
+        path.startsWith("/vaerksted/ordre") ||
+        path.startsWith("/vaerksted/ny-ordre")
       : href === "/vaerksted/mere"
         ? UNDER_MORE.some((p) => path.startsWith(p))
         : path.startsWith(href);

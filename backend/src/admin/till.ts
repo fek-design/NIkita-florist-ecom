@@ -4,7 +4,13 @@
 // a phone order counts against the same pickup slots. A phone order gets the
 // same slip as a web order (printer or email); a counter sale gets none.
 import type { FastifyInstance } from "fastify";
-import type { Tier } from "../db/schema.js";
+import { asc, eq } from "drizzle-orm";
+import {
+  occasionTiers,
+  occasions,
+  shopSettings,
+  type Tier,
+} from "../db/schema.js";
 import { danishDate, danishHour } from "../lib/danish-time.js";
 import { placeOrder } from "../orders/capacity.js";
 import { getPickupSlots } from "../orders/pickup-slots.js";
@@ -36,6 +42,57 @@ export function registerTillRoutes(
 ) {
   const now = options.now ?? (() => new Date());
   const db = () => options.getDatabase();
+
+  // What the till offers: visible occasions in her order, each size's price,
+  // and the card price, so the screen shows what the order will cost.
+  app.get(
+    "/vaerksted/till",
+    { preHandler: requireOwner(options) },
+    async (_request, reply) => {
+      const rows = await db()
+        .select({
+          id: occasions.id,
+          name: occasions.name,
+          soldOut: occasions.isSoldOut,
+          tier: occasionTiers.tier,
+          priceOere: occasionTiers.priceOere,
+        })
+        .from(occasions)
+        .innerJoin(occasionTiers, eq(occasionTiers.occasionId, occasions.id))
+        .where(eq(occasions.isVisible, true))
+        .orderBy(asc(occasions.sortOrder), asc(occasions.id));
+      const order: Tier[] = ["lille", "mellem", "stor"];
+      const byId = new Map<
+        number,
+        {
+          id: number;
+          name: string;
+          soldOut: boolean;
+          tiers: { tier: Tier; priceOere: number }[];
+        }
+      >();
+      for (const r of rows) {
+        const o = byId.get(r.id) ?? {
+          id: r.id,
+          name: r.name,
+          soldOut: r.soldOut,
+          tiers: [],
+        };
+        o.tiers.push({ tier: r.tier, priceOere: r.priceOere });
+        byId.set(r.id, o);
+      }
+      for (const o of byId.values()) {
+        o.tiers.sort((a, b) => order.indexOf(a.tier) - order.indexOf(b.tier));
+      }
+      const [settings] = await db()
+        .select({ card: shopSettings.cardPriceOere })
+        .from(shopSettings);
+      return reply.header("Cache-Control", "no-store").send({
+        occasions: [...byId.values()],
+        cardPriceOere: settings?.card ?? 0,
+      });
+    },
+  );
 
   app.post<{ Body: TillBody }>(
     "/vaerksted/orders",

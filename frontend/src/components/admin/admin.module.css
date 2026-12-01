@@ -344,6 +344,12 @@
   color: var(--color-text);
   font-weight: var(--weight-semibold);
   text-decoration: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
 }
 
 .stack {
@@ -478,4 +484,90 @@
   align-self: flex-start;
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
+}
+
+/* B8a/B8b: choices drawn as buttons (radio inputs underneath). Text is the
+   button role (16 px semibold); the price or date under it is meta (14 px).
+   Chosen: Ink with Paper text and a check (B8, never colour alone, P9). */
+.choices2,
+.choices3 {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.choices2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.choices3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 8px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choiceText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.choiceText small {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+.choice:has(input:checked) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.choice[data-disabled] {
+  border-color: var(--linen);
+  background: var(--linen);
+  cursor: not-allowed;
+}
+
+.choiceCheck {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+/* Fieldsets as plain groups; their legend is the field's label. */
+fieldset.field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset.field legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
 }
