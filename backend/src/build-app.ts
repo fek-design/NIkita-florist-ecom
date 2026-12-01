@@ -13,6 +13,7 @@ import { smtpMailer, smtpSettingsFromEnv } from "./email/mailer.js";
 import { registerOrderRoutes } from "./orders/routes.js";
 import { registerAuthRoutes } from "./admin/auth.js";
 import { registerShopRoutes } from "./shop/routes.js";
+import { registerAdminOrderRoutes } from "./admin/orders.js";
 import { stripeProvider, type PaymentProvider } from "./payments/provider.js";
 import { ipCheckMode, type IpList } from "./payments/stripe-ips.js";
 
@@ -153,6 +154,7 @@ export function registerRoutes(
   };
   registerAuthRoutes(app, authOptions);
   registerShopRoutes(app, authOptions);
+  registerAdminOrderRoutes(app, authOptions);
 
   app.get("/health", async (request, reply) => {
     const result = await checkHealth(pingDatabase, (message) =>

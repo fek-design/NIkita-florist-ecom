@@ -45,7 +45,7 @@ export function danishLongDate(date: string): string {
 
 type OrderForEmail = Awaited<ReturnType<typeof loadOrders>>[number];
 
-async function loadOrders(db: Db, ids: number[]) {
+export async function loadOrders(db: Db, ids: number[]) {
   // Her details from one place (DD-44), read once for the batch.
   const shop = await getShopDetails(db);
   const rows = await db.select().from(orders).where(inArray(orders.id, ids));
@@ -288,4 +288,16 @@ export async function sendPaidOrderEmails(
     }
   }
   return result;
+}
+
+/** The owner's slip as a printable page, for "Print seddel" without a
+ * printer (order-printing: the morning print as the fallback). */
+export async function slipPages(db: Db, orderIds: number[]): Promise<string[]> {
+  if (orderIds.length === 0) return [];
+  const loaded = await loadOrders(db, orderIds);
+  const byId = new Map(loaded.map((d) => [d.order.id, d]));
+  return orderIds
+    .map((id) => byId.get(id))
+    .filter((d): d is NonNullable<typeof d> => !!d)
+    .map((d) => ownerSlipEmail(d, d.shop.ordersEmail).html);
 }
