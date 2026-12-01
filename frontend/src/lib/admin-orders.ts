@@ -9,6 +9,9 @@ export type DayOrder = {
   source: "web" | "phone";
   kind: Kind;
   pickupSlotHour: number | null;
+  /** The recipient of a delivery, the buyer of a pickup. */
+  name: string;
+  latestTime: string | null;
   postcode: string | null;
   town: string | null;
   paid: boolean;

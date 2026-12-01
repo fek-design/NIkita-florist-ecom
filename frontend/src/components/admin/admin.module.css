@@ -444,3 +444,26 @@
   background: var(--sand);
   color: var(--paper);
 }
+
+/* B2 rows: the name is the one bold line; kind and place under it; number
+   and bouquet quietest. The time stands apart on the right, tabular, so the
+   hours line up down the list. */
+.orderName {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.orderMeta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.orderTime {
+  flex: none;
+  align-self: flex-start;
+  padding-top: 2px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}

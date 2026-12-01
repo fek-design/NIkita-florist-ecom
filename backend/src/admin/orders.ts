@@ -132,6 +132,12 @@ export function registerAdminOrderRoutes(
           source: f.order.source,
           kind: f.kind,
           pickupSlotHour: f.order.pickupSlotHour,
+          // The person she deals with: who receives it, or who picks it up.
+          name:
+            f.order.fulfilment === "pickup"
+              ? f.order.buyerName
+              : (f.order.recipientName ?? f.order.buyerName),
+          latestTime: f.order.latestTime?.slice(0, 5) ?? null,
           postcode: f.order.recipientPostcode,
           town: f.town,
           paid: f.order.paymentState === "paid",

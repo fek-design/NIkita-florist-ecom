@@ -137,6 +137,8 @@ describe("I dag", () => {
       ["delivery", null],
       ["funeral", null],
     ]);
+    expect(today.orders[0]).toMatchObject({ name: "Mette Jensen" }); // pickup: the buyer
+    expect(today.orders[2]).toMatchObject({ name: "Familien Hansen" }); // delivery: the recipient
     expect(tomorrow).toMatchObject({ date: "2026-12-02", orders: [] });
   });
 

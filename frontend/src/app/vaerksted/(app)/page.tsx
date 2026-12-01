@@ -105,12 +105,20 @@ function OrderDay({ day, label }: { day: Day; label: string }) {
           {day.orders.map((o) => (
             <li key={o.id}>
               <Link href={`/vaerksted/ordre/${o.id}`} className={styles.order}>
+                {/* One bold line per row, the rest under it and quieter
+                    (Polaris ResourceItem, Shopify's order list): the name
+                    first, as on the slip on the pinboard (Felix, 1 Dec). */}
                 <span className={styles.orderText}>
+                  <span className={styles.orderName}>{o.name}</span>
                   <span>{where(o)}</span>
-                  <span>
+                  <span className={styles.orderMeta}>
                     #{o.number} · {o.bouquets.map(bouquetName).join(", ")}
                   </span>
+                  {!o.paid && (
+                    <span className={styles.badgeAttention}>Ikke betalt</span>
+                  )}
                 </span>
+                <span className={styles.orderTime}>{time(o)}</span>
                 <CaretRightIcon className={styles.chevron} />
               </Link>
             </li>
@@ -122,10 +130,16 @@ function OrderDay({ day, label }: { day: Day; label: string }) {
 }
 
 function where(o: DayOrder): string {
-  if (o.kind === "pickup") {
-    const hour = o.pickupSlotHour === null ? "" : ` ${slot(o.pickupSlotHour)}`;
-    return `${KIND.pickup}${hour}${o.paid ? "" : " · ikke betalt"}`;
-  }
+  if (o.kind === "pickup") return KIND.pickup;
   const place = [o.postcode, o.town].filter(Boolean).join(" ");
   return `${KIND[o.kind]} · ${place}`;
+}
+
+/** Right column: when it must be ready, the first thing she plans by. */
+function time(o: DayOrder): string {
+  if (o.kind === "pickup") {
+    return o.pickupSlotHour === null ? "" : slot(o.pickupSlotHour);
+  }
+  // No time: during the day (DD-19), the usual case, so nothing to flag.
+  return o.latestTime ? `senest\u00a0${o.latestTime}` : "";
 }
