@@ -312,12 +312,12 @@
   font-weight: var(--weight-semibold);
 }
 
-/* Two lines: where or when, then number and bouquets (B2). */
+/* Two lines (where or when, then number and bouquets) and the chevron on
+   the right: the row opens the order (Apple HIG disclosure indicator). */
 .order {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
+  align-items: center;
+  gap: var(--space-2);
   min-height: 72px;
   padding: var(--space-1) 0;
   color: var(--color-text);
@@ -366,4 +366,81 @@
   font-family: var(--font-body);
   font-size: var(--text-base);
   font-weight: var(--weight-semibold);
+}
+
+.orderText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.chevron {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+/* "Print sedler" in the day's heading (Polaris: section actions in the
+   section header). 44 px tall for the thumb. */
+.dayAction {
+  grid-column: 1 / -1;
+}
+
+.compact {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.compact:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Label over value (Polaris DescriptionList), so nothing is guessed. */
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.facts dd {
+  margin: 0 0 var(--space-1);
+}
+
+/* Payment status under the title (Polaris Badge). Words carry the meaning;
+   the fill only adds weight to "Ikke betalt" (P9: never colour alone). */
+.badge,
+.badgeAttention {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.badge {
+  background: var(--linen);
+  color: var(--ink);
+}
+
+.badgeAttention {
+  background: var(--sand);
+  color: var(--paper);
 }

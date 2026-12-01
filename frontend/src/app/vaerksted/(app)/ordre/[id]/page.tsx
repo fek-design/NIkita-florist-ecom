@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { PrintButton } from "@/components/admin/print-button";
 import { ownerGet } from "@/lib/admin-session";
 import {
+  KIND,
   NOT_HOME,
-  TIER,
+  bouquetName,
   dayName,
   slot,
   type OrderDetail,
@@ -15,7 +16,8 @@ import styles from "@/components/admin/admin.module.css";
 
 /**
  * The order (B3, v2): everything for the bench on one screen, no status
- * button (DD-17); Polaris details pattern. Card first, as it is what she
+ * button (DD-17); Polaris details pattern. Layout reasons per element:
+ * docs/design/back-office/2026-12-01-b2-b3-audit.md. Card first, as it is what she
  * writes by hand; then where it goes, who to call, and the slip again.
  */
 export default function Order({ params }: PageProps<"/vaerksted/ordre/[id]">) {
@@ -34,12 +36,13 @@ async function OrderView({ params }: { params: Promise<{ id: string }> }) {
 
   const single = order.bouquets.length === 1 ? order.bouquets[0] : null;
   const title = single
-    ? `#${order.number} · ${single.quantity > 1 ? `${single.quantity} × ` : ""}${single.name}, ${TIER[single.tier]}`
+    ? `#${order.number} · ${bouquetName(single)}`
     : `#${order.number}`;
   const r = order.recipient;
   const address = r
     ? `${r.address ?? ""}, ${[r.postcode, r.town].filter(Boolean).join(" ")}`
     : "";
+  const unpaid = order.payment.state === "unpaid";
 
   return (
     <div className={styles.page}>
@@ -49,27 +52,28 @@ async function OrderView({ params }: { params: Promise<{ id: string }> }) {
       <div className={styles.stack}>
         <h1 className={styles.orderTitle}>{title}</h1>
         <p>{when(order)}</p>
+        {/* Shopify's order page: payment status as a badge by the number
+            (Polaris Badge), so an unpaid pickup is seen first (Felix, 1 Dec). */}
+        <p className={unpaid ? styles.badgeAttention : styles.badge}>
+          {paymentText(order)}
+        </p>
       </div>
 
       {order.bouquets.map((b, i) =>
         !single || b.cardMessage || b.wish ? (
           <section key={i} className={styles.stack}>
-            {!single && (
-              <h2 className={styles.subhead}>
-                {b.quantity > 1 ? `${b.quantity} × ` : ""}
-                {b.name}, {TIER[b.tier]}
-              </h2>
-            )}
+            {!single && <h2 className={styles.subhead}>{bouquetName(b)}</h2>}
             {b.cardMessage && (
               <div className={styles.card}>
-                <p className={styles.label}>Kort</p>
+                <p className={styles.label}>Tekst til kortet</p>
                 <p className={styles.cardText}>{b.cardMessage}</p>
               </div>
             )}
             {b.wish && (
-              <p>
-                <strong>Ønske:</strong> {b.wish}
-              </p>
+              <dl className={styles.facts}>
+                <dt>Kundens ønske til buketten</dt>
+                <dd>{b.wish}</dd>
+              </dl>
             )}
           </section>
         ) : null,
@@ -78,18 +82,26 @@ async function OrderView({ params }: { params: Promise<{ id: string }> }) {
       {r && (
         <section className={styles.stack}>
           <h2 className={styles.subhead}>Modtager</h2>
-          <p>
-            {r.name}
-            <br />
-            {address}
+          {/* Labelled fields, not lines to recognise (Polaris
+              DescriptionList; Nielsen: recognition rather than recall). */}
+          <dl className={styles.facts}>
+            <dt>Navn</dt>
+            <dd>{r.name}</dd>
+            <dt>Adresse</dt>
+            <dd>{address}</dd>
             {r.phone && (
               <>
-                <br />
-                Tlf. {phone(r.phone)}
+                <dt>Telefon</dt>
+                <dd>{phone(r.phone)}</dd>
               </>
             )}
-          </p>
-          {order.notHome && <p>Ikke hjemme: {NOT_HOME[order.notHome]}.</p>}
+            {order.notHome && (
+              <>
+                <dt>Hvis ingen er hjemme</dt>
+                <dd>{NOT_HOME[order.notHome]}</dd>
+              </>
+            )}
+          </dl>
           <a
             className={styles.secondary}
             href={`https://maps.apple.com/?q=${encodeURIComponent(address)}`}
@@ -101,13 +113,18 @@ async function OrderView({ params }: { params: Promise<{ id: string }> }) {
 
       <section className={styles.stack}>
         <h2 className={styles.subhead}>Køber</h2>
-        <p>
-          {order.buyer.name}
-          <br />
-          {[phone(order.buyer.phone), order.buyer.email]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
+        <dl className={styles.facts}>
+          <dt>Navn</dt>
+          <dd>{order.buyer.name}</dd>
+          <dt>Telefon</dt>
+          <dd>{phone(order.buyer.phone)}</dd>
+          {order.buyer.email && (
+            <>
+              <dt>E-mail</dt>
+              <dd>{order.buyer.email}</dd>
+            </>
+          )}
+        </dl>
         <a className={styles.secondary} href={`tel:${order.buyer.phone}`}>
           Ring til køber
         </a>
@@ -120,9 +137,10 @@ async function OrderView({ params }: { params: Promise<{ id: string }> }) {
         </section>
       )}
 
-      <p>
-        {paymentText(order)} · {kroner(order.payment.totalOere)} inkl. moms
-      </p>
+      <dl className={styles.facts}>
+        <dt>I alt</dt>
+        <dd>{kroner(order.payment.totalOere)} inkl. moms</dd>
+      </dl>
       <PrintButton
         href={`/api/vaerksted/orders/${order.id}/slip`}
         label="Print sedlen igen"
@@ -134,14 +152,18 @@ async function OrderView({ params }: { params: Promise<{ id: string }> }) {
 function when(o: OrderDetail): string {
   if (o.kind === "pickup") {
     const hour = o.pickupSlotHour === null ? "" : ` ${slot(o.pickupSlotHour)}`;
-    return `Afhentning ${dayName(o.date)}${hour}`;
+    return `${KIND.pickup} ${dayName(o.date)}${hour}`;
   }
-  const latest = o.latestTime ? `, senest kl. ${o.latestTime}` : "";
-  return `${o.kind === "funeral" ? "Bisættelse" : "Levering"} ${dayName(o.date)}${latest}`;
+  // DD-19: during the day, unless a latest time was given.
+  const latest = o.latestTime
+    ? `, senest kl.\u00a0${o.latestTime}`
+    : ", i løbet af dagen";
+  return `${KIND[o.kind]} ${dayName(o.date)}${latest}`;
 }
 
 function paymentText(o: OrderDetail): string {
-  if (o.payment.state === "unpaid") return "Betales ved afhentning";
+  if (o.payment.state === "unpaid")
+    return "Ikke betalt · betales ved afhentning";
   if (o.payment.state === "refunded") return "Refunderet";
   if (o.payment.channel === "in_shop") return "Betalt i butikken";
   return "Betalt online";

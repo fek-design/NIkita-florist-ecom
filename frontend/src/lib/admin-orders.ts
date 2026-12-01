@@ -63,20 +63,28 @@ export const TIER: Record<Tier, string> = {
 };
 
 export const NOT_HOME: Record<NonNullable<OrderDetail["notHome"]>, string> = {
-  door: "stil den ved døren",
-  neighbour: "aflevér den hos en nabo",
-  call_buyer: "ring til køberen",
+  door: "Stil den ved døren",
+  neighbour: "Aflevér den hos en nabo",
+  call_buyer: "Ring til køberen",
 };
 
 /** 14 → "kl. 14–15" */
-export const slot = (hour: number) => `kl. ${hour}–${hour + 1}`;
+export const slot = (hour: number) => `kl.\u00a0${hour}–${hour + 1}`;
 
-/** "2 × Fødselsdag · Mellem" */
+/** "2 × Fødselsdag, mellem buket": occasion and size told apart in words. */
 export const bouquetName = (b: {
   name: string;
   tier: Tier;
   quantity: number;
-}) => `${b.quantity > 1 ? `${b.quantity} × ` : ""}${b.name} · ${TIER[b.tier]}`;
+}) =>
+  `${b.quantity > 1 ? `${b.quantity} × ` : ""}${b.name}, ${TIER[b.tier].toLowerCase()} ${b.quantity > 1 ? "buketter" : "buket"}`;
+
+/** What kind of job: "Levering", "Levering til bisættelse", "Afhentning". */
+export const KIND: Record<Kind, string> = {
+  delivery: "Levering",
+  funeral: "Levering til bisættelse",
+  pickup: "Afhentning i butikken",
+};
 
 /** "tirsdag 1. dec." */
 export function dayName(date: string): string {

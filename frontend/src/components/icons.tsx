@@ -148,3 +148,20 @@ export function CaretLeftIcon({ size = 20, className }: IconProps) {
     </svg>
   );
 }
+
+/** Caret-left mirrored: the "opens" sign on rows (Apple HIG disclosure indicator). */
+export function CaretRightIcon({ size = 20, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 256 256"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+    >
+      <path d="M91.76,203.76a6,6,0,1,0,8.48,8.48l80-80a6,6,0,0,0,0-8.48l-80-80a6,6,0,0,0-8.48,8.48L167.51,128Z" />
+    </svg>
+  );
+}

@@ -2,8 +2,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AddPasskey } from "@/components/admin/add-passkey";
 import { PrintButton } from "@/components/admin/print-button";
+import { CaretRightIcon } from "@/components/icons";
 import { currentOwner, ownerGet } from "@/lib/admin-session";
 import {
+  KIND,
   bouquetName,
   dayName,
   slot,
@@ -14,9 +16,10 @@ import {
 import styles from "@/components/admin/admin.module.css";
 
 /**
- * "I dag" (B2, v2): a read-only list by delivery date, no statuses (DD-17,
- * the slip on the pinboard is the status); Polaris index pattern. Each row
- * leads to the order (B3). "+ Ny ordre" comes with the till (task group 6).
+ * "I dag" (B2): a read-only list by delivery date, no statuses (DD-17, the
+ * slip on the pinboard is the status); Polaris index pattern. Each row opens
+ * the order (B3). Layout reasons per element: docs/design/back-office/
+ * 2026-12-01-b2-b3-audit.md. "+ Ny ordre" comes with the till (task group 6).
  */
 export default function Today() {
   return (
@@ -46,39 +49,27 @@ async function OrderDays() {
       </p>
     );
   }
-  return (
-    <>
-      <div className={styles.panel}>
-        <p>Udsolgt? Slå en buket fra under Anledninger.</p>
-        <PrintButton
-          href={`/api/vaerksted/days/${data.today}/slips`}
-          label="Print dagens sedler igen"
-        />
-      </div>
-      {data.days.map((day, i) => (
-        <OrderDay
-          key={day.date}
-          day={day}
-          label={i === 0 ? "I dag · " : i === 1 ? "I morgen · " : ""}
-        />
-      ))}
-    </>
-  );
+  return data.days.map((day, i) => (
+    <OrderDay
+      key={day.date}
+      day={day}
+      label={i === 0 ? "I dag · " : i === 1 ? "I morgen · " : ""}
+    />
+  ));
 }
 
 function OrderDay({ day, label }: { day: Day; label: string }) {
   const { counts, limits } = day;
   const id = `dag-${day.date}`;
-  // DD-43: deliveries and funerals have their own limits; pickups count
-  // only per hour slot, so they get a number and no limit.
-  // Felix, 1 Dec: a total too; no limit on it until her first weeks show one.
   const total = counts.delivery + counts.funeral + counts.pickup;
+  // DD-43: deliveries and funerals have their own limits ("pladser", as in
+  // B2); pickups count only per hour slot, so they get a number and no
+  // limit. Labelled in words, not "1 af 5" (Felix, 1 Dec: no guessing).
   const tally = [
-    `Levering\u00a0${counts.delivery}\u00a0af\u00a0${limits.delivery}`,
+    `Levering: ${counts.delivery} af ${limits.delivery} pladser`,
     counts.funeral > 0 &&
-      `Bisættelse\u00a0${counts.funeral}\u00a0af\u00a0${limits.funeral}`,
-    counts.pickup > 0 &&
-      `${counts.pickup}\u00a0${counts.pickup === 1 ? "afhentning" : "afhentninger"}`,
+      `Bisættelse: ${counts.funeral} af ${limits.funeral} pladser`,
+    counts.pickup > 0 && `Afhentning: ${counts.pickup}`,
   ].filter(Boolean);
   return (
     <section className={styles.day} aria-labelledby={id}>
@@ -93,6 +84,18 @@ function OrderDay({ day, label }: { day: Day; label: string }) {
         <p className={`${styles.hint} ${styles.dayKinds}`}>
           {tally.join(" · ")}
         </p>
+        {total > 0 && (
+          // Polaris: an action for a section sits in its header. Per day,
+          // so tomorrow's slips can be printed the evening before.
+          <div className={styles.dayAction}>
+            <PrintButton
+              href={`/api/vaerksted/days/${day.date}/slips`}
+              label="Print sedler"
+              description={`Print sedler for ${dayName(day.date)}`}
+              compact
+            />
+          </div>
+        )}
       </div>
       {day.orders.length === 0 ? (
         <p className={styles.hint}>Ingen ordrer endnu.</p>
@@ -101,10 +104,13 @@ function OrderDay({ day, label }: { day: Day; label: string }) {
           {day.orders.map((o) => (
             <li key={o.id}>
               <Link href={`/vaerksted/ordre/${o.id}`} className={styles.order}>
-                <span>{where(o)}</span>
-                <span>
-                  #{o.number} · {o.bouquets.map(bouquetName).join(", ")}
+                <span className={styles.orderText}>
+                  <span>{where(o)}</span>
+                  <span>
+                    #{o.number} · {o.bouquets.map(bouquetName).join(", ")}
+                  </span>
                 </span>
+                <CaretRightIcon className={styles.chevron} />
               </Link>
             </li>
           ))}
@@ -117,8 +123,8 @@ function OrderDay({ day, label }: { day: Day; label: string }) {
 function where(o: DayOrder): string {
   if (o.kind === "pickup") {
     const hour = o.pickupSlotHour === null ? "" : ` ${slot(o.pickupSlotHour)}`;
-    return `Afhentning${hour}${o.paid ? "" : " · betales ved afhentning"}`;
+    return `${KIND.pickup}${hour}${o.paid ? "" : " · ikke betalt"}`;
   }
   const place = [o.postcode, o.town].filter(Boolean).join(" ");
-  return `${o.kind === "funeral" ? "Bisættelse" : "Levering"} · ${place}`;
+  return `${KIND[o.kind]} · ${place}`;
 }
