@@ -90,6 +90,7 @@ function OrderDay({ day, label }: { day: Day; label: string }) {
           <div className={styles.dayAction}>
             <PrintButton
               href={`/api/vaerksted/days/${day.date}/slips`}
+              queue={`/vaerksted/days/${day.date}/print`}
               label="Print sedler"
               description={`Print sedler for ${dayName(day.date)}`}
               compact

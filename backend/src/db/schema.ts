@@ -148,6 +148,8 @@ export const shopSettings = pgTable(
     }),
     /** Pickups the owner can have ready per one-hour slot (DD-18). Internal. */
     pickupsPerSlot: smallint().notNull().default(4),
+    /** Last poll from the Star printer: "connected" means within 5 minutes. */
+    printerSeenAt: timestamp({ withTimezone: true }),
     pickupEnabled: boolean().notNull().default(true),
     /** Price of a card with a bouquet (the owner, 27 Nov: 20 kr.). */
     cardPriceOere: integer().notNull().default(2000),

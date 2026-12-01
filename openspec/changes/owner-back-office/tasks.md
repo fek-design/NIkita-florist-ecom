@@ -28,8 +28,8 @@
 
 ## 5. Printing
 
-- [ ] 5.1 Spike: Star CloudPRNT media types and Danish letters; decide the job format and write it into design.md
-- [ ] 5.2 `POST/GET/DELETE /cloudprnt` with Basic authentication and the print queue (slip on payment and phone order, copy, morning sheet); verify with a simulated printer in tests (poll, fetch, confirm, unconfirmed again, wrong secret)
+- [x] 5.1 Spike: Star CloudPRNT media types and Danish letters; decide the job format and write it into design.md
+- [x] 5.2 `POST/GET/DELETE /cloudprnt` with Basic authentication and the print queue (slip on payment and phone order, copy, morning sheet); verify with a simulated printer in tests (poll, fetch, confirm, unconfirmed again, wrong secret)
 
 ## 6. The till
 

@@ -3,7 +3,7 @@
 // buttons, the slip on the pinboard is the status). Paid web orders and
 // phone orders (paid at pickup) are listed; counter sales are not, they are
 // done when sold.
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 import { and, asc, eq, gte, inArray, lte } from "drizzle-orm";
 import type { Db } from "../catalog/queries.js";
 import {
@@ -16,6 +16,7 @@ import {
 import { danishDate } from "../lib/danish-time.js";
 import { slipPages } from "../email/order-emails.js";
 import { requireOwner, type AuthOptions } from "./auth.js";
+import { printerConnected, queueSlips } from "../print/cloudprnt.js";
 
 /** States of orders she makes: paid online, or to pay at pickup. */
 export const MADE = ["paid", "unpaid"] as const;
@@ -86,7 +87,7 @@ export async function ordersOn(db: Db, from: string, to: string) {
 
 export function registerAdminOrderRoutes(
   app: FastifyInstance,
-  options: AuthOptions,
+  options: AuthOptions & { printerSecret?: string },
 ) {
   const now = options.now ?? (() => new Date());
   const db = () => options.getDatabase();
@@ -268,6 +269,68 @@ export function registerAdminOrderRoutes(
         .send(
           `<!doctype html><html lang="da"><head><meta charset="utf-8"><title>Dagens sedler ${request.params.date}</title><style>@page{size:80mm auto;margin:0}body{margin:0}</style></head><body>${body || "<p>Ingen sedler for denne dag.</p>"}</body></html>`,
         );
+    },
+  );
+
+  // "Print sedlen igen" / "Print sedler" on the printer as copies ("KOPI");
+  // 409 when no printer is connected, and the screen opens the device's
+  // print dialog instead (spec order-printing, the fallback).
+  async function printCopies(ids: number[], reply: FastifyReply) {
+    const at = now();
+    if (!options.printerSecret || !(await printerConnected(db(), at))) {
+      return reply.code(409).send({ error: "no printer" });
+    }
+    const queued = await queueSlips(db(), ids, "copy", at);
+    return reply.send({ queued });
+  }
+
+  app.post<{ Params: { id: string } }>(
+    "/vaerksted/orders/:id/print",
+    {
+      preHandler: guard,
+      schema: {
+        params: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string", pattern: "^[0-9]{1,9}$" } },
+        },
+      },
+    },
+    async (request, reply) => {
+      const id = Number(request.params.id);
+      const [order] = await db()
+        .select({ id: orders.id })
+        .from(orders)
+        .where(eq(orders.id, id));
+      if (!order) return reply.code(404).send({ error: "not found" });
+      return printCopies([id], reply);
+    },
+  );
+
+  app.post<{ Params: { date: string } }>(
+    "/vaerksted/days/:date/print",
+    {
+      preHandler: guard,
+      schema: {
+        params: {
+          type: "object",
+          required: ["date"],
+          properties: {
+            date: { type: "string", pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const found = await ordersOn(
+        db(),
+        request.params.date,
+        request.params.date,
+      );
+      return printCopies(
+        found.map((f) => f.order.id),
+        reply,
+      );
     },
   );
 }

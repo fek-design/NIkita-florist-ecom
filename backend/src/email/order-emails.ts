@@ -43,7 +43,7 @@ export function danishLongDate(date: string): string {
   }).format(new Date(`${date}T12:00:00Z`));
 }
 
-type OrderForEmail = Awaited<ReturnType<typeof loadOrders>>[number];
+export type OrderForEmail = Awaited<ReturnType<typeof loadOrders>>[number];
 
 export async function loadOrders(db: Db, ids: number[]) {
   // Her details from one place (DD-44), read once for the batch.
@@ -143,9 +143,12 @@ ${cards.map((c) => `<p style="margin:12px 0 0">Kortet lyder: “${e(c)}”</p>`)
 }
 
 /** The owner's slip: printed for the pinboard (P1). Black and white, 80 mm. */
-export function ownerSlipEmail(data: OrderForEmail, ownerEmail: string): Mail {
+/**
+ * What a slip says, in one place: the email slip, the printable page and the
+ * printer's image all read it (DD-16, order-printing "fits the pinboard").
+ */
+export function slipContent(data: OrderForEmail) {
   const { order, lines } = data;
-  const e = escapeHtml;
   const head = order.fulfilment === "pickup" ? "AFHENTNING" : "LEVERING";
   const day = danishLongDate(order.fulfilmentDate).toUpperCase();
   const time =
@@ -154,7 +157,6 @@ export function ownerSlipEmail(data: OrderForEmail, ownerEmail: string): Mail {
       : order.latestTime
         ? `SENEST KL. ${order.latestTime.slice(0, 5)}`
         : "I LØBET AF DAGEN";
-  const subject = `${head} ${danishLongDate(order.fulfilmentDate)} · #${order.number}`;
   const bouquets = lines.map((l) => ({
     name: `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.occasionName} · ${TIER[l.tier]}`.toUpperCase(),
     wish: l.wish,
@@ -163,8 +165,8 @@ export function ownerSlipEmail(data: OrderForEmail, ownerEmail: string): Mail {
   const to =
     order.fulfilment === "delivery"
       ? [
-          order.recipientName,
-          order.recipientAddress,
+          order.recipientName ?? "",
+          order.recipientAddress ?? "",
           `${order.recipientPostcode} ${data.town ?? ""}`.trim(),
         ]
       : [];
@@ -172,7 +174,32 @@ export function ownerSlipEmail(data: OrderForEmail, ownerEmail: string): Mail {
     ? `Ikke hjemme: ${NOT_HOME[order.notHome].toLowerCase()}`
     : "";
   const from = `${order.buyerName} · ${order.buyerPhone}`;
-  const paid = `Betalt ${formatKroner(order.totalOere)} online`;
+  // A phone order is paid at pickup: the slip must not say it is paid.
+  const paid =
+    order.paymentState === "unpaid"
+      ? `BETALES VED AFHENTNING: ${formatKroner(order.totalOere)}`
+      : order.paymentChannel === "in_shop"
+        ? `Betalt ${formatKroner(order.totalOere)} i butikken`
+        : `Betalt ${formatKroner(order.totalOere)} online`;
+  return {
+    number: order.number,
+    head,
+    day,
+    time,
+    bouquets,
+    to,
+    notHome,
+    from,
+    paid,
+  };
+}
+
+export function ownerSlipEmail(data: OrderForEmail, ownerEmail: string): Mail {
+  const { order } = data;
+  const e = escapeHtml;
+  const { head, day, time, bouquets, to, notHome, from, paid } =
+    slipContent(data);
+  const subject = `${head} ${danishLongDate(order.fulfilmentDate)} · #${order.number}`;
 
   const text = [
     head,

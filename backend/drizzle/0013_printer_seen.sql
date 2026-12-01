@@ -1,0 +1,1 @@
+ALTER TABLE "shop_settings" ADD COLUMN "printer_seen_at" timestamp with time zone;

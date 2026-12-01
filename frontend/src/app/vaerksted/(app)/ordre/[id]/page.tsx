@@ -143,6 +143,7 @@ async function OrderView({ params }: { params: Promise<{ id: string }> }) {
       </dl>
       <PrintButton
         href={`/api/vaerksted/orders/${order.id}/slip`}
+        queue={`/vaerksted/orders/${order.id}/print`}
         label="Print sedlen igen"
       />
     </div>

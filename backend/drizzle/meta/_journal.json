@@ -92,6 +92,13 @@
       "when": 1796125598194,
       "tag": "0012_known_devices",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796126502878,
+      "tag": "0013_printer_seen",
+      "breakpoints": true
     }
   ]
 }

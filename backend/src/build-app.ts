@@ -14,6 +14,7 @@ import { registerOrderRoutes } from "./orders/routes.js";
 import { registerAuthRoutes } from "./admin/auth.js";
 import { registerShopRoutes } from "./shop/routes.js";
 import { registerAdminOrderRoutes } from "./admin/orders.js";
+import { queueSlips, registerCloudPrntRoutes } from "./print/cloudprnt.js";
 import { stripeProvider, type PaymentProvider } from "./payments/provider.js";
 import { ipCheckMode, type IpList } from "./payments/stripe-ips.js";
 
@@ -43,6 +44,8 @@ export type AppOptions = {
   mailer?: Mailer | null;
   /** Where order slips go in tests; otherwise her "orders go to" (DD-44). */
   ownerEmail?: string;
+  /** The Star printer's password; by default PRINTER_SECRET. Empty: no printer. */
+  printerSecret?: string;
 };
 
 /**
@@ -101,6 +104,9 @@ export function registerRoutes(
     },
     options.now,
   );
+  const printerSecret =
+    options.printerSecret ?? process.env.PRINTER_SECRET ?? "";
+
   registerPaymentRoutes(
     app,
     options.getDatabase ?? getDb,
@@ -125,6 +131,15 @@ export function registerRoutes(
             { ownerEmail: options.ownerEmail },
             options.now?.() ?? new Date(),
           );
+          // The slip prints by itself when there is a printer (DD-42).
+          if (printerSecret) {
+            await queueSlips(
+              (options.getDatabase ?? getDb)(),
+              ids,
+              "slip",
+              options.now?.() ?? new Date(),
+            );
+          }
         }),
       ipCheck:
         options.stripeIpCheck ??
@@ -154,7 +169,12 @@ export function registerRoutes(
   };
   registerAuthRoutes(app, authOptions);
   registerShopRoutes(app, authOptions);
-  registerAdminOrderRoutes(app, authOptions);
+  registerAdminOrderRoutes(app, { ...authOptions, printerSecret });
+  registerCloudPrntRoutes(app, {
+    getDatabase: authOptions.getDatabase,
+    now: options.now,
+    printerSecret,
+  });
 
   app.get("/health", async (request, reply) => {
     const result = await checkHealth(pingDatabase, (message) =>

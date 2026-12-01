@@ -159,6 +159,8 @@ Roadmap rule 8: each package needs a reason.
 | `stripe` | runtime | Stripe's server library: Checkout Sessions, webhook signature checks (D-016). Added 25 Nov; `npm audit --omit=dev` 0 vulnerabilities |
 | `@simplewebauthn/server` | runtime | Passkey registration and sign-in for the owner (DD-20, DD-41): the most used WebAuthn library for Node, MIT. Added 30 Nov |
 | `@simplewebauthn/browser` | runtime (frontend) | The browser side of the same passkey ceremonies. Added 30 Nov |
+| `satori` 0.63.2 (pinned) | runtime | Draws the order slip as an image for the Star printer (layout to SVG), so æ, ø, å, large type and the dashed card box print the same on every model (design.md decision 5, Felix 1 Dec). Vercel's, MPL-2.0; the same library `next/og` uses. Pinned at a release over two weeks old. `npm audit`: moderate advisory in its `fflate` (ZIP64 loop); not reachable, as only our own TTF fonts go in. Recheck after 14 Dec, when 0.64.2 (the fix, 30 Nov) is two weeks old. Added 1 Dec |
+| `@resvg/resvg-js` 2.6.2 (pinned) | runtime | Turns satori's SVG into the PNG the printer takes. MPL-2.0, the pair `next/og` uses. Added 1 Dec |
 | `typescript`, `@types/node` | dev | Type checking and the production build |
 | `tsx` | dev | Runs the TypeScript server directly in development, restarting on change |
 | `eslint`, `typescript-eslint`, `eslint-config-prettier` | dev | Lint rules for TypeScript |
