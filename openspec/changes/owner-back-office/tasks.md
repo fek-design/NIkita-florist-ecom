@@ -33,7 +33,7 @@
 
 ## 6. The till
 
-- [ ] 6.1 `POST /admin/orders` for *Telefon* (pickup, card, wish, slot, unpaid, slip queued) and *I butikken nu* (paid, no slip); verify limits and sales counting in tests
+- [x] 6.1 `POST /vaerksted/orders` for *Telefon* (pickup, card, wish, slot, unpaid, slip queued) and *I butikken nu* (paid, no slip); verify limits and sales counting in tests
 - [ ] 6.2 "+ Ny ordre" screens (B8a, B8b); verify a phone order end to end at 390 px
 
 ## 7. Anledninger

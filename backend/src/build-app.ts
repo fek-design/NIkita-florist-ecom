@@ -14,6 +14,7 @@ import { registerOrderRoutes } from "./orders/routes.js";
 import { registerAuthRoutes } from "./admin/auth.js";
 import { registerShopRoutes } from "./shop/routes.js";
 import { registerAdminOrderRoutes } from "./admin/orders.js";
+import { registerTillRoutes } from "./admin/till.js";
 import { queueSlips, registerCloudPrntRoutes } from "./print/cloudprnt.js";
 import { stripeProvider, type PaymentProvider } from "./payments/provider.js";
 import { ipCheckMode, type IpList } from "./payments/stripe-ips.js";
@@ -107,40 +108,42 @@ export function registerRoutes(
   const printerSecret =
     options.printerSecret ?? process.env.PRINTER_SECRET ?? "";
 
+  // A paid web order and a phone order get the same slip: the buyer's
+  // confirmation and her slip by email, and the slip to the printer when
+  // there is one (DD-16, DD-42).
+  const slipsFor = async (ids: number[]) => {
+    const smtp = smtpSettingsFromEnv();
+    const mailer =
+      options.mailer !== undefined
+        ? options.mailer
+        : smtp
+          ? smtpMailer(smtp)
+          : null;
+    await sendPaidOrderEmails(
+      (options.getDatabase ?? getDb)(),
+      mailer,
+      ids,
+      // Slips go to her "orders go to" address (DD-44); tests override.
+      { ownerEmail: options.ownerEmail },
+      options.now?.() ?? new Date(),
+    );
+    if (printerSecret) {
+      await queueSlips(
+        (options.getDatabase ?? getDb)(),
+        ids,
+        "slip",
+        options.now?.() ?? new Date(),
+      );
+    }
+  };
+
   registerPaymentRoutes(
     app,
     options.getDatabase ?? getDb,
     {
       webhookSecret:
         options.stripeWebhookSecret ?? process.env.STRIPE_WEBHOOK_SECRET ?? "",
-      onPaid:
-        options.onPaid ??
-        (async (ids) => {
-          const smtp = smtpSettingsFromEnv();
-          const mailer =
-            options.mailer !== undefined
-              ? options.mailer
-              : smtp
-                ? smtpMailer(smtp)
-                : null;
-          await sendPaidOrderEmails(
-            (options.getDatabase ?? getDb)(),
-            mailer,
-            ids,
-            // Slips go to her "orders go to" address (DD-44); tests override.
-            { ownerEmail: options.ownerEmail },
-            options.now?.() ?? new Date(),
-          );
-          // The slip prints by itself when there is a printer (DD-42).
-          if (printerSecret) {
-            await queueSlips(
-              (options.getDatabase ?? getDb)(),
-              ids,
-              "slip",
-              options.now?.() ?? new Date(),
-            );
-          }
-        }),
+      onPaid: options.onPaid ?? slipsFor,
       ipCheck:
         options.stripeIpCheck ??
         ipCheckMode(process.env.STRIPE_WEBHOOK_IP_CHECK),
@@ -170,6 +173,7 @@ export function registerRoutes(
   registerAuthRoutes(app, authOptions);
   registerShopRoutes(app, authOptions);
   registerAdminOrderRoutes(app, { ...authOptions, printerSecret });
+  registerTillRoutes(app, { ...authOptions, afterPlaced: slipsFor });
   registerCloudPrntRoutes(app, {
     getDatabase: authOptions.getDatabase,
     now: options.now,

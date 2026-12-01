@@ -3,7 +3,7 @@
 // orders: "Capacity is held while paying"). Checking and inserting happen in
 // one transaction under a lock per day, so two customers cannot both take
 // the last place.
-import { and, count, eq, gt, or, sql } from "drizzle-orm";
+import { and, count, eq, gt, ne, or, sql } from "drizzle-orm";
 import type { Db } from "../catalog/queries.js";
 import { orderLines, orders, shopSettings } from "../db/schema.js";
 import type { PricedLine } from "./pricing.js";
@@ -21,11 +21,19 @@ export type PlaceResult =
   | { ok: true; order: typeof orders.$inferSelect }
   | { ok: false; reason: "day_full" | "slot_full" | "no_settings" };
 
-/** Orders that count against capacity at `now`: paid, or pending and held. */
+/**
+ * Orders that count against capacity at `now`: paid, to be paid at pickup
+ * (phone orders, DD-21), or pending and held. Counter sales never count:
+ * they are sold from what is in the shop, not made ahead.
+ */
 export function counting(now: Date) {
-  return or(
-    eq(orders.paymentState, "paid"),
-    and(eq(orders.paymentState, "pending"), gt(orders.holdExpiresAt, now)),
+  return and(
+    ne(orders.source, "shop"),
+    or(
+      eq(orders.paymentState, "paid"),
+      eq(orders.paymentState, "unpaid"),
+      and(eq(orders.paymentState, "pending"), gt(orders.holdExpiresAt, now)),
+    ),
   );
 }
 
@@ -46,6 +54,9 @@ export async function placeOrder(
       sql`select pg_advisory_xact_lock(hashtext(${"orders:" + order.fulfilmentDate}))`,
     );
 
+    // A counter sale is already in her hand: no limit applies.
+    const counter = order.source === "shop";
+
     const [settings] = await tx
       .select({
         daily: shopSettings.dailyCapacity,
@@ -60,11 +71,15 @@ export async function placeOrder(
       .where(
         and(eq(orders.fulfilmentDate, order.fulfilmentDate), counting(now)),
       );
-    if ((day?.n ?? 0) >= settings.daily) {
+    if (!counter && (day?.n ?? 0) >= settings.daily) {
       return { ok: false, reason: "day_full" } as const;
     }
 
-    if (order.fulfilment === "pickup" && order.pickupSlotHour != null) {
+    if (
+      !counter &&
+      order.fulfilment === "pickup" &&
+      order.pickupSlotHour != null
+    ) {
       const [slot] = await tx
         .select({ n: count() })
         .from(orders)
