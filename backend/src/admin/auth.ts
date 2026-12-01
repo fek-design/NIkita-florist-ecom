@@ -16,6 +16,7 @@ import {
 import type { Db } from "../catalog/queries.js";
 import {
   authChallenges,
+  knownDevices,
   loginCodes,
   owner,
   passkeys,
@@ -58,13 +59,36 @@ declare module "fastify" {
   }
 }
 
-function cookieFrom(request: FastifyRequest): string | null {
+function cookieFrom(
+  request: FastifyRequest,
+  wanted: string = COOKIE,
+): string | null {
   const header = request.headers.cookie ?? "";
   for (const part of header.split(";")) {
     const [name, ...rest] = part.trim().split("=");
-    if (name === COOKIE) return rest.join("=") || null;
+    if (name === wanted) return rest.join("=") || null;
   }
   return null;
+}
+
+export const DEVICE_COOKIE = "nn_device";
+/** About as long as browsers keep a cookie (Chrome caps at 400 days). */
+const DEVICE_DAYS = 400;
+
+function deviceCookie(token: string, frontendUrl: string) {
+  const secure = frontendUrl.startsWith("https://") ? "; Secure" : "";
+  return `${DEVICE_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${DEVICE_DAYS * 86_400}${secure}`;
+}
+
+/** The known device behind this request's device cookie, if any. */
+async function knownDevice(db: Db, request: FastifyRequest) {
+  const token = cookieFrom(request, DEVICE_COOKIE);
+  if (!token) return null;
+  const [row] = await db
+    .select()
+    .from(knownDevices)
+    .where(eq(knownDevices.tokenHash, sha256(token)));
+  return row ?? null;
 }
 
 /** maxAge null: a cookie that ends when the browser closes ("Husk mig" off). */
@@ -123,6 +147,7 @@ export function passkeyIsFresh(request: FastifyRequest, now: Date): boolean {
 
 async function startSession(
   db: Db,
+  request: FastifyRequest,
   reply: FastifyReply,
   options: AuthOptions,
   at: Date,
@@ -137,14 +162,30 @@ async function startSession(
     expiresAt: new Date(at.getTime() + SESSION_DAYS * 86_400_000),
     passkeyAt: viaPasskey ? at : null,
   });
-  reply.header(
-    "Set-Cookie",
+  const cookies = [
     sessionCookie(
       token,
       options.frontendUrl,
       remember ? SESSION_DAYS * 86_400 : null,
     ),
-  );
+  ];
+  // A signed-in device becomes known (DD-48), or stays known.
+  const device = await knownDevice(db, request);
+  if (device) {
+    await db
+      .update(knownDevices)
+      .set({ lastUsedAt: at, failedLogins: 0, failedSince: null })
+      .where(eq(knownDevices.tokenHash, device.tokenHash));
+  } else {
+    const deviceToken = newToken();
+    await db.insert(knownDevices).values({
+      tokenHash: sha256(deviceToken),
+      createdAt: at,
+      lastUsedAt: at,
+    });
+    cookies.push(deviceCookie(deviceToken, options.frontendUrl));
+  }
+  reply.header("Set-Cookie", cookies);
 }
 
 export function signInCodeEmail(to: string, code: string) {
@@ -306,15 +347,31 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
         return reply.code(403).send({ error: "missing header" });
       const at = now();
       const [account] = await db().select().from(owner);
-      // Paused after five wrong passwords: refused before checking, so the
-      // pause does not tell a right password from a wrong one. Face ID is
-      // not affected. One account, so the count is the account's, whatever
-      // email was typed (the backend cannot see the visitor's own address
-      // behind the shop's /api rewrite).
+      // DD-48, OWASP "device cookies": a device she has signed in on before
+      // counts its own wrong passwords and is never paused by others, so an
+      // attack cannot keep her out. Every other device shares one count on
+      // the account: five wrong in 15 minutes pause them all, refused before
+      // the (slow) password check, so the pause tells nothing and costs the
+      // server little. Face ID is never paused. The backend cannot count per
+      // visitor address: behind the /api rewrite it sees the shop's server.
       const windowStart = new Date(at.getTime() - PAUSE_MINUTES * 60_000);
-      const inWindow =
-        !!account?.failedSince && account.failedSince > windowStart;
-      if (account && inWindow && account.failedLogins >= PASSWORD_TRIES) {
+      let device = await knownDevice(db(), request);
+      if (
+        device?.failedSince &&
+        device.failedSince > windowStart &&
+        device.failedLogins >= PASSWORD_TRIES
+      ) {
+        device = null; // lost its standing; counts as unknown from now on
+      }
+      const inWindow = device
+        ? !!device.failedSince && device.failedSince > windowStart
+        : !!account?.failedSince && account.failedSince > windowStart;
+      if (
+        !device &&
+        account &&
+        inWindow &&
+        account.failedLogins >= PASSWORD_TRIES
+      ) {
         return reply.code(429).send({ error: "too many tries" });
       }
       const emailOk =
@@ -325,7 +382,23 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
         emailOk &&
         (await verifyPassword(request.body.password, account!.passwordHash));
       if (!passwordOk) {
-        if (account) {
+        if (device) {
+          const tries = inWindow ? device.failedLogins + 1 : 1;
+          if (tries >= PASSWORD_TRIES) {
+            await db()
+              .delete(knownDevices)
+              .where(eq(knownDevices.tokenHash, device.tokenHash));
+          } else {
+            await db()
+              .update(knownDevices)
+              .set(
+                inWindow
+                  ? { failedLogins: tries }
+                  : { failedLogins: 1, failedSince: at },
+              )
+              .where(eq(knownDevices.tokenHash, device.tokenHash));
+          }
+        } else if (account) {
           await db()
             .update(owner)
             .set(
@@ -339,10 +412,17 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
         await new Promise((r) => setTimeout(r, 400));
         return reply.code(401).send({ error: "wrong email or password" });
       }
-      await db()
-        .update(owner)
-        .set({ failedLogins: 0, failedSince: null })
-        .where(eq(owner.id, account!.id));
+      if (device) {
+        await db()
+          .update(knownDevices)
+          .set({ failedLogins: 0, failedSince: null })
+          .where(eq(knownDevices.tokenHash, device.tokenHash));
+      } else {
+        await db()
+          .update(owner)
+          .set({ failedLogins: 0, failedSince: null })
+          .where(eq(owner.id, account!.id));
+      }
       const sent = await sendCode(
         db(),
         options,
@@ -378,6 +458,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
       if (!row) return reply.code(401).send({ error: "wrong or expired code" });
       await startSession(
         db(),
+        request,
         reply,
         options,
         at,
@@ -447,6 +528,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
     }
     await startSession(
       db(),
+      request,
       reply,
       options,
       at,

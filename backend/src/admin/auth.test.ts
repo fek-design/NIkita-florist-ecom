@@ -40,7 +40,7 @@ beforeEach(async () => {
   clock = new Date("2026-12-01T08:00:00Z");
   mails.length = 0;
   await db.execute(
-    sql`truncate owner, sessions, login_codes, passkeys, auth_challenges`,
+    sql`truncate owner, sessions, login_codes, passkeys, auth_challenges, known_devices`,
   );
   await db.insert(owner).values({
     loginEmail: "nikita@eksempel.dk",
@@ -180,6 +180,72 @@ describe("wrong passwords", () => {
   });
 });
 
+describe("known devices (DD-48)", () => {
+  const right = { email: "nikita@eksempel.dk", password: "rigtig-lang-kode" };
+  const wrong = { email: "nikita@eksempel.dk", password: "forkert-kode-x" };
+  const deviceOf = (res: { headers: Record<string, unknown> }) =>
+    String(
+      [res.headers["set-cookie"]]
+        .flat()
+        .find((c) => String(c).startsWith("nn_device=")),
+    ).split(";")[0]!;
+  const withCookie = (cookie: string) => ({ ...OWN, cookie });
+
+  it("a device she signed in on gets through while others are paused", async () => {
+    const device = deviceOf(await signInByCode());
+    expect(device).toMatch(/^nn_device=.{20,}/);
+    for (let i = 0; i < 5; i++) await post("/vaerksted/auth/password", wrong);
+    expect((await post("/vaerksted/auth/password", right)).statusCode).toBe(
+      429,
+    );
+    const mine = await post(
+      "/vaerksted/auth/password",
+      right,
+      withCookie(device),
+    );
+    expect(mine.statusCode).toBe(200);
+  });
+
+  it("a made-up device cookie counts as unknown", async () => {
+    for (let i = 0; i < 5; i++) await post("/vaerksted/auth/password", wrong);
+    const fake = await post(
+      "/vaerksted/auth/password",
+      right,
+      withCookie("nn_device=gjettet-token-1234567890"),
+    );
+    expect(fake.statusCode).toBe(429);
+  });
+
+  it("five wrong passwords from the device itself take away its standing", async () => {
+    const device = deviceOf(await signInByCode());
+    for (let i = 0; i < 5; i++) {
+      await post("/vaerksted/auth/password", wrong, withCookie(device));
+    }
+    // Now unknown: its five wrong ones did not count on the account, so the
+    // next five do, and then it is paused like any other device.
+    for (let i = 0; i < 5; i++) {
+      await post("/vaerksted/auth/password", wrong, withCookie(device));
+    }
+    expect(
+      (await post("/vaerksted/auth/password", right, withCookie(device)))
+        .statusCode,
+    ).toBe(429);
+  });
+
+  it("signing in again keeps the same device, no new cookie", async () => {
+    const device = deviceOf(await signInByCode());
+    clock = new Date(clock.getTime() + 16 * 60_000);
+    await post("/vaerksted/auth/password", right, withCookie(device));
+    const again = await post(
+      "/vaerksted/auth/code",
+      { code: lastCode() },
+      withCookie(device),
+    );
+    expect(again.statusCode).toBe(200);
+    expect(String(again.headers["set-cookie"])).not.toContain("nn_device=");
+  });
+});
+
 describe("sessions", () => {
   it('ends with the browser when "Husk mig" is off', async () => {
     await post("/vaerksted/auth/password", {
@@ -190,7 +256,10 @@ describe("sessions", () => {
       code: lastCode(),
       remember: false,
     });
-    expect(String(res.headers["set-cookie"])).not.toContain("Max-Age");
+    const session = [res.headers["set-cookie"]]
+      .flat()
+      .find((c) => String(c).startsWith("nn_admin="));
+    expect(session).not.toContain("Max-Age");
   });
 
   it("answers 401 without a session (spec: not signed in)", async () => {

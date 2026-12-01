@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Protected sign-in
-The back office SHALL only be reachable after the owner signs in with a passkey on her device ("Log ind med Face ID"), which counts as two factors (DD-20). When no passkey is available, she SHALL be able to sign in with her password and a 6-digit code sent to her login email, valid for 5 minutes and for one use; a new passkey can then be added. A session SHALL last 30 days on that device unless she signs out. Repeated wrong codes or passwords SHALL be slowed down: five wrong passwords within 15 minutes SHALL pause the password sign-in for 15 minutes, while the passkey keeps working. No customer-facing page SHALL link to the back office.
+The back office SHALL only be reachable after the owner signs in with a passkey on her device ("Log ind med Face ID"), which counts as two factors (DD-20). When no passkey is available, she SHALL be able to sign in with her password and a 6-digit code sent to her login email, valid for 5 minutes and for one use; a new passkey can then be added. A session SHALL last 30 days on that device unless she signs out. Repeated wrong codes or passwords SHALL be slowed down: five wrong passwords within 15 minutes SHALL pause the password sign-in for 15 minutes on devices she has not signed in on before, while the passkey and her known devices keep working; five wrong passwords from a known device SHALL make it unknown. No customer-facing page SHALL link to the back office.
 
 #### Scenario: Not signed in
 - **WHEN** someone opens a back-office address without a valid session

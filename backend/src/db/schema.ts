@@ -428,6 +428,20 @@ export const authChallenges = pgTable("auth_challenges", {
   expiresAt: timestamp({ withTimezone: true }).notNull(),
 });
 
+/**
+ * Devices the owner has signed in on (OWASP "device cookies", DD-48): they
+ * are not paused by wrong passwords from elsewhere. Only a hash of the
+ * cookie's token is stored; five wrong passwords from the device itself
+ * remove it.
+ */
+export const knownDevices = pgTable("known_devices", {
+  tokenHash: text().primaryKey(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  lastUsedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  failedLogins: smallint().notNull().default(0),
+  failedSince: timestamp({ withTimezone: true }),
+});
+
 /** Signed-in devices: only a hash of the cookie's token is stored. */
 export const sessions = pgTable("sessions", {
   tokenHash: text().primaryKey(),

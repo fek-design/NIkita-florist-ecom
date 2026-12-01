@@ -5,7 +5,7 @@
 import { createInterface } from "node:readline";
 import { Writable } from "node:stream";
 import { getDb } from "../db/index.js";
-import { owner, passkeys, sessions } from "../db/schema.js";
+import { knownDevices, owner, passkeys, sessions } from "../db/schema.js";
 import { hashPassword } from "./secrets.js";
 
 function ask(question: string, hidden = false): Promise<string> {
@@ -62,6 +62,7 @@ await db
 // every passkey removed; Face ID is added again with one tap after sign-in.
 await db.delete(sessions);
 await db.delete(passkeys);
+await db.delete(knownDevices);
 console.log(
   `Ejerkontoen er sat op for ${email}. Alle enheder er logget ud, og Face ID skal tilføjes igen.`,
 );
