@@ -58,7 +58,12 @@ export function SignIn() {
       setStep("code");
       setCode("");
     } else if (res?.status === 429) {
-      setError("Der er sendt mange koder. Vent et kvarter og prøv igen.");
+      const body = (await res.json().catch(() => ({}))) as { error?: string };
+      setError(
+        body.error === "too many tries"
+          ? "For mange forkerte forsøg. Vent et kvarter, eller log ind med Face ID."
+          : "Der er sendt mange koder. Vent et kvarter og prøv igen.",
+      );
     } else if (res?.status === 401) {
       setError("Forkert e-mail eller adgangskode.");
     } else {
@@ -84,7 +89,7 @@ export function SignIn() {
       <div className={`${styles.page} ${styles.centred}`}>
         <h1 className={styles.title}>Indtast koden</h1>
         <p>
-          Vi har sendt en 6-cifret kode til {maskEmail(email)}. Den virker i 10
+          Vi har sendt en 6-cifret kode til {maskEmail(email)}. Den virker i 5
           minutter.
         </p>
         <form className={styles.form} onSubmit={confirm}>

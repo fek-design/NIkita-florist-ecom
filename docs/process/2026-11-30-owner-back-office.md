@@ -31,6 +31,7 @@ See design.md and the decision log entries of 30 Nov. Each cites a principle or 
 
 - The Star model and the shop's network.
 - The shop's own domain (passkeys must be added again on it).
+- For the owner: how many bouquets can she make in one day in all? (A total limit, Felix 1 Dec; not set until there is data.)
 
 ## Build log
 
@@ -51,3 +52,4 @@ See design.md and the decision log entries of 30 Nov. Each cites a principle or 
   - Next refused the order page's fetch outside a loading boundary; the content is now inside one, as on I dag.
   - *Checked:* at 390 px with four local sample orders (#1043–#1046): order, sort, counts, the card box, the formatted phone numbers, and the slip page for a whole day. *Not checked:* the print dialog on a real iPhone (the hidden-frame print is untested on Safari); to try on Felix's phone.
   - *Left out, raised:* "Luk for bestillinger i dag" (DD-47).
+- **Felix's review of I dag, and the sign-in limits (1 Dec).** Felix wanted a total on each day; he could imagine 15+ orders being too much but is "not a florist", so no limit on it until there is data; the question goes to the owner. The total took a second try: first as the first item of the counts line, where at 390 px the line wrapped and left "1" apart from "afhentning"; now on the right of the date, where B2 had its count, with non-breaking spaces in the counts. "Luk for bestillinger i dag" is dropped (Felix: approving or stopping orders by hand is tedious for both sides; tune the limits from data). The code now lasts 5 minutes (Felix: 10 too long), and Felix asked to think about rate limiting already. Looking at the code: codes were limited, but a wrong password only cost a 400 ms wait, so guessing had no ceiling. Added a pause after 5 wrong passwords in 15 minutes (DD-48). A limit per visitor address was considered and turned down, because the backend only sees the frontend server behind the /api rewrite.

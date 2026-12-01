@@ -78,6 +78,13 @@
       "when": 1796040751895,
       "tag": "0010_owner_back_office",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796125042191,
+      "tag": "0011_password_pause",
+      "breakpoints": true
     }
   ]
 }

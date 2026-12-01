@@ -382,6 +382,9 @@ export const owner = pgTable(
     loginEmail: text().notNull(),
     /** scrypt, as "salt:hash" in hex. */
     passwordHash: text().notNull(),
+    /** Wrong passwords since failedSince; five in 15 minutes pause the password sign-in. */
+    failedLogins: smallint().notNull().default(0),
+    failedSince: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
@@ -405,7 +408,7 @@ export const passkeys = pgTable("passkeys", {
 
 export const codePurpose = pgEnum("code_purpose", ["sign_in", "email_change"]);
 
-/** Six-digit codes by email: 10 minutes, one use, five tries (DD-41). */
+/** Six-digit codes by email: 5 minutes, one use, five tries (DD-41). */
 export const loginCodes = pgTable("login_codes", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   purpose: codePurpose().notNull(),

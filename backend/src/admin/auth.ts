@@ -4,7 +4,7 @@
 // cookie's token is stored. Every admin request after this goes through
 // `requireOwner`.
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { and, desc, eq, gt, gte, isNull, lt } from "drizzle-orm";
+import { and, desc, eq, gt, gte, isNull, lt, sql } from "drizzle-orm";
 import {
   generateAuthenticationOptions,
   generateRegistrationOptions,
@@ -32,10 +32,14 @@ import {
 
 export const COOKIE = "nn_admin";
 const SESSION_DAYS = 30;
-const CODE_MINUTES = 10;
+/** Long enough for a slow Hotmail delivery; NIST 800-63B allows at most 10. */
+const CODE_MINUTES = 5;
 const CODE_TRIES = 5;
 /** Codes she may ask for in 15 minutes; enough for a typo, not a flood. */
 const CODES_PER_WINDOW = 3;
+/** Wrong passwords in 15 minutes before the password sign-in pauses for 15 minutes. */
+const PASSWORD_TRIES = 5;
+const PAUSE_MINUTES = 15;
 /** A passkey confirmation counts as fresh for sensitive changes this long. */
 export const FRESH_MINUTES = 10;
 
@@ -300,7 +304,19 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
     async (request, reply) => {
       if (!fromOwnPage(request))
         return reply.code(403).send({ error: "missing header" });
+      const at = now();
       const [account] = await db().select().from(owner);
+      // Paused after five wrong passwords: refused before checking, so the
+      // pause does not tell a right password from a wrong one. Face ID is
+      // not affected. One account, so the count is the account's, whatever
+      // email was typed (the backend cannot see the visitor's own address
+      // behind the shop's /api rewrite).
+      const windowStart = new Date(at.getTime() - PAUSE_MINUTES * 60_000);
+      const inWindow =
+        !!account?.failedSince && account.failedSince > windowStart;
+      if (account && inWindow && account.failedLogins >= PASSWORD_TRIES) {
+        return reply.code(429).send({ error: "too many tries" });
+      }
       const emailOk =
         !!account &&
         account.loginEmail.trim().toLowerCase() ===
@@ -309,16 +325,30 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
         emailOk &&
         (await verifyPassword(request.body.password, account!.passwordHash));
       if (!passwordOk) {
+        if (account) {
+          await db()
+            .update(owner)
+            .set(
+              inWindow
+                ? { failedLogins: sql`${owner.failedLogins} + 1` }
+                : { failedLogins: 1, failedSince: at },
+            )
+            .where(eq(owner.id, account.id));
+        }
         // The same answer for a wrong email and a wrong password, a little late.
         await new Promise((r) => setTimeout(r, 400));
         return reply.code(401).send({ error: "wrong email or password" });
       }
+      await db()
+        .update(owner)
+        .set({ failedLogins: 0, failedSince: null })
+        .where(eq(owner.id, account!.id));
       const sent = await sendCode(
         db(),
         options,
         account!.loginEmail,
         "sign_in",
-        now(),
+        at,
       );
       if (!sent) return reply.code(429).send({ error: "too many codes" });
       return reply.send({ codeSent: true });

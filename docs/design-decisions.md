@@ -281,6 +281,7 @@ Test: in the usability test, does anyone miss the card link when they want a car
 ### DD-41 The sign-in fallback is a code by email, not SMS
 Date: 2026-11-30 · Principles: P9 (security), DD-16 (least screen time) · Evidence grade: B (NIST SP 800-63B: SMS is a "restricted" authenticator; passkeys sync between a person's devices)
 Decision: The passkey ("Log ind med Face ID") stays the way in. When it is not available, her password plus a 6-digit code to her login email opens the back office (10 minutes, one use, five tries). Replaces DD-20's SMS code. Felix's call after weighing seven options in the explore of 30 Nov.
+Changed 1 Dec (Felix): the code lasts 5 minutes, not 10 ("too long"); see DD-48.
 Condition: she turns on two-step login on her Hotmail, because the shop's fallback is as strong as that mailbox (hand-over sheet).
 Rejected: SMS (supplier and cost, weakest of the second factors); printed recovery codes (strongest and on paper, but Felix: "no one wants to keep track of a sheet, it takes a certain person"); email link only (one factor, a mail every time); Microsoft sign-in (Azure registration to hand over); a login service (supplier with customer data, D-013); password with an authenticator app (too complicated, 23 Nov).
 Test: in the owner's first week, does she get in without help, and how often does she need the code?
@@ -320,3 +321,12 @@ Decision, proposed: B2's "3 af 15 pladser" became one line under each day: "Leve
 Rejected: one total against one limit (DD-43 dropped it); three numbers on the right of the heading (too wide at 390 px).
 Left out of B2 for now, raised with Felix: the "Luk for bestillinger i dag" switch (no closing per day exists in the backend beyond closed dates, and with no same-day ordering it would close tomorrow's orders, which needs deciding); "+ Ny ordre" comes with the till (task group 6).
 Test: in her first week, does she read the day's load at a glance without asking?
+
+Changed 1 Dec (Felix): the day also shows its total, "3 ordrer", on the right of the date where B2 had "3 af 15 pladser"; the counts by kind sit under it. No limit on the total yet: Felix ("I could imagine 15+ is too much as well, but I am not a florist") would rather tweak the numbers once there is data, so the total is there to read, and the question goes to the owner. The "Luk for bestillinger i dag" switch is dropped, not postponed: Felix, a system where she approves or stops orders by hand is tedious for the shop and the customers; the limits are tuned from data instead. Before: [2026-12-01-admin-b2-i-dag.png](design/implemented/2026-12-01-admin-b2-i-dag.png), after: [2026-12-01-admin-b2-i-dag-total.png](design/implemented/2026-12-01-admin-b2-i-dag-total.png).
+
+### DD-48 A shorter code and a pause after wrong passwords
+Date: 2026-12-01 · Principles: P9 (security) · Evidence grade: B (NIST SP 800-63B: an emailed one-time code valid at most 10 minutes, failed attempts limited; OWASP Authentication Cheat Sheet: throttle per account)
+Decision: The emailed code lasts 5 minutes (Felix: 10 is too long; 5 leaves room for a slow Hotmail). Five wrong passwords within 15 minutes pause the password sign-in for 15 minutes, counted on the one owner account, whatever email was typed; during the pause even the right password is refused, so the pause tells nothing. Face ID keeps working. The existing limits stay: 3 codes per 15 minutes, 5 tries per code.
+Rejected: a limit per visitor address (the backend sees the shop's own server behind the /api rewrite, not the visitor; a host firewall is the place for that); a lock until someone unlocks it (anyone could then lock her out for good); a new library for rate limiting (counts in memory are lost between server instances; one counter in the database is enough for one account).
+Trade-off: someone guessing can keep the password sign-in paused; Face ID is unaffected, which is why it is the way in.
+Test: in route tests (five wrong, the right one refused, works again after 15 minutes; a right sign-in starts the count over).

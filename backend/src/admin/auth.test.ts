@@ -118,7 +118,7 @@ describe("password and email code", () => {
       password: "rigtig-lang-kode",
     });
     const code = lastCode();
-    clock = new Date(clock.getTime() + 11 * 60_000);
+    clock = new Date(clock.getTime() + 6 * 60_000);
     expect((await post("/vaerksted/auth/code", { code })).statusCode).toBe(401);
 
     clock = new Date("2026-12-01T09:00:00Z");
@@ -138,6 +138,45 @@ describe("password and email code", () => {
       );
     }
     expect((await post("/vaerksted/auth/password", body)).statusCode).toBe(429);
+  });
+});
+
+describe("wrong passwords", () => {
+  const right = { email: "nikita@eksempel.dk", password: "rigtig-lang-kode" };
+  const wrong = { email: "nikita@eksempel.dk", password: "forkert-kode-x" };
+
+  it("pause the password sign-in after five in fifteen minutes, right password too", async () => {
+    for (let i = 0; i < 5; i++) {
+      expect((await post("/vaerksted/auth/password", wrong)).statusCode).toBe(
+        401,
+      );
+    }
+    const paused = await post("/vaerksted/auth/password", right);
+    expect(paused.statusCode).toBe(429);
+    expect(paused.json()).toEqual({ error: "too many tries" });
+
+    clock = new Date(clock.getTime() + 16 * 60_000);
+    expect((await post("/vaerksted/auth/password", right)).statusCode).toBe(
+      200,
+    );
+  });
+
+  it("count a wrong email too, and start over after a right sign-in", async () => {
+    for (let i = 0; i < 4; i++) {
+      await post("/vaerksted/auth/password", {
+        email: "nogen@andet.dk",
+        password: "x",
+      });
+    }
+    expect((await post("/vaerksted/auth/password", right)).statusCode).toBe(
+      200,
+    );
+    for (let i = 0; i < 4; i++) {
+      await post("/vaerksted/auth/password", wrong);
+    }
+    expect((await post("/vaerksted/auth/password", right)).statusCode).toBe(
+      200,
+    );
   });
 });
 

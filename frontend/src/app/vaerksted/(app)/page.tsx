@@ -71,11 +71,14 @@ function OrderDay({ day, label }: { day: Day; label: string }) {
   const id = `dag-${day.date}`;
   // DD-43: deliveries and funerals have their own limits; pickups count
   // only per hour slot, so they get a number and no limit.
+  // Felix, 1 Dec: a total too; no limit on it until her first weeks show one.
+  const total = counts.delivery + counts.funeral + counts.pickup;
   const tally = [
-    `Levering ${counts.delivery} af ${limits.delivery}`,
-    counts.funeral > 0 && `Bisættelse ${counts.funeral} af ${limits.funeral}`,
+    `Levering\u00a0${counts.delivery}\u00a0af\u00a0${limits.delivery}`,
+    counts.funeral > 0 &&
+      `Bisættelse\u00a0${counts.funeral}\u00a0af\u00a0${limits.funeral}`,
     counts.pickup > 0 &&
-      `${counts.pickup} ${counts.pickup === 1 ? "afhentning" : "afhentninger"}`,
+      `${counts.pickup}\u00a0${counts.pickup === 1 ? "afhentning" : "afhentninger"}`,
   ].filter(Boolean);
   return (
     <section className={styles.day} aria-labelledby={id}>
@@ -84,7 +87,12 @@ function OrderDay({ day, label }: { day: Day; label: string }) {
           {label}
           {dayName(day.date)}
         </h2>
-        <p className={styles.hint}>{tally.join(" · ")}</p>
+        <p className={styles.dayTotal}>
+          {total} {total === 1 ? "ordre" : "ordrer"}
+        </p>
+        <p className={`${styles.hint} ${styles.dayKinds}`}>
+          {tally.join(" · ")}
+        </p>
       </div>
       {day.orders.length === 0 ? (
         <p className={styles.hint}>Ingen ordrer endnu.</p>

@@ -289,10 +289,21 @@
   margin-top: var(--space-2);
 }
 
+/* Date left and the day's total right, as B2's "3 af 15 pladser"; the
+   counts by kind under them. */
 .dayHead {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 4px var(--space-2);
+}
+
+.dayTotal {
+  font-size: var(--text-sm);
+}
+
+.dayKinds {
+  grid-column: 1 / -1;
 }
 
 .dayTitle {
