@@ -56,5 +56,5 @@
 
 ## 11. Checks and records
 
-- [ ] 11.1 Playwright: sign-in by code, I dag, a phone order, toggling sold out reflected on the storefront; all pass
-- [ ] 11.2 Hand-over rows (login email, printer secret, GitHub secrets, passkeys and the domain); process note; screenshots in `docs/design/implemented/`; validate the change
+- [x] 11.1 Playwright: sign-in by code, I dag, a phone order, toggling sold out reflected on the storefront; all pass — *2 Dec: `frontend/e2e/back-office.spec.ts`: sign-in by password and the code read from Mailpit (skipped without `E2E_OWNER_EMAIL`/`E2E_OWNER_PASSWORD`, the owner's own login, which only Felix has), the redirect without a session, I dag, a phone order on a day weeks ahead, sold out reaching the occasion page and put back. Full suite: 19 pass, 1 skipped (the sign-in, until Felix sets the two variables)*
+- [x] 11.2 Hand-over rows (login email, printer secret, GitHub secrets, passkeys and the domain); process note; screenshots in `docs/design/implemented/`; validate the change — *2 Dec: rows for the login email, passkeys and the domain, `PRINTER_SECRET`, `JOB_SECRET` and `JOBS_URL`; process note kept per step; screenshots for B2–B8, E1, E2 and the morning sheet; `openspec validate` passes*
