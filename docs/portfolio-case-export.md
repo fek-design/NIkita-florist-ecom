@@ -77,7 +77,7 @@ How work was split, as recorded. Commit authorship: all 127 commits on all branc
 
 **Status on 24 Nov 2026:**
 - **Not live** as a shop, and will not be within the project (`ref/Roadmap.md:19`).
-- Storefront change: 7 of 26 tasks ticked (`openspec/changes/storefront/tasks.md`, counted).
+- Storefront change: 7 of 26 tasks ticked (`openspec/changes/archive/2026-12-02-storefront/tasks.md`, counted).
 - Pages, cart, checkout and back office are designed (hi-fi v2) but not built.
 - **URLs:** a staging frontend exists at `nikita-florist-frontend.vercel.app`. It serves a placeholder Danish home page and a status page built at import (`docs/process/2026-11-16-stack-and-scaffold.md:84`). Staging backend: `nikita-florist-ecom-git-devenv-fekdesign.vercel.app` (same file, line 83). Both contain the client's name. No public URL suitable for a portfolio: **UNKNOWN / none yet**.
 
@@ -151,7 +151,7 @@ The rule: every decision cites a principle, a law or a test result, or is labell
   - In practice: Claude read the values through Figwright and raised the deviations rather than changing them. The 12 px body text, 8 px radius, wireframe greys, black text and 58 px logo became DD-02 to DD-13 (`docs/process/2026-11-19-storefront.md:28`).
   - Reading the PDF export was a dead end: font weights and stroke widths were lost (same file, line 27; D-015).
 - **Mode B:** for the screens Felix did not draw, one hi-fi set from proven patterns (DD-15). Every element cites a source key:
-  - Baymard BM-*, Shopify Polaris, NIST, or the competitor boards CMP-B/I/K (`hifi:openspec/changes/hifi-design/design.md:22-34`);
+  - Baymard BM-*, Shopify Polaris, NIST, or the competitor boards CMP-B/I/K (`hifi:openspec/changes/archive/2026-12-02-hifi-design/design.md:22-34`);
   - Apple/Material bottom navigation was added later (`hifi:docs/process/2026-11-23-hifi-design.md:36`);
   - anything without a source was tagged with a yellow "Proposal" (Forslag) tag for Felix to decide.
   - The four proposals were decided in DD-22.
@@ -192,14 +192,14 @@ The rule: every decision cites a principle, a law or a test result, or is labell
 | Security checks | Git history searched for secrets (none); Neon refused a non-TLS connection | 19 Nov | `docs/process/2026-11-16-stack-and-scaffold.md:88-90` |
 
 **Not measured:**
-- **Lighthouse / Core Web Vitals:** not measured. The baseline is an open task (`openspec/changes/storefront/tasks.md:44`).
+- **Lighthouse / Core Web Vitals:** not measured. The baseline is an open task (`openspec/changes/archive/2026-12-02-storefront/tasks.md:44`).
 - **Bundle size:** not measured.
 - **Automated accessibility checks (axe or similar):** not run. Planned for week 5 (`ref/Design-Rationale.md:139`).
 - **Usability metrics:** none (see section 7).
 
 ## 9. Media candidates
 
-The Figma file "Nikita" was **not reachable**. Figwright was connected on 24 Nov, but the only open file was "CV" (`list_files`), so no pages or frames could be listed. Known from the records: Felix's front page is frame **`102:7661`** in "Nikita" (`hifi:openspec/changes/hifi-design/design.md:3`). The v1 and v2 page names are in `hifi:docs/design/versions/README.md:7-8`. Every other node id is **UNKNOWN**. The candidates below were picked from the records; I did not open the images.
+The Figma file "Nikita" was **not reachable**. Figwright was connected on 24 Nov, but the only open file was "CV" (`list_files`), so no pages or frames could be listed. Known from the records: Felix's front page is frame **`102:7661`** in "Nikita" (`hifi:openspec/changes/archive/2026-12-02-hifi-design/design.md:3`). The v1 and v2 page names are in `hifi:docs/design/versions/README.md:7-8`. Every other node id is **UNKNOWN**. The candidates below were picked from the records; I did not open the images.
 
 | # | Candidate | Side | Path / node | Mockup |
 |---|---|---|---|---|

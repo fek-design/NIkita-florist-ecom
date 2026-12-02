@@ -1,6 +1,6 @@
 # Skill curation, design phase (2026-11-10)
 
-OpenSpec change: [prepare-design-workflow](../../openspec/changes/prepare-design-workflow/)
+OpenSpec change: [prepare-design-workflow](../../openspec/changes/archive/2026-12-02-prepare-design-workflow/)
 
 Status: started. Research, trials and decisions are added as the change's tasks are done.
 
@@ -30,7 +30,7 @@ Set a skill policy for the project, and run the first checkup for the design pha
 
 ### Reddit searches: blocked
 
-Five web searches with `allowed_domains: reddit.com` (standard mode), one per gap group: logo/SVG skill, frontend-design vs taste skill, typography, SVG cleanup/export, accessibility. All five failed with the same error: the search tool cannot reach reddit.com ("not accessible to our user agent"). No thread was read, so **no Reddit evidence is logged yet**. Per [design.md](../../openspec/changes/prepare-design-workflow/design.md), threads that cannot be loaded are recorded as unread and are not summarised from snippets. Felix is asked to paste the threads he rates (see open questions). Task 3.1 stays open.
+Five web searches with `allowed_domains: reddit.com` (standard mode), one per gap group: logo/SVG skill, frontend-design vs taste skill, typography, SVG cleanup/export, accessibility. All five failed with the same error: the search tool cannot reach reddit.com ("not accessible to our user agent"). No thread was read, so **no Reddit evidence is logged yet**. Per [design.md](../../openspec/changes/archive/2026-12-02-prepare-design-workflow/design.md), threads that cannot be loaded are recorded as unread and are not summarised from snippets. Felix is asked to paste the threads he rates (see open questions). Task 3.1 stays open.
 
 ### Repo checks (task 3.2, partial)
 
@@ -158,7 +158,7 @@ Each decision cites a principle in [ref/Design-Rationale.md](../../ref/Design-Ra
 
 ## How the result was checked
 
-Pending. Each task in the change carries its own verification step in [tasks.md](../../openspec/changes/prepare-design-workflow/tasks.md).
+Pending. Each task in the change carries its own verification step in [tasks.md](../../openspec/changes/archive/2026-12-02-prepare-design-workflow/tasks.md).
 
 ## Open questions
 

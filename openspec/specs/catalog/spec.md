@@ -74,3 +74,48 @@ Every occasion, price, postcode and setting that has not been confirmed by the o
 #### Scenario: Seeding twice
 - **WHEN** the seed is run on a database that already holds the seed data
 - **THEN** no row is duplicated and rows the owner has confirmed are left unchanged
+
+### Requirement: Available delivery dates
+The API SHALL list the dates a customer can choose, for delivery or for pickup, from today in Danish time up to 60 days ahead. A date SHALL be offered only if it is one of the delivery weekdays and not a closed date. Today SHALL be offered only before the same-day cut-off time. The answer SHALL NOT reveal the daily capacity. Capacity is added to this rule when orders exist.
+
+#### Scenario: Before the cut-off
+- **WHEN** dates are requested at 10:00 Danish time on a delivery weekday
+- **THEN** today is the first date offered
+
+#### Scenario: After the cut-off
+- **WHEN** dates are requested at 12:30 Danish time on a delivery weekday with a 12:00 cut-off
+- **THEN** today is not offered and the first date is the next delivery weekday
+
+#### Scenario: Closed days and weekdays
+- **WHEN** the week contains a Sunday (not a delivery weekday) and a closed date
+- **THEN** neither date is offered
+
+#### Scenario: Window
+- **WHEN** dates are requested
+- **THEN** no date later than 60 days from today in Danish time is offered
+
+### Requirement: Pickup slots
+The API SHALL publish the pickup slots for a chosen day: one-hour slots within that day's opening hours, from the next whole hour on today, each marked available or full against the number of pickups the owner accepts per slot (DD-18). It SHALL NOT publish how many places are left. Opening hours and pickups per slot come from the shop settings and are placeholders until the owner confirms them.
+
+#### Scenario: Slots for tomorrow
+- **WHEN** the storefront asks for tomorrow's pickup slots and opening hours are 10–17
+- **THEN** it receives seven slots, 10–11 to 16–17, each available or full
+
+#### Scenario: Full slot
+- **WHEN** the 12–13 slot has as many paid or pending pickups as allowed
+- **THEN** that slot is marked full and cannot be chosen
+
+### Requirement: Delivery places found by town or postcode
+The API SHALL suggest places on the shop's delivery list that match what a customer types: the start of a postcode or of a town name, without regard to case and to the Danish letters æ, ø and å being typed as such. Each suggestion SHALL give the postcode and the town. At most eight places SHALL be suggested, and nothing from outside the delivery list.
+
+#### Scenario: Start of a town
+- **WHEN** a customer types "hol"
+- **THEN** the suggestions include "4300 Holbæk"
+
+#### Scenario: Start of a postcode
+- **WHEN** a customer types "43"
+- **THEN** the suggestions include the places whose postcode starts with 43, such as 4300 Holbæk and 4340 Tølløse
+
+#### Scenario: Not on the list
+- **WHEN** a customer types "Aarhus"
+- **THEN** there are no suggestions

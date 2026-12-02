@@ -152,7 +152,7 @@ Open: add-ons ("upsells") as one-tap buttons need add-on products in the catalog
 Test: time to register a phone order, target under 30 seconds, in the owner walkthrough in week 4.
 
 ### DD-22 The four hi-fi proposals
-Date: 2026-11-23 · Principles: P8, P5, P9 · Evidence grade: B/C (sources per proposal in `openspec/changes/hifi-design/design.md`)
+Date: 2026-11-23 · Principles: P8, P5, P9 · Evidence grade: B/C (sources per proposal in `openspec/changes/archive/2026-12-02-hifi-design/design.md`)
 Decision (Felix):
 - **Forslag 1, intro line on the front page:** yes, but it leads into the recommendation: "Håndbundne buketter fra Nikitas værksted i Tuse. Lige nu anbefaler hun:" followed by the featured bouquet, which is the seasonal one or else the best-selling (DD-04). The prime spot under the hero recommends a bouquet rather than only describing the shop.
 - **Forslag 2, payment methods in the footer:** yes.

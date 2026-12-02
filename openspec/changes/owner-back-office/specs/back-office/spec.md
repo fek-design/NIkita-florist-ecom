@@ -7,7 +7,7 @@ The back office SHALL only be reachable after the owner signs in with a passkey 
 - **WHEN** someone opens a back-office address without a valid session
 - **THEN** they see the sign-in screen and no shop data
 
-#### Scenario: Face ID
+#### Scenario: Passkey
 - **WHEN** the owner taps "Log ind med Face ID" on her phone and confirms with her face
 - **THEN** "I dag" opens, without a password or a code
 

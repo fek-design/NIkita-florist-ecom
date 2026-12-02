@@ -1,6 +1,6 @@
 # Storefront
 
-**Started:** 19 Nov 2026 · **Change:** [`storefront`](../../openspec/changes/storefront/) · **Branch:** `feature/storefront`
+**Started:** 19 Nov 2026 · **Change:** [`storefront`](../../openspec/changes/archive/2026-12-02-storefront/) · **Branch:** `feature/storefront`
 **Related:** [Design decisions](../design-decisions.md) · [Design rationale](../../ref/Design-Rationale.md) · [Brand guide](../../ref/brand/brand-guide.md) · [Wireframe C](../../ref/wireframes/lofi/c-anledninger.html) · [Owner interview](2026-11-16-owner-interview.md)
 
 ## Goal

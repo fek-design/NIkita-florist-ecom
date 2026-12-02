@@ -98,6 +98,19 @@ Felix moved the wrap-up to **about 10 December**, ten days earlier than the tabl
 
 Skill checkup for hardening moves with it, to 5 Dec.
 
+**Carried over from closed changes (2 Dec).** Before the merge into `DevEnv`, the finished OpenSpec changes were closed and archived. What was still open in them moved here, so nothing is lost:
+
+| From | What | Who | When |
+|---|---|---|---|
+| checkout-payment 1.2 | `env.ts` refuses to start without the Stripe keys, once both are in Vercel | Claude, with Felix adding the webhook secret | merge and deploy |
+| checkout-payment 4.5 | Stripe dashboard: only instant methods (MobilePay, cards, Apple Pay, Google Pay); two-factor sign-in | Felix | before the live-site test |
+| checkout-payment 6.3 | End-to-end tests in CI (Docker, seed, Stripe test keys as secrets) | Claude | hardening, 5–6 Dec |
+| storefront 6.3 | Preview deploy checked; mobile Lighthouse baseline with date and scores | Claude | hardening, 5–6 Dec |
+| hifi-design 4.1 | 44 px targets and contrast pairs checked on the live pages | Claude | hardening (accessibility pass) |
+| storefront 6.3b | Annotated screenshots of the storefront screens | Claude, for Felix | report material, 9 Dec |
+| hifi-design 5.8 | Add-ons (chocolate): one-tap on B8a and on the occasion page; 14-day withdrawal for non-perishables (P12) | its own change | when the owner confirms prices in writing |
+| owner-back-office 10.1 | One manual run of the scheduled jobs | Felix sets `JOB_SECRET` and `JOBS_URL` on GitHub | merge and deploy |
+
 **Skill checkups** (the gate process in [CLAUDE.md, Skill policy](../CLAUDE.md), at phase boundaries only):
 - 10 Nov: design phase, first checkup (change `prepare-design-workflow`)
 - 16 Nov: build (start of week 2)

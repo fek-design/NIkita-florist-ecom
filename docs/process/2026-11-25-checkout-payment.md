@@ -1,6 +1,6 @@
 # Checkout and payment
 
-**Started:** 25 Nov 2026 · **Change:** [`checkout-payment`](../../openspec/changes/checkout-payment/) · **Branch:** `feature/checkout-payment` (off `feature/hifi-design`)
+**Started:** 25 Nov 2026 · **Change:** [`checkout-payment`](../../openspec/changes/archive/2026-12-02-checkout-payment/) · **Branch:** `feature/checkout-payment` (off `feature/hifi-design`)
 **Related:** [Design decisions](../design-decisions.md) (DD-16 to DD-19, DD-21, DD-25) · [Stack decisions](../decisions.md) (D-016) · [Hi-fi v2](../design/versions/v2/CHANGELOG.md) (S7, S8)
 
 ## Goal

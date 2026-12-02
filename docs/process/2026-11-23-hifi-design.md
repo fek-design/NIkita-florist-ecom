@@ -1,6 +1,6 @@
 # Hi-fi design set
 
-**Started:** 23 Nov 2026 · **Change:** [`hifi-design`](../../openspec/changes/hifi-design/) · **Branch:** `feature/hifi-design` (off `feature/storefront`, Felix's choice, because the design log is not merged yet)
+**Started:** 23 Nov 2026 · **Change:** [`hifi-design`](../../openspec/changes/archive/2026-12-02-hifi-design/) · **Branch:** `feature/hifi-design` (off `feature/storefront`, Felix's choice, because the design log is not merged yet)
 **Related:** [Design decisions](../design-decisions.md) (DD-15) · [Design rationale](../../ref/Design-Rationale.md) · [Storefront note](2026-11-19-storefront.md)
 
 ## Goal

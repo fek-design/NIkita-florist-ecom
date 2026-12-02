@@ -1,7 +1,7 @@
 # v1 · 23 Nov 2026
 
 **Figma:** page "v1 · 23. nov. (mønstre + konkurrenter, før ejerens input)" · **Images:** [storefront.png](storefront.png), [back-office.png](back-office.png)
-**Plan and sources:** [hifi-design design.md](../../../../openspec/changes/hifi-design/design.md)
+**Plan and sources:** [hifi-design design.md](../../../../openspec/changes/archive/2026-12-02-hifi-design/design.md)
 
 ## What it is
 
