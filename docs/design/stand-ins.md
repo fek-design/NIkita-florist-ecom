@@ -8,6 +8,6 @@ Photos shown in place of the owner's own until content is produced (built last, 
 | `mellem.jpg` | `ref/mellem.png` | Fødselsdag and Kærlighed: card, occasion page, cart | As above; looks like a competitor's product photo | **No** |
 | `lille.jpg` | `ref/lille.png` | Bisættelse and Tak | As above | **No** |
 | `stor.jpg` | `ref/stor.png` | Bare fordi | As above | **No** |
-| `nikita.jpg` | `ref/nikita.jpg` | "Besøg Nikita" | The owner herself, from Felix's Figma mockup | Only with the owner's consent (DD-05 wants her in front of her shop) |
+| `nikita.jpg` | `ref/nikita.jpg` | "Besøg Nikita" | The owner herself, from Felix's Figma mockup | Only with the owner's consent (DD-05 wants her in front of her shop). **Felix, 2 Dec: not a stand-in in the same sense** (it is the owner and her own shop, not stock), so it may stay at launch; her consent to show it is confirmed with her before launch |
 
 The originals in `ref/` are Felix's and not committed; the copies are resized for the web (largest side 1000–2000 px, JPEG).

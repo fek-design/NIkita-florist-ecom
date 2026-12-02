@@ -201,6 +201,7 @@ The highest-risk week. Start with payment integration on day one.
 - Accessibility pass to WCAG 2.1 AA: keyboard, contrast, form labels, error messages
 - Usability test with 3–5 people ordering on a phone against the local build, so Felix sees the screen while they think aloud (changed 27 Nov from "on their own phone": a deployed test cannot be watched). Customer flow only; the owner tests her own side (back office, slip) separately. Fix the top issues
 - Cross-browser check: iOS Safari, Android Chrome, desktop
+- **Live-site test (Felix, 2 Dec)**, once the site is deployed, in addition to the local usability test: one run with a real person ordering on the live address, and one agentic run (an agent going through the same tasks on the live site). Real use catches what local tests miss (the real domain, email delivery, payment, phone and network). Findings logged like the usability test's
 
 **Exit criteria:** every claim in the synopsis (performance, SEO/GEO, security, GDPR) has a dated, recorded result behind it. No open critical or high issues.
 
