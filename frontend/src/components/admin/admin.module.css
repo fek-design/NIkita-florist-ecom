@@ -759,3 +759,125 @@ fieldset.field legend {
   transform: translateY(-50%);
   pointer-events: none;
 }
+
+/* B6's delivery days: seven equal buttons, Ink when on, outlined when off
+   (the frame); a checkbox underneath, read aloud with the day's full name. */
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.weekday {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid var(--sand);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.weekday input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.weekday:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.weekday:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* B6 proposal: opening hours, a day per row with opens and closes. */
+.hoursRow {
+  display: grid;
+  grid-template-columns: 80px 1fr 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+/* B6's postcodes: Linen chips; the actions outlined in Sand. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip,
+.chipAction {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.chip {
+  gap: 4px;
+  background: var(--linen);
+}
+
+.chipAction {
+  border: 1px solid var(--sand);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.chipRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 44px;
+  margin-right: -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+
+/* B6: a small inline form under a list (postcode and town; from and to). */
+.addRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.addRow > :not(button) {
+  flex: 1;
+  min-width: 0;
+}
+
+/* B6's closed days: the range left, "Fjern" right, 48 px rows. */
+.closedList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.closedRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+}

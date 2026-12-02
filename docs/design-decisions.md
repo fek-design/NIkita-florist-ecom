@@ -372,3 +372,17 @@ Decision: B4 as drawn (frame 110:102): "På forsiden nu" in a Linen panel with "
 Rejected: uploading the photo the moment it is chosen (a second way of saving beside Gem; a half-finished edit would already change the shop); a photo editor or crop on the phone (the storefront crops to 4:5 itself).
 Test: in the owner walkthrough, she takes a photo at the bench and saves it; we watch whether "Vis" and "Udsolgt" are understood without explanation. Scripted run at 390 px: sold out reached the occasion page, the front page recommended Bisættelse after "Skift", a 4000 × 3000 photo was shrunk to 1600 × 1200 and 158 KB in under 0.1 s and shown on the occasion page.
 Screenshots: [B4](design/implemented/2026-12-02-admin-b4.png), [Skift](design/implemented/2026-12-02-admin-b4-skift.png), [B5 with a new photo](design/implemented/2026-12-02-admin-b5-photo.png), [new occasion](design/implemented/2026-12-02-admin-b5-new.png), [the shop with the uploaded photo](design/implemented/2026-12-02-admin-shop-bisaettelse.png).
+
+### DD-53 Levering og kapacitet as built from B6 (proposals marked)
+Date: 2026-12-02 · Principles: DD-23 (hers to change), DD-43 (limits by kind), DD-49 (nothing guessed), DD-50 (type by role) · Evidence grade: C (Polaris settings page)
+Decision: B6 as drawn (frame 110:104): the fee, the delivery days as seven buttons (Ink when on), the postcodes as Linen chips with "+ 11 flere" and "+ Tilføj", the closed days as ranges ("Tors. 24.–lør. 26. december") with "Fjern" and "+ Tilføj lukket dag", one "Gem" for everything. B6's single "Ordrer pr. dag (højst)" predates DD-43, so it is three fields: "Leveringer pr. dag", "Bisættelser pr. dag", "Afhentninger pr. time", each with a line saying what it counts. Saving a closed day that already has orders does not cancel them; the confirmation names the day and asks her to call the customers.
+**Proposals for Felix (not in the frame):**
+- "Levering samme dag" as a switch; the time field shows only when it is on. Since the owner's answers of 27 Nov there is no same-day ordering, stored as a cut-off of 00:00; "Bestil senest kl. 00.00" would have to be guessed.
+- "Kort til buketten" (the card price) under the fee, and "Åbningstider i butikken" (a day per row, opens and closes, empty = closed) after the delivery days: the spec lists both as hers to change, and the opening hours decide the pickup slots.
+- Removing a postcode: "+ 11 flere" shows all chips with a × each ("Tryk × for at fjerne"); "+ Tilføj" opens postcode and town in a row.
+- Adding a closed day: "Fra" and "Til (valgfri)" dates; a range is stored as its days and shown as one range again.
+- "Log ud" from the frame's header lives under "Mere" (DD-46).
+Rejected: saving each field on its own (closing days would reach the shop while she is still typing the rest); refusing to close a day with orders (she may need to close because she is ill; the orders are hers to handle).
+Test: owner walkthrough: close Christmas, add a postcode, change the funeral limit, without help. Scripted run at 390 px: closing 24–26 Dec and 1 Jan removed them from the shop's dates; the local test order on 24 Dec was reported; removing them brought the dates back.
+Screenshots: [B6](design/implemented/2026-12-02-admin-b6.png), [editing](design/implemented/2026-12-02-admin-b6-edit.png), [saved with a warning](design/implemented/2026-12-02-admin-b6-saved.png).
+
