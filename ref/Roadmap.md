@@ -214,7 +214,7 @@ The highest-risk week. Start with payment integration on day one.
 - Soft launch to existing social media followers
 - Rehearse the transfer once: move a project to a second Vercel account and a Neon project to a second organisation, point the frontend at it, and fix whatever the rehearsal finds (`docs/handover.md`, section "Platform ties")
 - Handover: short owner manual (add a product, handle an order, refund), credentials transferred to the owner's own accounts using `docs/handover.md`, technical README and `docs/runbook.md` (accounts, deploys, rollback, backup and restore; note that a start-up crash on Vercel shows as a generic 500, so check the environment variables first)
-- Report and presentation finalised from the decision log and recorded results
+- Report and presentation finalised from the decision log and recorded results (Felix, 2 Dec: explain the foundations in depth, not only the choices; checklist in `docs/report-notes.md`)
 - Final two days are buffer. No changes to production other than fixes
 
 **Launch timing risk:** this week falls in the Christmas peak. If the owner does not want a new system during their busiest days, run a limited soft launch (pickup only, or a small product selection) and move full launch to early January. Decide this in week 1.
