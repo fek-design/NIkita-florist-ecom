@@ -16,6 +16,7 @@ import { registerShopRoutes } from "./shop/routes.js";
 import { registerAdminOrderRoutes } from "./admin/orders.js";
 import { registerTillRoutes } from "./admin/till.js";
 import { registerOccasionAdminRoutes } from "./admin/occasions.js";
+import { registerSettingsRoutes } from "./admin/settings.js";
 import { queueSlips, registerCloudPrntRoutes } from "./print/cloudprnt.js";
 import { stripeProvider, type PaymentProvider } from "./payments/provider.js";
 import { ipCheckMode, type IpList } from "./payments/stripe-ips.js";
@@ -176,6 +177,7 @@ export function registerRoutes(
   registerAdminOrderRoutes(app, { ...authOptions, printerSecret });
   registerTillRoutes(app, { ...authOptions, afterPlaced: slipsFor });
   registerOccasionAdminRoutes(app, authOptions);
+  registerSettingsRoutes(app, authOptions);
   registerCloudPrntRoutes(app, {
     getDatabase: authOptions.getDatabase,
     now: options.now,
