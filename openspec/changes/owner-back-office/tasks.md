@@ -52,7 +52,7 @@
 
 ## 10. Jobs
 
-- [ ] 10.1 `/jobs/retry-emails` and `/jobs/morning` (pickup reminders, morning sheet); the GitHub Actions schedule; verify in tests and by one manual run of the workflow
+- [ ] 10.1 `/jobs/retry-emails` and `/jobs/morning` (pickup reminders, morning sheet, clears sold out: Felix 2 Dec, DD-52); the GitHub Actions schedule; verify in tests and by one manual run of the workflow
 
 ## 11. Checks and records
 
