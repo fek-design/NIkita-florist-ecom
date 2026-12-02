@@ -116,6 +116,7 @@ describe("GET /delivery", () => {
     expect(res.json()).toEqual({
       deliveryFeeOere: 8000,
       sameDayCutoff: "12:00",
+      nextDayCutoff: null,
       deliveryWeekdays: [1, 2, 3, 4, 5, 6],
       closedDates: [{ date: "2026-12-24", reason: "Juleaften" }],
       pickupEnabled: true,

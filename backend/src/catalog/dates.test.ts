@@ -11,6 +11,7 @@ import {
 
 const rules: DateRules = {
   cutoff: "12:00",
+  nextDayCutoff: null,
   weekdays: [1, 2, 3, 4, 5, 6], // Monday to Saturday
   closed: new Set(),
 };
@@ -28,6 +29,13 @@ describe("availableDates", () => {
     expect(availableDates(rules, at("12:30"))[0]).toBe("2026-11-24");
     // Exactly at the cut-off is too late.
     expect(availableDates(rules, at("12:00"))[0]).toBe("2026-11-24");
+  });
+
+  it("offers tomorrow only before the day-before cut-off (Felix, 2 Dec)", () => {
+    const late = { ...rules, cutoff: "00:00", nextDayCutoff: "18:00" };
+    expect(availableDates(late, at("17:59"))[0]).toBe("2026-11-24");
+    expect(availableDates(late, at("18:00"))[0]).toBe("2026-11-25");
+    expect(availableDates(late, at("23:50"))[0]).toBe("2026-11-25");
   });
 
   it("leaves out Sundays and closed dates", () => {

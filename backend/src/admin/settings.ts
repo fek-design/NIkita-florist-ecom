@@ -24,6 +24,7 @@ export type Settings = {
   deliveryFeeOere: number;
   cardPriceOere: number;
   sameDayCutoff: string;
+  nextDayCutoff: string | null;
   deliveryWeekdays: number[];
   openingHours: Partial<Record<Weekday, [string, string]>>;
   deliveriesPerDay: number;
@@ -48,6 +49,7 @@ const settingsSchema = {
     "deliveryFeeOere",
     "cardPriceOere",
     "sameDayCutoff",
+    "nextDayCutoff",
     "deliveryWeekdays",
     "openingHours",
     "deliveriesPerDay",
@@ -60,6 +62,9 @@ const settingsSchema = {
     deliveryFeeOere: { type: "integer", minimum: 0, maximum: 1_000_000 },
     cardPriceOere: { type: "integer", minimum: 0, maximum: 100_000 },
     sameDayCutoff: { type: "string", pattern: TIME },
+    nextDayCutoff: {
+      anyOf: [{ type: "null" }, { type: "string", pattern: TIME }],
+    },
     deliveryWeekdays: {
       type: "array",
       minItems: 1,
@@ -150,6 +155,7 @@ export function registerSettingsRoutes(
       deliveryFeeOere: s.deliveryFeeOere,
       cardPriceOere: s.cardPriceOere,
       sameDayCutoff: hoursAndMinutes(s.sameDayCutoff),
+      nextDayCutoff: s.nextDayCutoff ? hoursAndMinutes(s.nextDayCutoff) : null,
       deliveryWeekdays: [...s.deliveryWeekdays].sort((a, b) => a - b),
       openingHours: s.openingHours,
       deliveriesPerDay: s.dailyCapacity,
@@ -183,6 +189,7 @@ export function registerSettingsRoutes(
             deliveryFeeOere: body.deliveryFeeOere,
             cardPriceOere: body.cardPriceOere,
             sameDayCutoff: body.sameDayCutoff,
+            nextDayCutoff: body.nextDayCutoff,
             deliveryWeekdays: body.deliveryWeekdays,
             openingHours: body.openingHours,
             dailyCapacity: body.deliveriesPerDay,

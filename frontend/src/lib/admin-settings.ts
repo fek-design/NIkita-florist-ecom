@@ -8,6 +8,8 @@ export type Settings = {
   deliveryFeeOere: number;
   cardPriceOere: number;
   sameDayCutoff: string;
+  /** "HH:MM" the day before; null: no limit (Felix, 2 Dec: 18:00). */
+  nextDayCutoff: string | null;
   deliveryWeekdays: number[];
   openingHours: Partial<Record<WeekdayKey, [string, string]>>;
   deliveriesPerDay: number;

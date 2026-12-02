@@ -11,6 +11,8 @@ export const DATE_WINDOW_DAYS = 60;
 export type DateRules = {
   /** Latest order time for today, "HH:MM" in Danish time. */
   cutoff: string;
+  /** Latest order time for tomorrow, today in Danish time; null: none. */
+  nextDayCutoff: string | null;
   /** ISO weekdays with delivery and pickup: 1 = Monday ... 7 = Sunday. */
   weekdays: number[];
   /** Closed dates, YYYY-MM-DD. */
@@ -43,11 +45,15 @@ export function isoWeekday(date: string): number {
 /** The dates offered from now, in order. Pure: pass the clock in. */
 export function availableDates(rules: DateRules, now: Date): string[] {
   const today = danishDate(now);
-  const beforeCutoff = danishTimeOfDay(now) < rules.cutoff.slice(0, 5);
+  const time = danishTimeOfDay(now);
+  const beforeCutoff = time < rules.cutoff.slice(0, 5);
+  const beforeNextDayCutoff =
+    rules.nextDayCutoff === null || time < rules.nextDayCutoff.slice(0, 5);
   const dates: string[] = [];
   for (let i = 0; i <= DATE_WINDOW_DAYS; i++) {
     const date = addDays(today, i);
     if (i === 0 && !beforeCutoff) continue;
+    if (i === 1 && !beforeNextDayCutoff) continue;
     if (!rules.weekdays.includes(isoWeekday(date))) continue;
     if (rules.closed.has(date)) continue;
     dates.push(date);
@@ -72,6 +78,7 @@ export async function loadDateRules(
   const [settings] = await db
     .select({
       cutoff: shopSettings.sameDayCutoff,
+      nextDayCutoff: shopSettings.nextDayCutoff,
       weekdays: shopSettings.deliveryWeekdays,
     })
     .from(shopSettings);
@@ -83,6 +90,7 @@ export async function loadDateRules(
     .orderBy(asc(closedDates.date));
   return {
     cutoff: settings.cutoff,
+    nextDayCutoff: settings.nextDayCutoff,
     weekdays: settings.weekdays,
     closed: new Set(closed.map((c) => c.date)),
   };

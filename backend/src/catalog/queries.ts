@@ -176,6 +176,8 @@ export async function getOccasion(
 export type DeliveryRules = {
   deliveryFeeOere: number;
   sameDayCutoff: string;
+  /** "HH:MM" the day before, or null. */
+  nextDayCutoff: string | null;
   deliveryWeekdays: number[];
   closedDates: { date: string; reason: string }[];
   pickupEnabled: boolean;
@@ -200,6 +202,9 @@ export async function getDeliveryRules(
   return {
     deliveryFeeOere: settings.deliveryFeeOere,
     sameDayCutoff: hoursAndMinutes(settings.sameDayCutoff),
+    nextDayCutoff: settings.nextDayCutoff
+      ? hoursAndMinutes(settings.nextDayCutoff)
+      : null,
     deliveryWeekdays: [...settings.deliveryWeekdays].sort((a, b) => a - b),
     closedDates: closed,
     pickupEnabled: settings.pickupEnabled,

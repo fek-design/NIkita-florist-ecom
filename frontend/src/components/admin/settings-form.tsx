@@ -29,6 +29,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
   const [card, setCard] = useState(kronerInput(initial.cardPriceOere));
   const [cutoff, setCutoff] = useState(initial.sameDayCutoff);
   const [sameDay, setSameDay] = useState(initial.sameDayCutoff !== "00:00");
+  const [nextDay, setNextDay] = useState(initial.nextDayCutoff ?? "18:00");
   const [limits, setLimits] = useState({
     deliveriesPerDay: String(initial.deliveriesPerDay),
     funeralsPerDay: String(initial.funeralsPerDay),
@@ -146,6 +147,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
       deliveryFeeOere,
       cardPriceOere,
       sameDayCutoff: sameDay ? cutoff : "00:00",
+      nextDayCutoff: sameDay ? null : nextDay,
       deliveryWeekdays: [...weekdays].sort((a, b) => a - b),
       openingHours,
       deliveriesPerDay: Number(limits.deliveriesPerDay),
@@ -277,6 +279,26 @@ export function SettingsForm({ initial }: { initial: Settings }) {
             }}
           />
         </div>
+        {!sameDay && (
+          <div className={styles.field}>
+            <label htmlFor="dagen-foer" className={styles.label}>
+              Bestil senest kl. (dagen før)
+            </label>
+            <input
+              id="dagen-foer"
+              type="time"
+              className={styles.input}
+              value={nextDay}
+              onChange={(e) => setNextDay(e.target.value)}
+              aria-describedby="dagen-foer-hint"
+              required
+            />
+            <p id="dagen-foer-hint" className={styles.hint}>
+              Bestillinger efter dette klokkeslæt kan tidligst få blomster i
+              overmorgen, så nattens ordrer ikke er til næste morgen.
+            </p>
+          </div>
+        )}
         {sameDay && (
           <div className={styles.field}>
             <label htmlFor="senest" className={styles.label}>

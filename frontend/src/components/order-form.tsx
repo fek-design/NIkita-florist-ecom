@@ -492,10 +492,13 @@ export function OrderForm({
           {fulfilment === "delivery" && rules && (
             <p className="muted">
               {/* A cut-off of 00:00 means no same-day delivery (the owner,
-                  27 Nov: orders by the day before). */}
-              {rules.sameDayCutoff.startsWith("00:00")
-                ? "Bestil senest dagen før, du ønsker levering."
-                : `Bestil inden kl. ${rules.sameDayCutoff.slice(0, 2).replace(/^0/, "")} for levering samme dag.`}
+                  27 Nov: orders by the day before); the day-before cut-off
+                  (Felix, 2 Dec) gives the hour. */}
+              {!rules.sameDayCutoff.startsWith("00:00")
+                ? `Bestil inden kl. ${hour(rules.sameDayCutoff)} for levering samme dag.`
+                : rules.nextDayCutoff
+                  ? `Bestil senest kl. ${hour(rules.nextDayCutoff)} dagen før, du ønsker levering.`
+                  : "Bestil senest dagen før, du ønsker levering."}
             </p>
           )}
         </fieldset>
@@ -733,4 +736,11 @@ export function OrderForm({
       </dialog>
     </div>
   );
+}
+
+/** "18:00" → "18"; "09:30" → "9.30". */
+function hour(time: string): string {
+  const [h = "", m = "00"] = time.split(":");
+  const plain = h.replace(/^0/, "");
+  return m === "00" ? plain : `${plain}.${m}`;
 }

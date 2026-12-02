@@ -102,6 +102,8 @@ export async function getOccasion(
 export type DeliveryRules = {
   deliveryFeeOere: number;
   sameDayCutoff: string;
+  /** "HH:MM" the day before; null: no limit (Felix, 2 Dec: 18:00). */
+  nextDayCutoff: string | null;
   deliveryWeekdays: number[];
   pickupEnabled: boolean;
   /** Price of a card per bouquet (the owner: 20 kr.). */

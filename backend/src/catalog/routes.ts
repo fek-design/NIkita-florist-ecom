@@ -110,6 +110,7 @@ const deliveryRules = {
   required: [
     "deliveryFeeOere",
     "sameDayCutoff",
+    "nextDayCutoff",
     "deliveryWeekdays",
     "closedDates",
     "pickupEnabled",
@@ -120,6 +121,7 @@ const deliveryRules = {
   properties: {
     deliveryFeeOere: { type: "integer" },
     sameDayCutoff: { type: "string" },
+    nextDayCutoff: { type: ["string", "null"] },
     deliveryWeekdays: { type: "array", items: { type: "integer" } },
     closedDates: {
       type: "array",

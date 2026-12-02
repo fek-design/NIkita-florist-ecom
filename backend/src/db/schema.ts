@@ -136,6 +136,10 @@ export const shopSettings = pgTable(
     deliveryFeeOere: integer().notNull(),
     /** Latest order time for same-day delivery, in Danish time. */
     sameDayCutoff: time().notNull(),
+    /** Latest order time, Danish time, for delivery or pickup the next day;
+     * null: none (Felix, 2 Dec: 18:00, so night orders are not for the
+     * morning before she has opened). */
+    nextDayCutoff: time(),
     /** ISO weekdays with delivery: 1 = Monday ... 7 = Sunday. */
     deliveryWeekdays: integer().array().notNull(),
     /** Ordinary deliveries per day (DD-43). Internal: never sent out. */
