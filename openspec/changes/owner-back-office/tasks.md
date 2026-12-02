@@ -43,7 +43,7 @@
 
 ## 8. Levering og kapacitet
 
-- [ ] 8.1 Limits by kind in the capacity rule (deliveries, funerals, pickups per slot); verify the spec scenarios in tests
+- [x] 8.1 Limits by kind in the capacity rule (deliveries, funerals, pickups per slot); verify the spec scenarios in tests — *2 Dec: `placeOrder` checks a delivery against the ordinary or the funeral limit (any funeral bouquet makes it a funeral delivery, from the occasion's current flag, as I dag counts); pickups meet only their slot; counter sales nothing; still one step under the day's lock. The old test "a full day" (pickups filling the day) was replaced by the spec's two scenarios plus the mixed order; all three fail against the old rule. 226 backend tests pass*
 - [ ] 8.2 Settings routes and the screen (B6): fee, card price, weekdays, cut-off, opening hours, closed dates, postcodes, the three limits; verify a closed date and a full day on the storefront
 
 ## 9. Salg

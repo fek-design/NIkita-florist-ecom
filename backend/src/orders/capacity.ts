@@ -1,11 +1,15 @@
 // Capacity: how many orders a day (and, for pickup, an hour slot) can take.
+// Limits by kind (spec orders "Daily limits by kind of delivery", DD-43):
+// ordinary deliveries and funeral deliveries each have a daily limit; an
+// order with any funeral bouquet is a funeral delivery; pickups count only
+// against their hour slot.
 // A pending order holds its place until its payment window closes (spec
 // orders: "Capacity is held while paying"). Checking and inserting happen in
 // one transaction under a lock per day, so two customers cannot both take
 // the last place.
-import { and, count, eq, gt, ne, or, sql } from "drizzle-orm";
+import { and, count, eq, gt, inArray, ne, or, sql } from "drizzle-orm";
 import type { Db } from "../catalog/queries.js";
-import { orderLines, orders, shopSettings } from "../db/schema.js";
+import { occasions, orderLines, orders, shopSettings } from "../db/schema.js";
 import type { PricedLine } from "./pricing.js";
 
 /**
@@ -37,6 +41,13 @@ export function counting(now: Date) {
   );
 }
 
+/** True for an order with at least one funeral bouquet (DD-43). */
+const isFuneralOrder = sql<boolean>`exists (
+  select 1 from ${orderLines}
+  join ${occasions} on ${occasions.id} = ${orderLines.occasionId}
+  where ${orderLines.orderId} = ${orders.id} and ${occasions.isFuneral}
+)`;
+
 /**
  * Inserts an order and its lines if the day (and the pickup slot) still
  * has room. Web orders arrive pending with a hold; shop and phone orders
@@ -59,20 +70,40 @@ export async function placeOrder(
 
     const [settings] = await tx
       .select({
-        daily: shopSettings.dailyCapacity,
+        delivery: shopSettings.dailyCapacity,
+        funeral: shopSettings.funeralCapacity,
         perSlot: shopSettings.pickupsPerSlot,
       })
       .from(shopSettings);
     if (!settings) return { ok: false, reason: "no_settings" } as const;
 
-    const [day] = await tx
-      .select({ n: count() })
-      .from(orders)
-      .where(
-        and(eq(orders.fulfilmentDate, order.fulfilmentDate), counting(now)),
-      );
-    if (!counter && (day?.n ?? 0) >= settings.daily) {
-      return { ok: false, reason: "day_full" } as const;
+    // Deliveries: the new order's kind decides which limit it meets.
+    if (!counter && order.fulfilment === "delivery") {
+      const ids = [...new Set(lines.map((l) => l.occasionId))];
+      const funeralLines = ids.length
+        ? await tx
+            .select({ id: occasions.id })
+            .from(occasions)
+            .where(
+              and(inArray(occasions.id, ids), eq(occasions.isFuneral, true)),
+            )
+        : [];
+      const funeral = funeralLines.length > 0;
+      const [day] = await tx
+        .select({ n: count() })
+        .from(orders)
+        .where(
+          and(
+            eq(orders.fulfilmentDate, order.fulfilmentDate),
+            eq(orders.fulfilment, "delivery"),
+            counting(now),
+            funeral ? isFuneralOrder : sql`not ${isFuneralOrder}`,
+          ),
+        );
+      const limit = funeral ? settings.funeral : settings.delivery;
+      if ((day?.n ?? 0) >= limit) {
+        return { ok: false, reason: "day_full" } as const;
+      }
     }
 
     if (

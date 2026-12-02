@@ -72,12 +72,69 @@ describe("placeOrder", () => {
     expect((await placeOrder(db, webPickup(15), [line], NOW)).ok).toBe(true);
   });
 
-  it("refuses a full day", async () => {
-    await placeOrder(db, webPickup(10), [line], NOW);
-    await placeOrder(db, webPickup(11), [line], NOW);
-    expect(await placeOrder(db, webPickup(12), [line], NOW)).toEqual({
-      ok: false,
-      reason: "day_full",
+  // Spec orders "Daily limits by kind of delivery" (DD-43), with the limits
+  // of this test: 2 ordinary deliveries, 3 funeral deliveries.
+  describe("limits by kind", () => {
+    let ordinary: PricedLine;
+    beforeEach(async () => {
+      await db.update(shopSettings).set({ funeralCapacity: 3 });
+      await db
+        .update(occasions)
+        .set({ isFuneral: true })
+        .where(eq(occasions.id, line.occasionId));
+      const [birthday] = await db
+        .insert(occasions)
+        .values({ slug: "fodselsdag", name: "Fødselsdag" })
+        .returning();
+      ordinary = {
+        ...line,
+        occasionId: birthday!.id,
+        occasionName: "Fødselsdag",
+      };
+    });
+    const delivery = (date = "2026-11-24") => ({
+      ...webPickup(0, date),
+      fulfilment: "delivery" as const,
+      pickupSlotHour: null,
+      deliveryFeeOere: 8000,
+      recipientName: "Ane",
+      recipientAddress: "Vej 1, 4300 Holbæk",
+      recipientPostcode: "4300",
+      notHome: "neighbour" as const,
+    });
+
+    it("pickups do not use up deliveries", async () => {
+      for (const slot of [10, 11, 12, 13, 14]) {
+        expect(
+          (await placeOrder(db, webPickup(slot), [ordinary], NOW)).ok,
+        ).toBe(true);
+      }
+      expect((await placeOrder(db, delivery(), [ordinary], NOW)).ok).toBe(true);
+    });
+
+    it("funerals go beyond the ordinary limit, ordinary ones do not", async () => {
+      await placeOrder(db, delivery(), [ordinary], NOW);
+      await placeOrder(db, delivery(), [ordinary], NOW);
+      expect(await placeOrder(db, delivery(), [ordinary], NOW)).toEqual({
+        ok: false,
+        reason: "day_full",
+      });
+      for (let i = 0; i < 3; i++) {
+        expect((await placeOrder(db, delivery(), [line], NOW)).ok).toBe(true);
+      }
+      expect(await placeOrder(db, delivery(), [line], NOW)).toEqual({
+        ok: false,
+        reason: "day_full",
+      });
+    });
+
+    it("an order with both kinds counts as a funeral delivery", async () => {
+      const mixed = [line, { ...ordinary, lineNo: 2 }];
+      for (let i = 0; i < 3; i++) {
+        expect((await placeOrder(db, delivery(), mixed, NOW)).ok).toBe(true);
+      }
+      expect((await placeOrder(db, delivery(), mixed, NOW)).ok).toBe(false);
+      expect((await placeOrder(db, delivery(), [ordinary], NOW)).ok).toBe(true);
     });
   });
 
