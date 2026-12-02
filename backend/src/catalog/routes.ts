@@ -7,6 +7,7 @@ import { getPickupSlots } from "../orders/pickup-slots.js";
 import { availableDates, loadDateRules } from "./dates.js";
 import {
   checkPostcode,
+  featuredSlug,
   findPlaces,
   getDeliveryRules,
   getOccasion,
@@ -194,9 +195,11 @@ export function registerCatalogRoutes(
         response: {
           200: {
             type: "object",
-            required: ["occasions"],
+            required: ["occasions", "featured"],
             properties: {
               occasions: { type: "array", items: occasionSummary },
+              // The slug the front page recommends, or null (DD-23).
+              featured: { type: ["string", "null"] },
             },
           },
         },
@@ -204,9 +207,10 @@ export function registerCatalogRoutes(
     },
     async (_request, reply) => {
       const list = await listOccasions(getDatabase());
+      const featured = await featuredSlug(getDatabase(), list);
       return reply
         .header("Cache-Control", PUBLIC_CACHE)
-        .send({ occasions: list });
+        .send({ occasions: list, featured });
     },
   );
 

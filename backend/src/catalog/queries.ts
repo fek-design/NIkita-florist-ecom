@@ -65,6 +65,22 @@ export async function listOccasions(db: Db): Promise<OccasionSummary[]> {
   }));
 }
 
+/**
+ * The occasion the owner put on the front page (DD-23), as its slug, or null
+ * when she chose none or it is not offered (hidden or incomplete): the
+ * storefront then features the first one (spec catalog).
+ */
+export async function featuredSlug(
+  db: Db,
+  offered: OccasionSummary[],
+): Promise<string | null> {
+  const [row] = await db
+    .select({ slug: occasions.slug })
+    .from(shopSettings)
+    .innerJoin(occasions, eq(occasions.id, shopSettings.featuredOccasionId));
+  return row && offered.some((o) => o.slug === row.slug) ? row.slug : null;
+}
+
 async function firstMainPhotos(db: Db, occasionIds: number[]) {
   const result = new Map<number, { url: string; alt: string }>();
   if (occasionIds.length === 0) return result;
