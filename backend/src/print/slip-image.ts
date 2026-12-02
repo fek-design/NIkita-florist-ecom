@@ -116,31 +116,37 @@ export async function slipImage(
     .asPng();
 }
 
-export type SheetRow = {
-  /** "kl. 14–15" for a pickup; "Levering" or "Bisættelse" for a delivery. */
-  when: string;
-  name: string;
-  /** "Fødselsdag, mellem" per bouquet, joined. */
-  bouquets: string;
-  /** Postcode and town, or "Butikken". */
-  where: string;
-  number: number;
+export type MorningSheet = {
+  /** "Tirsdag 24. november" */
+  day: string;
+  /** "5 ordrer: 3 levering, 2 afhentning · Printet kl. 7:00" */
+  summary: string;
+  /** By postcode (P2). */
+  deliveries: { first: string; second: string }[];
+  /** By time (P2). */
+  pickups: string[];
 };
 
 /**
- * The morning sheet (order-printing: "a morning sheet listing the day's
- * orders"): the day and its totals at the top, then one block per order,
- * deliveries first, pickups by hour. Same type and width as the slips.
+ * P2, the morning sheet (Felix's frame, drawn for A4; DD-16: it replaces
+ * the order list on the phone). The same content and order on the 80 mm
+ * receipt: the day, the totals, deliveries by postcode with address,
+ * latest time and what to do if nobody is home, pickups by time with name
+ * and phone, each with a box to tick, then where the card texts are.
  */
-export async function morningImage(
-  day: string,
-  counts: string,
-  rows: SheetRow[],
-): Promise<Buffer> {
+export async function morningImage(sheet: MorningSheet): Promise<Buffer> {
   fonts ??= [
     { name: "Inter", data: font(400), weight: 400 },
     { name: "Inter", data: font(700), weight: 700 },
   ];
+  const tick = (...lines: Node[]) =>
+    box(
+      { flexDirection: "row", marginTop: 16 },
+      text("[  ]", { fontSize: 24, width: 52, flexShrink: 0 }),
+      box({ flex: 1 }, ...lines),
+    );
+  const heading = (value: string) =>
+    text(value, { fontWeight: 700, fontSize: 24, marginTop: 28 });
   const tree = box(
     {
       width: SLIP_WIDTH - 32,
@@ -148,27 +154,32 @@ export async function morningImage(
       background: "#fff",
       color: "#000",
       fontFamily: "Inter",
-      fontSize: 26,
+      fontSize: 24,
+      lineHeight: 1.35,
     },
-    box(
-      { background: "#000", color: "#fff", padding: "12px 16px" },
-      text("DAGENS ORDRER", { fontWeight: 700, fontSize: 26 }),
-      text(day, { fontWeight: 700, fontSize: 40, lineHeight: 1.15 }),
-      text(counts, { fontSize: 24, marginTop: 4 }),
-    ),
-    ...(rows.length === 0
-      ? [rule(), text("Ingen ordrer i dag.", { fontSize: 30 })]
-      : rows.flatMap((r) => [
-          rule(),
-          box(
-            { flexDirection: "row", justifyContent: "space-between" },
-            text(r.when, { fontWeight: 700, fontSize: 28 }),
-            text(`#${r.number}`, { fontSize: 24 }),
+    text(sheet.day, { fontWeight: 700, fontSize: 40, lineHeight: 1.15 }),
+    text(sheet.summary, { fontSize: 20, marginTop: 8 }),
+    ...(sheet.deliveries.length
+      ? [
+          heading("LEVERING  (efter postnummer)"),
+          ...sheet.deliveries.map((d) =>
+            tick(text(d.first), text(d.second, { fontSize: 22 })),
           ),
-          text(r.name, { fontWeight: 700, fontSize: 32, lineHeight: 1.2 }),
-          text(r.bouquets, { fontSize: 26, lineHeight: 1.3 }),
-          text(r.where, { fontSize: 24 }),
-        ])),
+        ]
+      : []),
+    ...(sheet.pickups.length
+      ? [
+          heading("AFHENTNING  (efter tidspunkt)"),
+          ...sheet.pickups.map((p) => tick(text(p))),
+        ]
+      : []),
+    ...(sheet.deliveries.length + sheet.pickups.length === 0
+      ? [text("Ingen ordrer i dag.", { marginTop: 24 })]
+      : []),
+    text(
+      "Kortbeskederne står på hver ordreseddel. Sedlen hænger på tavlen, til buketten er leveret eller hentet.",
+      { fontSize: 18, marginTop: 28 },
+    ),
   );
   const svg = await satori(tree as never, { width: SLIP_WIDTH, fonts });
   return new Resvg(svg, {

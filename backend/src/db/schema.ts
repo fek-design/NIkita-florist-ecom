@@ -152,6 +152,8 @@ export const shopSettings = pgTable(
     }),
     /** Pickups the owner can have ready per one-hour slot (DD-18). Internal. */
     pickupsPerSlot: smallint().notNull().default(4),
+    /** The last month E2 (the monthly sales email) was sent for, "YYYY-MM". */
+    monthlyReportFor: text(),
     /** Last poll from the Star printer: "connected" means within 5 minutes. */
     printerSeenAt: timestamp({ withTimezone: true }),
     pickupEnabled: boolean().notNull().default(true),

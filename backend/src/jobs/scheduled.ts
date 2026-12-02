@@ -2,7 +2,8 @@
 // through POST /jobs/:name with JOB_SECRET:
 //   every 15 minutes: expire-orders (exists) and retry-emails;
 //   at about 06:30:   morning (pickup reminders, the morning sheet for the
-//                     printer, and sold out cleared: Felix 2 Dec, DD-52).
+//                     printer, sold out cleared: Felix 2 Dec, DD-52; and on
+//                     a new month, last month's sales by email, E2).
 // Every job may run twice without harm: the outbox and the print queue
 // refuse doubles, and clearing sold out twice changes nothing.
 import { and, asc, eq, gt, inArray, isNotNull, lt } from "drizzle-orm";
@@ -14,6 +15,7 @@ import {
   type Mailer,
 } from "../email/order-emails.js";
 import { danishDate } from "../lib/danish-time.js";
+import { sendMonthlyReport } from "./monthly.js";
 
 /** A failed email is tried this many times in all, then left for a person. */
 export const MAX_ATTEMPTS = 5;
@@ -176,5 +178,9 @@ export async function morningJob(
       ? await queueMorningSheet(db, today, now)
       : false,
     soldOutCleared: await clearSoldOut(db, now),
+    // E2, last month's sales, once (v2 replaces the Salg screen).
+    monthlyReport: await sendMonthlyReport(db, options.mailer, today).catch(
+      () => null,
+    ),
   };
 }

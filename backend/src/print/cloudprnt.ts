@@ -162,7 +162,7 @@ export function registerCloudPrntRoutes(
         (await jobFromToken(request.query.token)) ?? (await waitingJob(at));
       if (!job) return reply.code(404).send();
       if (job.kind === "morning" && job.forDate) {
-        const png = await morningSheet(db(), job.forDate);
+        const png = await morningSheet(db(), job.forDate, at);
         await db()
           .update(printJobs)
           .set({ sentAt: at })
@@ -200,49 +200,75 @@ export function registerCloudPrntRoutes(
   );
 }
 
-const TIER_NAME = { lille: "lille", mellem: "mellem", stor: "stor" } as const;
+const TIER_NAME = { lille: "Lille", mellem: "Mellem", stor: "Stor" } as const;
 
-/** The day's orders as the morning sheet: deliveries first, pickups by hour. */
-export async function morningSheet(db: Db, date: string): Promise<Buffer> {
+/** P2's short words for "if nobody is home". */
+function notHomeShort(order: {
+  notHome: "door" | "neighbour" | "call_buyer" | null;
+  buyerPhone: string;
+}): string {
+  if (order.notHome === "door") return "ved døren";
+  if (order.notHome === "neighbour") return "hos nabo";
+  if (order.notHome === "call_buyer")
+    return `ring til køber ${order.buyerPhone}`;
+  return "";
+}
+
+/** The day's orders as P2's morning sheet. */
+export async function morningSheet(
+  db: Db,
+  date: string,
+  at: Date = new Date(),
+): Promise<Buffer> {
   const day = await ordersOn(db, date, date);
-  const order = (k: string) => (k === "pickup" ? 1 : 0);
-  const sorted = [...day].sort(
-    (a, b) =>
-      order(a.kind) - order(b.kind) ||
-      (a.order.pickupSlotHour ?? 0) - (b.order.pickupSlotHour ?? 0) ||
-      a.order.number - b.order.number,
-  );
-  const count = (k: string) => day.filter((d) => d.kind === k).length;
-  const counts = [
-    `Levering: ${count("delivery")}`,
-    `Bisættelse: ${count("funeral")}`,
-    `Afhentning: ${count("pickup")}`,
-  ].join(" · ");
+  const bouquets = (d: (typeof day)[number]) =>
+    d.lines
+      .map(
+        (l) =>
+          `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.name} · ${TIER_NAME[l.tier]}`,
+      )
+      .join(", ");
+  const deliveries = day
+    .filter((d) => d.kind !== "pickup")
+    .sort(
+      (a, b) =>
+        (a.order.recipientPostcode ?? "").localeCompare(
+          b.order.recipientPostcode ?? "",
+        ) || a.order.number - b.order.number,
+    );
+  const pickups = day
+    .filter((d) => d.kind === "pickup")
+    .sort(
+      (a, b) =>
+        (a.order.pickupSlotHour ?? 0) - (b.order.pickupSlotHour ?? 0) ||
+        a.order.number - b.order.number,
+    );
+  const printed = new Intl.DateTimeFormat("da-DK", {
+    timeZone: "Europe/Copenhagen",
+    hour: "numeric",
+    minute: "2-digit",
+  })
+    .format(at)
+    .replace(".", ":");
   const longDay = danishLongDate(date);
-  return morningImage(
-    longDay.charAt(0).toUpperCase() + longDay.slice(1),
-    counts,
-    sorted.map((d) => ({
-      when:
-        d.kind === "pickup"
-          ? `kl. ${d.order.pickupSlotHour}–${d.order.pickupSlotHour! + 1}`
-          : d.kind === "funeral"
-            ? "Bisættelse"
-            : "Levering",
-      name:
-        (d.kind === "pickup" ? d.order.buyerName : d.order.recipientName) ??
-        d.order.buyerName,
-      bouquets: d.lines
-        .map(
-          (l) =>
-            `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.name}, ${TIER_NAME[l.tier]}`,
-        )
-        .join(" · "),
-      where:
-        d.kind === "pickup"
-          ? "Butikken"
-          : `${d.order.recipientPostcode ?? ""} ${d.town ?? ""}`.trim(),
-      number: d.order.number,
-    })),
-  );
+  return morningImage({
+    day: longDay.charAt(0).toUpperCase() + longDay.slice(1),
+    summary: `${day.length} ${day.length === 1 ? "ordre" : "ordrer"}: ${deliveries.length} levering, ${pickups.length} afhentning · Printet kl. ${printed}`,
+    deliveries: deliveries.map((d) => {
+      const latest = d.order.latestTime
+        ? ` — SENEST KL. ${d.order.latestTime.slice(0, 5)}`
+        : "";
+      const notHome = notHomeShort(d.order);
+      return {
+        first: `#${d.order.number}  ${bouquets(d)}${latest}`,
+        second:
+          `${d.order.recipientName ?? ""}, ${d.order.recipientAddress ?? ""}, ${d.order.recipientPostcode ?? ""} ${d.town ?? ""}`.trim() +
+          (notHome ? ` · Ikke hjemme: ${notHome}` : ""),
+      };
+    }),
+    pickups: pickups.map(
+      (d) =>
+        `kl. ${d.order.pickupSlotHour}–${d.order.pickupSlotHour! + 1}   #${d.order.number}  ${bouquets(d)} — ${d.order.buyerName}, ${d.order.buyerPhone}`,
+    ),
+  });
 }

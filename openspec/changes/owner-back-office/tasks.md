@@ -48,7 +48,7 @@
 
 ## 9. Salg
 
-- [ ] 9.1 Sales route and screen: today, week, month against the period before, top three occasions; expired and refunded excluded; verify with test orders from web, phone and counter
+- [x] 9.1 ~~Sales route and screen: today, week, month against the period before, top three occasions~~ (v2 replaced the screen B7 with the monthly email E2): the month's sales by email on the first morning of the month; expired and refunded excluded; verify with test orders from web, phone and counter — *2 Dec: built in the morning job from E2 (sent once, retried the next morning on failure, to her login address); "Mere" no longer links to a Salg screen. 3 tests with web, phone, counter and expired orders; 243 backend tests pass*
 
 ## 10. Jobs
 

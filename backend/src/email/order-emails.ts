@@ -143,31 +143,50 @@ ${cards.map((c) => `<p style="margin:12px 0 0">Kortet lyder: “${e(c)}”</p>`)
 }
 
 /**
- * The morning of a pickup (DD-18, spec orders "Pickup reminder in the
- * morning"): when and where the bouquet is ready, nothing to do for her.
+ * E1, the morning of a pickup (Felix's frame; DD-18, spec orders "Pickup
+ * reminder in the morning"): when, what and where, and who to call.
  */
 export function pickupReminderEmail(data: OrderForEmail): Mail {
-  const { order, shop } = data;
+  const { order, lines, shop } = data;
   const h = order.pickupSlotHour!;
-  const slotText = `kl. ${h}–${h + 1}`;
-  const subject = `Din buket er klar i dag ${slotText}`;
-  const address = `${shop.name}, ${shopAddress(shop)}`;
+  const subject = `Din buket er klar i dag kl. ${h}–${h + 1}`;
+  const first = order.buyerName.trim().split(/\s+/)[0] ?? "";
+  const names = lines.map(
+    (l) =>
+      `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.occasionName} · ${TIER[l.tier]}`,
+  );
+  const several = names.length > 1 || (lines[0]?.quantity ?? 1) > 1;
+  const what = several
+    ? `Dine buketter, ${names.join(" og ")}, ligger klar til dig i dag mellem kl. ${h} og ${h + 1}.`
+    : `Din buket, ${names[0]}, ligger klar til dig i dag mellem kl. ${h} og ${h + 1}.`;
+  const greeting = first ? `Hej ${first}. ${what}` : what;
+  const contact = shop.name.trim().split(/\s+/)[0] ?? shop.name;
+  const call = `Kan du ikke nå det? Ring til ${contact} på ${shop.phone}, så finder I et andet tidspunkt.`;
+  const footer = `Ordre #${order.number} · Betalt ${formatKroner(order.totalOere)} inkl. moms`;
   const text = [
-    `Din buket fra ${shop.name} er klar til dig i dag ${slotText}.`,
+    "Din buket er klar i dag",
     "",
-    `Ordre ${order.number}`,
-    address,
+    greeting,
     "",
-    `Kan du ikke nå det? Ring til ${shop.phone}.`,
+    "Hent den her:",
+    shop.name,
+    shopAddress(shop),
+    "",
+    call,
+    "",
+    footer,
   ].join("\n");
   const e = escapeHtml;
-  const html = `<!doctype html><html lang="da"><body style="margin:0;background:#f7f4ef;color:#2d2a26;font-family:Inter,Arial,sans-serif;font-size:16px;line-height:1.55">
-<div style="max-width:480px;margin:0 auto;padding:32px 24px">
-<h1 style="font-family:Georgia,serif;font-size:28px;line-height:1.2;margin:0 0 16px">Din buket er klar i dag</h1>
-<p style="margin:0 0 4px;font-weight:600">${e(slotText.replace("kl.", "Kl."))}</p>
-<p style="margin:0 0 4px">${e(address)}</p>
-<p style="margin:0 0 16px">Ordre ${order.number}</p>
-<p style="margin:0">Kan du ikke nå det? Ring til ${e(shop.phone)}.</p>
+  const html = `<!doctype html><html lang="da"><body style="margin:0;background:#f7f4ef;color:#2d2a26;font-family:Inter,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:402px;margin:0 auto;padding:32px 24px">
+<h1 style="font-family:'Ancizar Serif',Georgia,serif;font-size:28px;line-height:1.2;margin:0 0 16px">Din buket er klar i dag</h1>
+<p style="margin:0 0 16px">${e(greeting)}</p>
+<div style="background:#dcd4d1;border-radius:4px;padding:16px;margin:0 0 16px">
+<p style="margin:0 0 4px;font-weight:600">Hent den her</p>
+<p style="margin:0">${e(shop.name)}<br>${e(shopAddress(shop))}</p>
+</div>
+<p style="margin:0 0 16px">${e(call)}</p>
+<p style="margin:0;font-size:14px">${e(footer)}</p>
 </div></body></html>`;
   return { to: order.buyerEmail ?? "", subject, html, text };
 }

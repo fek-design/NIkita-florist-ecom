@@ -173,12 +173,22 @@ describe("morning", () => {
     expect(res.json()).toMatchObject({
       result: { today: "2026-12-02", reminders: { queued: 1, sent: 1 } },
     });
-    expect(sent).toHaveLength(1);
-    expect(sent[0]!.subject).toBe("Din buket er klar i dag kl. 14–15");
-    expect(sent[0]!.text).toContain("Tuse");
+    // Only the reminders (the morning may also send last month's E2).
+    const reminders = () =>
+      sent.filter((m) => m.subject.startsWith("Din buket"));
+    expect(reminders()).toHaveLength(1);
+    expect(reminders()[0]!.subject).toBe("Din buket er klar i dag kl. 14–15");
+    // E1 as drawn: greeting by first name, the bouquet, the slot, where.
+    expect(reminders()[0]!.text).toContain(
+      "Hej Mette. Din buket, Fødselsdag · Mellem, ligger klar til dig i dag mellem kl. 14 og 15.",
+    );
+    expect(reminders()[0]!.text).toContain("Tuse");
+    expect(reminders()[0]!.text).toMatch(
+      /Ordre #\d+ · Betalt 400 kr\. inkl\. moms/,
+    );
 
     await run("morning");
-    expect(sent).toHaveLength(1);
+    expect(reminders()).toHaveLength(1);
   });
 
   it("clears sold out for the new day", async () => {

@@ -48,14 +48,12 @@ The owner SHALL be able to set, in "Levering og kapacitet": the delivery fee, th
 - **WHEN** the owner marks a date as closed
 - **THEN** customers cannot choose that date for delivery or pickup
 
-### Requirement: Sales overview
-"Salg" SHALL show the number of orders and the revenue incl. moms for today, this week and this month, each next to the same period before, and the three most-sold occasions this month. Orders from the web, the phone and the counter SHALL all count; expired and refunded orders SHALL NOT. It is an overview only; accounting stays in her bookkeeping.
-
-#### Scenario: Weekly look
-- **WHEN** the owner opens "Salg"
-- **THEN** she sees this week's order count and revenue next to last week's
 
 ## REMOVED Requirements
+
+### Requirement: Sales overview
+**Reason**: Felix's v2 replaced the "Salg" screen (B7) with a monthly email (E2): an overview she does not have to remember to open (DD-16).
+**Migration**: The month's sales arrive by email on the first morning of the next month; see "Monthly sales by email".
 
 ### Requirement: Quick product upkeep
 **Reason**: The catalogue is occasions in three sizes (catalog spec), not free products; upkeep is the new requirement "Occasions kept up from the phone".
@@ -66,6 +64,17 @@ The owner SHALL be able to set, in "Levering og kapacitet": the delivery fee, th
 **Migration**: None needed.
 
 ## ADDED Requirements
+
+### Requirement: Monthly sales by email
+On the first morning of each month the owner SHALL receive an email with the month just ended (E2 in Felix's v2, replacing the screen B7): the number of orders and the revenue incl. moms, the month before beside it, how many were delivered and how many picked up, and the occasions by number sold. Orders from the web, the phone and the counter SHALL all count; expired and refunded orders SHALL NOT. It SHALL be sent once per month. Accounting stays in her bookkeeping.
+
+#### Scenario: The first of the month
+- **WHEN** the morning job runs on 1 December
+- **THEN** the owner receives one email with November's orders and revenue next to October's
+
+#### Scenario: Sending failed
+- **WHEN** the email could not be sent on the 1st
+- **THEN** it is tried again the next morning, and she still receives it once
 
 ### Requirement: Occasions kept up from the phone
 "Anledninger" SHALL list the occasions in the owner's order with their main photo and lowest price, and one-tap toggles "Vis i shoppen" and "Udsolgt" that change the storefront at once. Editing an occasion SHALL let her change the name, intro, description, the price and size text of each tier, and whether it counts as a funeral. One save button SHALL publish the changes.

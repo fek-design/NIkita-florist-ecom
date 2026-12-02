@@ -2,7 +2,7 @@
 
 // The tab bar from B2 (I dag, Anledninger, Levering), plus "Mere" for Salg,
 // Butiksoplysninger and Log ud: a proposal for Felix (the standard "More"
-// tab on phones; Polaris allows up to five tabs).
+// tab on phones; Polaris allows up to five tabs). Salg is an email (E2).
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./admin.module.css";
@@ -14,7 +14,7 @@ const TABS = [
   { href: "/vaerksted/mere", label: "Mere" },
 ];
 
-const UNDER_MORE = ["/vaerksted/mere", "/vaerksted/butik", "/vaerksted/salg"];
+const UNDER_MORE = ["/vaerksted/mere", "/vaerksted/butik"];
 
 export function AdminTabs() {
   const path = usePathname();
