@@ -52,7 +52,7 @@
 
 ## 10. Jobs
 
-- [ ] 10.1 `/jobs/retry-emails` and `/jobs/morning` (pickup reminders, morning sheet, clears sold out: Felix 2 Dec, DD-52); the GitHub Actions schedule; verify in tests and by one manual run of the workflow
+- [ ] 10.1 `/jobs/retry-emails` and `/jobs/morning` (pickup reminders, morning sheet, clears sold out: Felix 2 Dec, DD-52); the GitHub Actions schedule; verify in tests and by one manual run of the workflow — *2 Dec: routes, the morning sheet (DD-54) and `.github/workflows/jobs.yml` built; 6 route tests; 240 backend tests pass. Left open until the manual run: needs `JOB_SECRET` and `JOBS_URL` as repository secrets and the merge into the default branch*
 
 ## 11. Checks and records
 

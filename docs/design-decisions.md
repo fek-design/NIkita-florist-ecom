@@ -387,3 +387,10 @@ Rejected: saving each field on its own (closing days would reach the shop while 
 Test: owner walkthrough: close Christmas, add a postcode, change the funeral limit, without help. Scripted run at 390 px: closing 24–26 Dec and 1 Jan removed them from the shop's dates; the local test order on 24 Dec was reported; removing them brought the dates back.
 Screenshots: [B6](design/implemented/2026-12-02-admin-b6.png), [editing](design/implemented/2026-12-02-admin-b6-edit.png), [saved with a warning](design/implemented/2026-12-02-admin-b6-saved.png).
 
+### DD-54 The morning sheet and the pickup reminder (proposals for Felix)
+Date: 2026-12-02 · Principles: DD-16 (the slip on the pinboard), DD-18 (pickup reminder), P1 (her day needs no screen) · Evidence grade: C (Felix's slip as the model; no frame exists for either)
+Decision, proposed: **the morning sheet** printed at about 06:30 is drawn like the slips (576 px PNG, Inter, black on white): a black header with "DAGENS ORDRER", the day, and the counts by kind as on I dag; then one block per order, deliveries first and pickups by hour, each with when (Levering, Bisættelse, kl. 14–15), the name as on I dag (recipient for a delivery, buyer for a pickup), the bouquets and where (postcode and town, or Butikken), with the number on the right. It lists, it does not replace the slips. **The pickup reminder** email, sent once on the morning of a paid web pickup: "Din buket er klar i dag kl. 14–15", the shop's address, the order number, "Kan du ikke nå det? Ring til …". Phone orders get none (she spoke to the customer and has no email). Sold out is cleared by the same morning job (Felix, 2 Dec, DD-52).
+Rejected: the slips again in the morning (the fallback "Print dagens sedler" already does that, by hand, when the printer was off); a reminder by SMS (a supplier and a cost, DD-20).
+Test: the owner reads the morning sheet in the walkthrough; whether a customer who gets the reminder comes in the slot is seen in her first weeks.
+Screenshot: [morning sheet](design/implemented/2026-12-02-printer-morning-sheet.png).
+

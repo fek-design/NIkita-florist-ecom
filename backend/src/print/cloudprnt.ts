@@ -11,7 +11,9 @@ import type { Db } from "../catalog/queries.js";
 import { printJobs, shopSettings } from "../db/schema.js";
 import { loadOrders, slipContent } from "../email/order-emails.js";
 import { sameHash, sha256 } from "../admin/secrets.js";
-import { slipImage } from "./slip-image.js";
+import { morningImage, slipImage } from "./slip-image.js";
+import { ordersOn } from "../admin/orders.js";
+import { danishLongDate } from "../email/order-emails.js";
 
 /** A job handed out but not confirmed within this is offered again. */
 const RESEND_AFTER_MS = 2 * 60_000;
@@ -159,10 +161,20 @@ export function registerCloudPrntRoutes(
       const job =
         (await jobFromToken(request.query.token)) ?? (await waitingJob(at));
       if (!job) return reply.code(404).send();
+      if (job.kind === "morning" && job.forDate) {
+        const png = await morningSheet(db(), job.forDate);
+        await db()
+          .update(printJobs)
+          .set({ sentAt: at })
+          .where(eq(printJobs.id, job.id));
+        return reply
+          .header("Cache-Control", "no-store")
+          .type("image/png")
+          .send(png);
+      }
       const [data] = job.orderId ? await loadOrders(db(), [job.orderId]) : [];
       if (!data) {
-        // The order is gone, or a morning sheet (drawn from task 10 on):
-        // nothing to print, never offer it again.
+        // The order is gone: nothing to print, never offer it again.
         await db()
           .update(printJobs)
           .set({ printedAt: at })
@@ -185,5 +197,52 @@ export function registerCloudPrntRoutes(
     "/cloudprnt",
     { preHandler: guard },
     async (request, reply) => confirm(request.query, reply),
+  );
+}
+
+const TIER_NAME = { lille: "lille", mellem: "mellem", stor: "stor" } as const;
+
+/** The day's orders as the morning sheet: deliveries first, pickups by hour. */
+export async function morningSheet(db: Db, date: string): Promise<Buffer> {
+  const day = await ordersOn(db, date, date);
+  const order = (k: string) => (k === "pickup" ? 1 : 0);
+  const sorted = [...day].sort(
+    (a, b) =>
+      order(a.kind) - order(b.kind) ||
+      (a.order.pickupSlotHour ?? 0) - (b.order.pickupSlotHour ?? 0) ||
+      a.order.number - b.order.number,
+  );
+  const count = (k: string) => day.filter((d) => d.kind === k).length;
+  const counts = [
+    `Levering: ${count("delivery")}`,
+    `Bisættelse: ${count("funeral")}`,
+    `Afhentning: ${count("pickup")}`,
+  ].join(" · ");
+  const longDay = danishLongDate(date);
+  return morningImage(
+    longDay.charAt(0).toUpperCase() + longDay.slice(1),
+    counts,
+    sorted.map((d) => ({
+      when:
+        d.kind === "pickup"
+          ? `kl. ${d.order.pickupSlotHour}–${d.order.pickupSlotHour! + 1}`
+          : d.kind === "funeral"
+            ? "Bisættelse"
+            : "Levering",
+      name:
+        (d.kind === "pickup" ? d.order.buyerName : d.order.recipientName) ??
+        d.order.buyerName,
+      bouquets: d.lines
+        .map(
+          (l) =>
+            `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.name}, ${TIER_NAME[l.tier]}`,
+        )
+        .join(" · "),
+      where:
+        d.kind === "pickup"
+          ? "Butikken"
+          : `${d.order.recipientPostcode ?? ""} ${d.town ?? ""}`.trim(),
+      number: d.order.number,
+    })),
   );
 }

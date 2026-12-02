@@ -1,0 +1,71 @@
+name: Scheduled jobs
+
+# The shop's scheduled work (owner-back-office design decision 10, D-012):
+# Vercel's free plan runs cron only once a day, so GitHub Actions calls the
+# backend's job routes instead. Each call carries JOB_SECRET; each job may
+# run twice without doing anything twice.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   JOB_SECRET  the same value as JOB_SECRET in the Vercel backend project
+#   JOBS_URL    the backend's address for jobs, e.g. https://<shop>/api
+#               (through the frontend's /api rewrite), no trailing slash
+#
+# GitHub may start a scheduled run some minutes late, and cron is in UTC:
+# 05:30 UTC is 06:30 in Danish winter time and 07:30 in summer time.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+    - cron: "30 5 * * *"
+  # A manual run from the Actions tab, e.g. to check the setup.
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Which job to run
+        required: true
+        default: ping
+        type: choice
+        options: [ping, expire-orders, retry-emails, morning]
+
+permissions: {}
+
+concurrency:
+  group: scheduled-jobs-${{ github.event.schedule || inputs.job }}
+  cancel-in-progress: false
+
+jobs:
+  call:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Choose the jobs for this run
+        id: pick
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          MANUAL: ${{ inputs.job }}
+        run: |
+          if [ -n "$MANUAL" ]; then
+            echo "names=$MANUAL" >> "$GITHUB_OUTPUT"
+          elif [ "$SCHEDULE" = "30 5 * * *" ]; then
+            echo "names=morning" >> "$GITHUB_OUTPUT"
+          else
+            echo "names=expire-orders retry-emails" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Call the backend
+        env:
+          JOB_SECRET: ${{ secrets.JOB_SECRET }}
+          JOBS_URL: ${{ secrets.JOBS_URL }}
+          NAMES: ${{ steps.pick.outputs.names }}
+        run: |
+          if [ -z "$JOB_SECRET" ] || [ -z "$JOBS_URL" ]; then
+            echo "::warning::JOB_SECRET or JOBS_URL is not set; nothing was called."
+            exit 0
+          fi
+          for name in $NAMES; do
+            echo "Running $name"
+            curl --fail-with-body --silent --show-error --max-time 60 \
+              --request POST \
+              --header "Authorization: Bearer $JOB_SECRET" \
+              "$JOBS_URL/jobs/$name"
+            echo
+          done

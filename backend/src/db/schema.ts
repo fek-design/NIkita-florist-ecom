@@ -351,7 +351,12 @@ export type PaymentState = (typeof paymentState.enumValues)[number];
 // and one slip per order, enforced by the database, so a repeated payment
 // event can never send twice. Week 4's job retries what failed.
 
-export const emailKind = pgEnum("email_kind", ["confirmation", "owner_slip"]);
+export const emailKind = pgEnum("email_kind", [
+  "confirmation",
+  "owner_slip",
+  /** On the morning of a pickup (DD-18, spec orders). */
+  "pickup_reminder",
+]);
 export const emailStatus = pgEnum("email_status", [
   "pending",
   "sent",

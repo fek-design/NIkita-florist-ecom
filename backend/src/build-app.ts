@@ -8,6 +8,7 @@ import { isAuthorisedJobCall } from "./lib/job-auth.js";
 import { registerPaymentRoutes } from "./payments/routes.js";
 import { registerCheckoutRoutes } from "./orders/checkout.js";
 import { expirePendingOrders } from "./orders/expire.js";
+import { morningJob, retryEmails } from "./jobs/scheduled.js";
 import { sendPaidOrderEmails, type Mailer } from "./email/order-emails.js";
 import { smtpMailer, smtpSettingsFromEnv } from "./email/mailer.js";
 import { registerOrderRoutes } from "./orders/routes.js";
@@ -204,6 +205,19 @@ export function registerRoutes(
         options.now?.() ?? new Date(),
       ),
     }),
+    "retry-emails": async () =>
+      retryEmails(
+        authOptions.getDatabase(),
+        adminMailer,
+        options.now?.() ?? new Date(),
+      ),
+    // About 06:30 Danish time (05:30 UTC in winter).
+    morning: async () =>
+      morningJob(
+        authOptions.getDatabase(),
+        { mailer: adminMailer, printer: printerSecret !== "" },
+        options.now?.() ?? new Date(),
+      ),
   };
 
   app.post<{ Params: { name: string } }>(

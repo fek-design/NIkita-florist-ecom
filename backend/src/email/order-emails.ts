@@ -142,6 +142,36 @@ ${cards.map((c) => `<p style="margin:12px 0 0">Kortet lyder: “${e(c)}”</p>`)
   return { to: order.buyerEmail ?? "", subject, html, text };
 }
 
+/**
+ * The morning of a pickup (DD-18, spec orders "Pickup reminder in the
+ * morning"): when and where the bouquet is ready, nothing to do for her.
+ */
+export function pickupReminderEmail(data: OrderForEmail): Mail {
+  const { order, shop } = data;
+  const h = order.pickupSlotHour!;
+  const slotText = `kl. ${h}–${h + 1}`;
+  const subject = `Din buket er klar i dag ${slotText}`;
+  const address = `${shop.name}, ${shopAddress(shop)}`;
+  const text = [
+    `Din buket fra ${shop.name} er klar til dig i dag ${slotText}.`,
+    "",
+    `Ordre ${order.number}`,
+    address,
+    "",
+    `Kan du ikke nå det? Ring til ${shop.phone}.`,
+  ].join("\n");
+  const e = escapeHtml;
+  const html = `<!doctype html><html lang="da"><body style="margin:0;background:#f7f4ef;color:#2d2a26;font-family:Inter,Arial,sans-serif;font-size:16px;line-height:1.55">
+<div style="max-width:480px;margin:0 auto;padding:32px 24px">
+<h1 style="font-family:Georgia,serif;font-size:28px;line-height:1.2;margin:0 0 16px">Din buket er klar i dag</h1>
+<p style="margin:0 0 4px;font-weight:600">${e(slotText.replace("kl.", "Kl."))}</p>
+<p style="margin:0 0 4px">${e(address)}</p>
+<p style="margin:0 0 16px">Ordre ${order.number}</p>
+<p style="margin:0">Kan du ikke nå det? Ring til ${e(shop.phone)}.</p>
+</div></body></html>`;
+  return { to: order.buyerEmail ?? "", subject, html, text };
+}
+
 /** The owner's slip: printed for the pinboard (P1). Black and white, 80 mm. */
 /**
  * What a slip says, in one place: the email slip, the printable page and the
