@@ -22,20 +22,40 @@ export type OccasionLink = { slug: string; name: string };
  */
 export async function getOccasions(): Promise<OccasionSummary[]> {
   try {
-    return await fetchOccasions();
+    return (await fetchOccasions()).occasions;
   } catch {
     return [];
   }
 }
 
-async function fetchOccasions(): Promise<OccasionSummary[]> {
+/**
+ * The bouquet on the front page: the one she chose in "Anledninger"
+ * (DD-23), or the first in her order when she chose none or it is hidden
+ * (DD-04, spec catalog).
+ */
+export async function getFeatured(): Promise<OccasionSummary | null> {
+  try {
+    const { occasions, featured } = await fetchOccasions();
+    return occasions.find((o) => o.slug === featured) ?? occasions[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchOccasions(): Promise<{
+  occasions: OccasionSummary[];
+  featured: string | null;
+}> {
   "use cache";
   cacheLife("minutes");
   // Cleared at once when she changes the catalogue (vaerksted/opdater).
   cacheTag("catalogue");
   const res = await backendFetch("/occasions");
   if (!res.ok) throw new Error(`occasions: ${res.status}`);
-  return ((await res.json()) as { occasions: OccasionSummary[] }).occasions;
+  return (await res.json()) as {
+    occasions: OccasionSummary[];
+    featured: string | null;
+  };
 }
 
 /** The occasions for the menu. */

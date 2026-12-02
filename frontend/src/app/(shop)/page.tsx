@@ -3,7 +3,7 @@ import Link from "next/link";
 import { MapTrifoldIcon } from "@/components/icons";
 import { OccasionCard } from "@/components/occasion-card";
 import { Photo } from "@/components/photo";
-import { getDeliveryRules, getOccasions } from "@/lib/catalog";
+import { getDeliveryRules, getFeatured, getOccasions } from "@/lib/catalog";
 import { kroner } from "@/lib/format";
 import { openingHoursInWords } from "@/lib/opening-hours";
 import { phoneHref, shopAddress } from "@/lib/shop";
@@ -23,13 +23,13 @@ export const metadata: Metadata = {
  * top four occasions (DD-13), "Se alle", and "Besøg Nikita".
  */
 export default async function Home() {
-  const [occasions, rules] = await Promise.all([
+  const [occasions, featured, rules] = await Promise.all([
     getOccasions(),
+    getFeatured(),
     getDeliveryRules(),
   ]);
-  // Until the owner can choose one (DD-23, back office) and until there are
-  // orders to rank by, the owner's order stands in (DD-04, DD-13).
-  const featured = occasions[0];
+  // The featured bouquet is hers to choose (DD-23); the top four follow her
+  // order until there are orders to rank by (DD-13).
   const topFour = occasions.slice(0, 4);
   const shop = await getShop();
   const address = shopAddress(shop);

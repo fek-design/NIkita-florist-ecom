@@ -354,3 +354,21 @@ Decision: "+ Ny ordre (telefon eller butik)" is I dag's primary button under the
 Rejected: a separate confirmation screen for a counter sale (one tap more for every sale).
 Test: DD-21's target, a phone order registered in under 30 seconds, in the owner walkthrough. Scripted run at 390 px: about 10 seconds of taps and typing.
 Screenshots: [b8a](design/implemented/2026-12-01-admin-b8a.png), [b8b](design/implemented/2026-12-01-admin-b8b.png), [result](design/implemented/2026-12-01-admin-b8-result.png), [counter sale](design/implemented/2026-12-01-admin-b8-sale.png).
+
+### DD-52 Anledninger as built from B4 and B5 (proposals marked)
+Date: 2026-12-02 · Principles: DD-23 (hers to change), DD-45 (photos from her phone), DD-49 (chevrons, nothing guessed), DD-50 (type by role), P9 (never colour alone) · Evidence grade: C (Polaris index table and details page; iOS switch)
+Decision: B4 as drawn (frame 110:102): "På forsiden nu" in a Linen panel with "Skift", "+ Ny anledning", then one row per occasion with "Vis" and "Udsolgt" as switches in their own columns that change the shop at once. B5 as drawn (110:103): back link, "Ret: name", the photo beside "Tag eller vælg foto", Navn, Kort tekst, the three sizes with price and size in words, "Vis i shoppen", Gem. The photo is shrunk on the phone (at most 1600 px, under 1 MB) and sent with Gem, so Gem is the one moment anything changes. Rows take their type from the scale (name as item, price as meta), not the frame's regular weight (DD-50); the row opens the occasion, so it has the chevron (DD-49).
+**Proposals for Felix (not in the frames):**
+- "Skift" opens the visible occasions as choices drawn as buttons (B8's pattern, DD-51); one tap saves. Without her choice the panel says "Den første i listen, til du vælger en." so the fallback (DD-04) is not guessed.
+- "Hvad viser billedet?" under a chosen photo: alt text for screen readers (WCAG 1.1.1), pre-filled with "Buket: name".
+- "Tæller som bisættelse" as a switch with a hint: the funeral limit (DD-43) needs it per occasion, and the spec asks for it.
+- A new occasion starts hidden and gets its link from the name once (shared links and carts keep working when she renames it); the form says so after saving.
+- Hidden rows add "· Skjult" after the price, so the state is in words as well as in the switch.
+**Raised, not built:**
+- The frame's "Udsolgt i dag" is built as drawn, but nothing resets sold out at night, so tomorrow the words are wrong. Either the morning job (task 10) clears it, or the words become "Udsolgt". Felix's call.
+- The spec asks for several photos with roles (main, size, detail), reordering and removing; B5 draws one photo, and the storefront shows only the main photo. Built: one main photo, replaced by a new one. More photos when the occasion page has a place for them.
+- The spec asks for the long description to be editable; the storefront does not show it anywhere, so B5 leaves it out as drawn.
+- The frame's "Log ud" in the header is not repeated; it lives under "Mere" (DD-46).
+Rejected: uploading the photo the moment it is chosen (a second way of saving beside Gem; a half-finished edit would already change the shop); a photo editor or crop on the phone (the storefront crops to 4:5 itself).
+Test: in the owner walkthrough, she takes a photo at the bench and saves it; we watch whether "Vis" and "Udsolgt" are understood without explanation. Scripted run at 390 px: sold out reached the occasion page, the front page recommended Bisættelse after "Skift", a 4000 × 3000 photo was shrunk to 1600 × 1200 and 158 KB in under 0.1 s and shown on the occasion page.
+Screenshots: [B4](design/implemented/2026-12-02-admin-b4.png), [Skift](design/implemented/2026-12-02-admin-b4-skift.png), [B5 with a new photo](design/implemented/2026-12-02-admin-b5-photo.png), [new occasion](design/implemented/2026-12-02-admin-b5-new.png), [the shop with the uploaded photo](design/implemented/2026-12-02-admin-shop-bisaettelse.png).

@@ -39,7 +39,7 @@
 ## 7. Anledninger
 
 - [x] 7.1 Admin routes for occasions: list, toggles, edit with tiers and the funeral flag, the featured choice; photo upload (1 MB, JPEG/PNG/WebP), order and delete; `GET /photos/:id`; verify in route tests — *2 Dec: `GET/PATCH/PUT /vaerksted/occasions[/:id]`, `POST /vaerksted/occasions` (new, hidden, last, link made from the name and never changed), `PUT /vaerksted/featured`, `GET /occasions` now publishes `featured` (null when hidden); `POST /vaerksted/occasions/:id/photo` takes the bytes as sent, reads type and size from the bytes themselves (no image library), refuses over 1 MB (413) or anything but JPEG/PNG/WebP (415), and replaces the main photo and its stored file; `GET /photos/:id` cached for a year (a new photo gets a new id). Photo order and delete are not built: the storefront shows only the main photo, and B5 draws one (raised with Felix). 12 route tests; 224 backend tests pass*
-- [ ] 7.2 "Anledninger" (B4) and "Ret anledning" (B5) with the phone-side resize; storefront shows uploaded photos instead of stand-ins; verify by uploading a large phone photo
+- [x] 7.2 "Anledninger" (B4) and "Ret anledning" (B5) with the phone-side resize; storefront shows uploaded photos instead of stand-ins; verify by uploading a large phone photo — *2 Dec: B4 and B5 from the frames with the proposals in DD-52; the front page reads her featured choice; the image optimiser is limited to `/api/photos/`, `/stand-ins/` and `/brand/`. Checked at 390 px: a 4000 × 3000 photo shrunk to 1600 × 1200 (158 KB) and shown on the occasion page; sold out and the featured bouquet reached the shop. A real iPhone photo is still to try*
 
 ## 8. Levering og kapacitet
 

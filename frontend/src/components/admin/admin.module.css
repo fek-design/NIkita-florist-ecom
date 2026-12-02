@@ -571,3 +571,191 @@ fieldset.field legend {
   margin-bottom: var(--space-1);
   padding: 0;
 }
+
+/* B4 "På forsiden nu" (DD-23): a Linen panel with its action on the right,
+   as Felix drew it. The label is meta, the bouquet body text. */
+.featuredBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 12px 12px 12px 16px;
+  border-radius: 4px;
+  background: var(--linen);
+}
+
+.featuredHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.featuredChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+/* B4's column heads over the two switches: meta, centred over 64 px. */
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 64px 64px;
+  gap: 8px;
+  padding: var(--space-2) 0 4px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.columns span + span {
+  text-align: center;
+}
+
+/* B4 rows: name and price open the occasion (chevron, as on I dag, DD-49);
+   the two switches stand in their own columns. */
+.occasionRow {
+  display: grid;
+  grid-template-columns: 1fr 64px 64px;
+  align-items: center;
+  gap: 8px;
+  min-height: 72px;
+}
+
+.occasionLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 72px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* The switch (B4, B5): 51 × 31, inside a 64 × 44 target. Off: Linen with a
+   Sand edge, knob left. On: Ink, knob right. State is also read aloud. */
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.switchTrack {
+  display: flex;
+  align-items: center;
+  width: 51px;
+  height: 31px;
+  padding: 0 2px;
+  border: 1px solid var(--sand);
+  border-radius: 15.5px;
+  background: var(--linen);
+  transition: background-color 150ms ease;
+}
+
+.switchKnob {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--paper);
+  transition: transform 150ms ease;
+}
+
+.switch[aria-checked="true"] .switchTrack {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.switch[aria-checked="true"] .switchKnob {
+  transform: translateX(18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switchTrack,
+  .switchKnob {
+    transition: none;
+  }
+}
+
+/* B5: a label (and a hint) left, the switch right. */
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+/* B5: the photo as a 4:5 thumbnail beside its button, as drawn. */
+.photoRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.thumb,
+.thumbEmpty {
+  flex: none;
+  width: 96px;
+  height: 120px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--linen);
+}
+
+.thumbEmpty {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.photoRow label {
+  position: relative;
+}
+
+.photoRow label:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* B5's sizes: the size name, the price with "kr." inside the box, the
+   size in words. */
+.tierRow {
+  display: grid;
+  grid-template-columns: 64px 104px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.priceBox {
+  position: relative;
+}
+
+.priceBox .input {
+  padding-right: 36px;
+}
+
+.priceUnit {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
