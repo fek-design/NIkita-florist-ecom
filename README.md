@@ -68,7 +68,7 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the audit, lint, 
 
 ## How work flows
 
-- **Branches.** `DevEnv` is the integration branch, `main` gets tagged releases only (`v0.1`, `v0.2`, …). Every piece of work has its own branch off `DevEnv` (`feature/…`, `fix/…`, `docs/…`) and comes back through a pull request once CI is green and it works in the running app.
+- **Branches.** `DevEnv` is the integration branch and what GitHub shows by default. `main` gets tagged releases only; the first is `v1.0` at the hand-over (9 Dec 2026), so until then `main` still holds only the project's first commit, on purpose. Every piece of work has its own branch off `DevEnv` (`feature/…`, `fix/…`, `docs/…`) and comes back through a pull request once CI is green and it works in the running app.
 - **Plan before building.** New features start as an OpenSpec change in [openspec/](openspec/): explore the problem, propose, then build. The finished changes are in `openspec/changes/archive/`; what the system does today is in `openspec/specs/`.
 - **Design is Felix's.** Screens are built from Felix's Figma hi-fi set exactly; anything not in a frame is marked as a proposal and decided by him. Every decision gets an entry in the design log.
 - **Write it down as it happens.** Each piece of work gets a process note in `docs/process/`; nothing is rewritten afterwards to look planned, and nothing is deleted.
