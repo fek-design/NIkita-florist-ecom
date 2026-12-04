@@ -147,6 +147,7 @@ Roadmap rule 8: each package needs a reason.
 | `eslint-config-prettier` | dev | Turns off lint rules that clash with Prettier |
 | `vitest`, `vite-tsconfig-paths` | dev | Unit tests; resolves the `@/` import alias in tests |
 | `@playwright/test` | dev | End-to-end tests on a phone viewport, including the checkout test in week 3 |
+| `postgres` | dev | Only for the back-office end-to-end tests, which write a test session to the local database (added 4 Dec). Same version range as the backend's, so both share one copy; declared here because Vercel installs only the frontend's own packages and the build type-checks the tests |
 
 ### Backend (`backend/package.json`)
 
