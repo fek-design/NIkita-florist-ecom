@@ -16,7 +16,7 @@ API-driven full-stack webshop for a local Danish florist that today sells only t
 - **Hand-over:** everything is built under Felix's name. Whenever an account, key, secret or personal detail is added, add a row to [docs/handover.md](docs/handover.md) in the same commit.
 - At the start of a session, run `git status` and `git fetch`, and say so if anything is uncommitted, unpushed or behind the remote.
 - Never use `git reset --hard`, force-push or delete an unmerged branch without Felix's explicit go-ahead.
-- `main` receives release merges only, each from `DevEnv` and tagged (`v0.1`, `v0.2`, …). Never commit to `main` directly.
+- `main` receives release merges only, each from `DevEnv` and tagged (`v1.0`, `v1.1`, …). Never commit to `main` directly. The first release is `v1.0` at the hand-over; nothing goes to `main` before it (Felix, 4 Dec).
 
 ## App
 
