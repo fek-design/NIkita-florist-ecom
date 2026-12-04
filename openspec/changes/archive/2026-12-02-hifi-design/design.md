@@ -1,6 +1,6 @@
 ## Context
 
-Felix's front page (Figma "Nikita", frame `102:7661`) and the decisions DD-01 to DD-14 set the design language: Paper ground, Linen photo areas, Ink text, Sand footer, Ancizar Serif headings, Inter body, 4 px radius, Phosphor Light icons, 16 px margins, 44 px tap areas. The lo-fi wireframes (concept C for the shop, D for the back office) set the screens and their order. Felix's competitor boards (`ref/competitor/`: Bloomit, Interflora, Kaj Larsen) record what he found good and bad. The process note is [2026-11-23-hifi-design.md](../../../docs/process/2026-11-23-hifi-design.md).
+Felix's front page (Figma "Nikita", frame `102:7661`) and the decisions DD-01 to DD-14 set the design language: Paper ground, Linen photo areas, Ink text, Sand footer, Ancizar Serif headings, Inter body, 4 px radius, Phosphor Light icons, 16 px margins, 44 px tap areas. The lo-fi wireframes (concept C for the shop, D for the back office) set the screens and their order. Felix's competitor boards (`ref/competitor/`: Bloomit, Interflora, Kaj Larsen) record what he found good and bad. The process note is [2026-11-23-hifi-design.md](../../../../docs/process/2026-11-23-hifi-design.md).
 
 ## Goals / Non-Goals
 

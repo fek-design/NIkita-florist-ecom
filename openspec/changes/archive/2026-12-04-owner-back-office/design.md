@@ -2,7 +2,7 @@
 
 ## Context
 
-See proposal.md for why. The explore of 30 Nov, with every option turned down and the reason, is in [docs/process/2026-11-30-owner-back-office.md](../../../docs/process/2026-11-30-owner-back-office.md). The hi-fi set (B1–B8, P1, E1, E2) is the visual reference; DD-16 to DD-23 and the owner's answers of 27 Nov are the rules. Today: no admin code exists; the frontend calls the backend through the `/api` rewrite, so the browser only ever talks to the frontend's own address; the daily limit counts every order (pickups included); shop details are constants in two places (`frontend/src/lib/shop.ts`, `backend/src/email/order-emails.ts`) plus `OWNER_EMAIL`; `expire.ts` exists but nothing calls it on a schedule.
+See proposal.md for why. The explore of 30 Nov, with every option turned down and the reason, is in [docs/process/2026-11-30-owner-back-office.md](../../../../docs/process/2026-11-30-owner-back-office.md). The hi-fi set (B1–B8, P1, E1, E2) is the visual reference; DD-16 to DD-23 and the owner's answers of 27 Nov are the rules. Today: no admin code exists; the frontend calls the backend through the `/api` rewrite, so the browser only ever talks to the frontend's own address; the daily limit counts every order (pickups included); shop details are constants in two places (`frontend/src/lib/shop.ts`, `backend/src/email/order-emails.ts`) plus `OWNER_EMAIL`; `expire.ts` exists but nothing calls it on a schedule.
 
 ## Goals / Non-Goals
 

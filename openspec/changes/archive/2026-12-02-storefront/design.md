@@ -1,6 +1,6 @@
 ## Context
 
-See proposal.md for motivation. Process note: [docs/process/2026-11-19-storefront.md](../../../docs/process/2026-11-19-storefront.md) (written during implementation).
+See proposal.md for motivation. Process note: [docs/process/2026-11-19-storefront.md](../../../../docs/process/2026-11-19-storefront.md) (written during implementation).
 
 Current state:
 - **Frontend:** Next.js 16 with Cache Components on; a placeholder home page and `/status`; server code calls the backend through `src/lib/backend.ts`; browser code calls `/api/*`, rewritten to the backend. Unit tests with Vitest; Playwright smoke tests on a phone viewport that start both apps. No brand applied yet.

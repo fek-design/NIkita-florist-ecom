@@ -9,7 +9,7 @@
   - `design-taste-frontend`, 39 MB with a Stop hook;
   - four Mobbin skills, which need a paid plan Felix may not have.
 - Adoption so far was list-driven. The policy below makes it need-driven.
-- Process note for this pass: [docs/process/2026-11-10-skill-curation.md](../../../docs/process/2026-11-10-skill-curation.md)
+- Process note for this pass: [docs/process/2026-11-10-skill-curation.md](../../../../docs/process/2026-11-10-skill-curation.md)
 - First signals from the web (10 Nov 2026), to be verified in the pass:
   - Anthropic's own `frontend-design` skill is the most consistently recommended design skill;
   - an r/ClaudeAI thread discusses a `logo-design` skill (kaankiziltug) built to "get less AI slop";
