@@ -91,7 +91,7 @@ Felix moved the wrap-up to **about 10 December**, ten days earlier than the tabl
 | 30 Nov – 3 Dec | Week 4: back office (explore first) and the automation: login, orders with status and the printable slip, the till for phone orders, occasions, prices, sold out, closed days, capacity (incl. a funeral limit), the featured bouquet, sales report, printing on arrival; expiry and email-retry jobs | **Feature freeze 3 Dec**: the order flow runs with no manual step |
 | 4 Dec | Usability test with test persons, fix the top issues; legal pages (terms, privacy) | Findings logged, v3 frozen |
 | 5–6 Dec | Week 5 hardening: security headers, rate limits, webhook IP check enforced, backups, GDPR data map, Lighthouse, accessibility, SEO checks | Every claim has a dated result |
-| 7 Dec | Photo day at the shop (10:00); the owner chooses between two background swatches | Real photos taken |
+| 7 Dec | Photo day at the shop (10:00); the owner chooses between two background swatches. Questions for her (Felix, 4 Dec): her login email, which days are closed (and whether that should be dynamic), the morning sheet at 06:30 or 07:00 | Real photos taken; answers logged |
 | 8 Dec | Photos and real content in, stand-ins out, palette settled | No stand-ins left |
 | 9 Dec | Hand-over (manual, `docs/handover.md`, transfer rehearsal, runbook), report material, release `v1.0` to `main` | Tagged release |
 | 10 Dec | Buffer; wrap-up | Handed in |
