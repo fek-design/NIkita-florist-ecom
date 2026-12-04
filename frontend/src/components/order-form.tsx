@@ -27,7 +27,6 @@ import {
 } from "@/lib/dates";
 import { kroner } from "@/lib/format";
 import { DELIVERY_AREA, type Shop } from "@/lib/shop";
-import { standInFor } from "@/lib/stand-ins";
 import styles from "./order-form.module.css";
 
 const TIER_NAME: Record<Tier, string> = {
@@ -243,9 +242,8 @@ export function OrderForm({
       cardMessage: cardText,
       cardPriceOere: cardCost,
       wish: showWish ? wish.trim() : "",
-      photo:
-        occasion.photos.find((p) => p.role === "main") ??
-        standInFor(occasion.slug),
+      // Only her own photo is kept; the cart picks a stand-in when showing.
+      photo: occasion.photos.find((p) => p.role === "main"),
     };
     const d = delivery();
     if (addToCart(line, d) === "conflict") {
