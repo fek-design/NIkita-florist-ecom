@@ -3,8 +3,12 @@
 // values (such as the daily capacity) can never leak into a response.
 import type { FastifyInstance } from "fastify";
 import { danishDate } from "../lib/danish-time.js";
+import { getPickupSlots } from "../orders/pickup-slots.js";
+import { availableDates, loadDateRules } from "./dates.js";
 import {
   checkPostcode,
+  featuredSlug,
+  findPlaces,
   getDeliveryRules,
   getOccasion,
   listOccasions,
@@ -106,15 +110,18 @@ const deliveryRules = {
   required: [
     "deliveryFeeOere",
     "sameDayCutoff",
+    "nextDayCutoff",
     "deliveryWeekdays",
     "closedDates",
     "pickupEnabled",
+    "cardPriceOere",
     "openingHours",
     "placeholder",
   ],
   properties: {
     deliveryFeeOere: { type: "integer" },
     sameDayCutoff: { type: "string" },
+    nextDayCutoff: { type: ["string", "null"] },
     deliveryWeekdays: { type: "array", items: { type: "integer" } },
     closedDates: {
       type: "array",
@@ -125,6 +132,7 @@ const deliveryRules = {
       },
     },
     pickupEnabled: { type: "boolean" },
+    cardPriceOere: { type: "integer" },
     openingHours: {
       type: "object",
       properties: {
@@ -156,6 +164,27 @@ const postcodeCheck = {
 
 const settingsMissing = { error: "delivery settings missing" };
 
+const pickupSlotsResponse = {
+  type: "object",
+  required: ["date", "slots", "placeholder"],
+  properties: {
+    date: { type: "string" },
+    placeholder: { type: "boolean" },
+    slots: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["hour", "label", "available"],
+        properties: {
+          hour: { type: "integer" },
+          label: { type: "string" },
+          available: { type: "boolean" },
+        },
+      },
+    },
+  },
+} as const;
+
 export function registerCatalogRoutes(
   app: FastifyInstance,
   getDatabase: () => Db,
@@ -168,9 +197,11 @@ export function registerCatalogRoutes(
         response: {
           200: {
             type: "object",
-            required: ["occasions"],
+            required: ["occasions", "featured"],
             properties: {
               occasions: { type: "array", items: occasionSummary },
+              // The slug the front page recommends, or null (DD-23).
+              featured: { type: ["string", "null"] },
             },
           },
         },
@@ -178,9 +209,10 @@ export function registerCatalogRoutes(
     },
     async (_request, reply) => {
       const list = await listOccasions(getDatabase());
+      const featured = await featuredSlug(getDatabase(), list);
       return reply
         .header("Cache-Control", PUBLIC_CACHE)
-        .send({ occasions: list });
+        .send({ occasions: list, featured });
     },
   );
 
@@ -201,6 +233,99 @@ export function registerCatalogRoutes(
       const rules = await getDeliveryRules(getDatabase(), danishDate(now()));
       if (!rules) return reply.code(503).send(settingsMissing);
       return reply.header("Cache-Control", PUBLIC_CACHE).send(rules);
+    },
+  );
+
+  // Pickup slots change as orders come in, so they are never cached.
+  app.get<{ Querystring: { date: string } }>(
+    "/pickup/slots",
+    {
+      schema: {
+        querystring: {
+          type: "object",
+          required: ["date"],
+          properties: {
+            date: { type: "string", pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+          },
+        },
+        response: { 200: pickupSlotsResponse, 503: notFound },
+      },
+    },
+    async (request, reply) => {
+      const { date } = request.query;
+      const result = await getPickupSlots(getDatabase(), date, now());
+      if (!result) return reply.code(503).send(settingsMissing);
+      return reply
+        .header("Cache-Control", "no-store")
+        .send({ date, ...result });
+    },
+  );
+
+  // Dates change at the cut-off, so the cache is short; checkout checks the
+  // chosen date again in any case.
+  app.get(
+    "/delivery/dates",
+    {
+      schema: {
+        response: {
+          200: {
+            type: "object",
+            required: ["dates"],
+            properties: {
+              dates: {
+                type: "array",
+                items: { type: "string", format: "date" },
+              },
+            },
+          },
+          503: notFound,
+        },
+      },
+    },
+    async (_request, reply) => {
+      const at = now();
+      const rules = await loadDateRules(getDatabase(), at);
+      if (!rules) return reply.code(503).send(settingsMissing);
+      return reply
+        .header("Cache-Control", "public, s-maxage=60")
+        .send({ dates: availableDates(rules, at) });
+    },
+  );
+
+  // Suggestions while typing a town or postcode (occasion-page-choices).
+  app.get<{ Querystring: { q: string } }>(
+    "/delivery/places",
+    {
+      schema: {
+        querystring: {
+          type: "object",
+          required: ["q"],
+          properties: { q: { type: "string", maxLength: 40 } },
+        },
+        response: {
+          200: {
+            type: "object",
+            required: ["places"],
+            properties: {
+              places: {
+                type: "array",
+                items: {
+                  type: "object",
+                  required: ["postcode", "town"],
+                  properties: {
+                    postcode: { type: "string" },
+                    town: { type: "string" },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const places = await findPlaces(getDatabase(), request.query.q);
+      return reply.header("Cache-Control", PUBLIC_CACHE).send({ places });
     },
   );
 

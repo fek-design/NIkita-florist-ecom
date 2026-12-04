@@ -33,11 +33,11 @@ describe("GET /occasions", () => {
     expect(res.statusCode).toBe(200);
     expect(res.headers["cache-control"]).toContain("s-maxage=60");
     const { occasions: list } = res.json();
-    expect(list).toHaveLength(5);
+    expect(list).toHaveLength(6);
     expect(list[0]).toEqual({
-      slug: "fodselsdag",
-      name: "Fødselsdag",
-      intro: "Buketter til fødselsdagen i tre størrelser.",
+      slug: "jul-og-advent",
+      name: "Jul og advent",
+      intro: "Buketter til jul og advent i tre størrelser.",
       fromPriceOere: 25000,
       soldOut: false,
       placeholder: true,
@@ -116,10 +116,19 @@ describe("GET /delivery", () => {
     expect(res.json()).toEqual({
       deliveryFeeOere: 8000,
       sameDayCutoff: "12:00",
+      nextDayCutoff: null,
       deliveryWeekdays: [1, 2, 3, 4, 5, 6],
       closedDates: [{ date: "2026-12-24", reason: "Juleaften" }],
       pickupEnabled: true,
-      openingHours: {},
+      cardPriceOere: 2000,
+      openingHours: {
+        mon: ["10:00", "17:00"],
+        tue: ["10:00", "17:00"],
+        wed: ["10:00", "17:00"],
+        thu: ["10:00", "17:00"],
+        fri: ["10:00", "17:00"],
+        sat: ["10:00", "14:00"],
+      },
       placeholder: true,
     });
     expect(res.body).not.toMatch(/capacity/i);
@@ -129,6 +138,44 @@ describe("GET /delivery", () => {
     await db.delete(shopSettings);
     const res = await app.inject({ method: "GET", url: "/delivery" });
     expect(res.statusCode).toBe(503);
+  });
+});
+
+describe("GET /delivery/places", () => {
+  const places = async (q: string) =>
+    (
+      await app.inject({
+        method: "GET",
+        url: `/delivery/places?q=${encodeURIComponent(q)}`,
+      })
+    ).json().places as { postcode: string; town: string }[];
+
+  it("finds a town by its start, in any case (spec: start of a town)", async () => {
+    expect(await places("hol")).toEqual([{ postcode: "4300", town: "Holbæk" }]);
+    expect(await places("VIPP")).toEqual([
+      { postcode: "4390", town: "Vipperød" },
+    ]);
+  });
+
+  it("finds places by the start of a postcode", async () => {
+    const found = (await places("43")).map((p) => p.postcode);
+    expect(found).toContain("4300");
+    expect(found).toContain("4340");
+    expect(found.length).toBeLessThanOrEqual(8);
+  });
+
+  it("matches the second word of a town, with Danish letters", async () => {
+    expect(await places("merl")).toEqual([
+      { postcode: "4370", town: "Store Merløse" },
+    ]);
+    expect(await places("tøll")).toEqual([
+      { postcode: "4340", town: "Tølløse" },
+    ]);
+  });
+
+  it("suggests nothing outside the delivery list", async () => {
+    expect(await places("Aarhus")).toEqual([]);
+    expect(await places("80")).toEqual([]);
   });
 });
 
@@ -182,5 +229,29 @@ describe("server errors", () => {
     expect(res.statusCode).toBe(500);
     expect(res.json()).toEqual({ error: "internal error" });
     expect(res.body).not.toMatch(/select|shop_settings|hunter2/);
+  });
+});
+
+describe("GET /delivery/dates", () => {
+  // The shared app runs at 10:00 Danish time on Thursday 19 Nov 2026.
+  it("lists dates from today, without closed dates or capacity", async () => {
+    await db
+      .insert(closedDates)
+      .values({ date: "2026-11-20", reason: "Lukket" });
+    const res = await app.inject({ method: "GET", url: "/delivery/dates" });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["cache-control"]).toBe("public, s-maxage=60");
+    const body = res.json();
+    // Only dates: no capacity or count of any kind.
+    expect(Object.keys(body)).toEqual(["dates"]);
+    expect(body.dates[0]).toBe("2026-11-19");
+    expect(body.dates).not.toContain("2026-11-20");
+    expect(body.dates).not.toContain("2026-11-22"); // Sunday
+  });
+
+  it("answers 503 without shop settings", async () => {
+    await db.delete(shopSettings);
+    const res = await app.inject({ method: "GET", url: "/delivery/dates" });
+    expect(res.statusCode).toBe(503);
   });
 });

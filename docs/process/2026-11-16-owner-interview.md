@@ -95,6 +95,14 @@ Ordinary values for a small florist, to build and test against. They are *opinio
 5. **Free amount:** may a customer type their own amount above the top tier?
 6. **Large orders:** should weddings and events be ordered online at all, or only by phone, with a "ring til mig" link?
 7. **Tier presentation:** one example photo and a size in words per tier, as Felix suggests?
+8. **Pickups per hour** *(added 23 Nov, DD-18)*: how many pickups can she have ready in one hour-slot? Placeholder: 4.
+9. **Printer** *(added 23 Nov, DD-16; reworded 27 Nov)*: which printer does she have or have access to, and is one click per order acceptable? The slip prints through the computer's normal print dialog, which any printer with a driver accepts (receipt printers included), so no printer integration and no new purchase are needed. Decides the print layout (A4 or 80 mm). Until then the order email carries the slip.
+11. **Phone and counter orders** *(added 23 Nov, DD-21)*: roughly how many a week, compared with Messenger and Instagram? And which add-ons (vase, card, chocolate) does she sell, at what prices?
+10. **Delivery round** *(added 23 Nov, parked by Felix)*: one round a day at a fixed time, or as orders come? Decides whether a "på vej" message is worth adding later.
+
+*23 Nov: Felix holds these questions for the owner's first test of the built shop, so she can answer them while using it; placeholders stay marked until then.*
+
+**Answers of 27 Nov** ([second interview](2026-11-27-owner-interview.md)): 2 pickup hours 9–18 (self-service around the clock; days and notice to confirm); 3 orders by the day before (no same-day delivery), about 5 deliveries a day, 10 for funerals; 9 she wants automatic printing on arrival, printer model unknown; 10 deliveries during the day, no fixed round; 11 card 20 kr. per bouquet, Aalborg Chokolade at 100 and 120 kr. Still open: 1, 4, 5, 6, 7, 8.
 
 ## How this was checked
 

@@ -1,0 +1,883 @@
+/* The back office: the shop's brand at phone size, one column (spec
+   back-office "Usable on a phone": 390 px, 44 px targets, no hover-only).
+
+   Type follows the brand guide's scale and nothing else (ref/brand/
+   brand-guide.md "Scale"; Felix 1 Dec: no Frankenstein sizes). Each role
+   has one treatment, and a level under another is never larger:
+     page heading     h1, Ancizar Serif, --text-2xl   (global h1)
+     section heading  h2, Ancizar Serif, --text-xl    .sectionTitle .dayTitle .subhead
+     item name        Inter semibold, --text-base     .orderName .label
+     lead text        Inter, --text-lg                .cardText
+     body, buttons    Inter, --text-base
+     meta             Inter, --text-sm, muted         .hint .orderMeta .dayTotal .facts dt */
+.shell {
+  min-height: 100svh;
+  background: var(--color-bg);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-3) var(--grid-margin) var(--space-6);
+}
+
+.centred {
+  align-items: stretch;
+  text-align: center;
+}
+
+.logo {
+  align-self: center;
+  width: 120px;
+  height: auto;
+}
+
+.title {
+  font-size: var(--text-2xl);
+}
+
+.note {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.divider {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  text-align: left;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.label {
+  font-weight: var(--weight-semibold);
+}
+
+/* 16 px so iPhones do not zoom in on focus (brand guide). */
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid var(--sand);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-base);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.primary,
+.secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.secondary {
+  border: 1px solid var(--ink);
+  background: none;
+  color: var(--color-text);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.link {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.error {
+  color: var(--color-error);
+  font-weight: var(--weight-semibold);
+}
+
+/* B1b: six boxes that show what is typed into one invisible field on top.
+   The field keeps the phone's "fill in code from mail", the keyboard and
+   screen readers; the boxes only display the digits. */
+.codeWrap {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-self: center;
+}
+
+.codeWrap span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 56px;
+  border: 1px solid var(--sand);
+  border-radius: 4px;
+  background: var(--paper);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The next box to fill, while the field has focus. */
+.codeWrap:focus-within span[data-next] {
+  border: 2px solid var(--ink);
+}
+
+.code {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+  opacity: 0.01;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: 4px;
+  background: var(--linen);
+  color: var(--ink);
+}
+
+/* The page above the tab bar; room at the bottom so nothing hides behind it. */
+.main {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+}
+
+/* B2's tab bar, fixed at the bottom within thumb reach (P1). */
+.tabs {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--linen);
+  background: var(--color-bg);
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.tab[aria-current="page"] {
+  box-shadow: inset 0 2px 0 var(--ink);
+  font-weight: var(--weight-semibold);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--linen);
+}
+
+.list li {
+  border-bottom: 1px solid var(--linen);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.textLink {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.section legend,
+.sectionTitle {
+  margin-bottom: var(--space-1);
+  padding: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.success {
+  color: var(--color-success);
+  font-weight: var(--weight-semibold);
+}
+
+/* B2: one day of orders; the date left, the count against the limits under it. */
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+/* Date left and the day's total right, as B2's "3 af 15 pladser"; the
+   counts by kind under them. */
+.dayHead {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 4px var(--space-2);
+}
+
+.dayTotal {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.dayKinds {
+  grid-column: 1 / -1;
+}
+
+.dayTitle {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+
+/* Two lines (where or when, then number and bouquets) and the chevron on
+   the right: the row opens the order (Apple HIG disclosure indicator). */
+.order {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 72px;
+  padding: var(--space-1) 0;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* B3 */
+.back {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.orderTitle {
+  font-size: var(--text-2xl);
+}
+
+/* The card as it will be written, as lead text (brand scale), in a box
+   like the slip's cut-out (B3). */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-2);
+  border-radius: 4px;
+  background: var(--linen);
+}
+
+.cardText {
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+/* B3's Modtager, Køber, Kommentar: sections of the order, so section
+   headings (brand scale), like the days on I dag. */
+.subhead {
+  margin-top: var(--space-1);
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+
+.orderText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.chevron {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+/* "Print sedler" in the day's heading (Polaris: section actions in the
+   section header). 44 px tall for the thumb. */
+.dayAction {
+  grid-column: 1 / -1;
+}
+
+.compact {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.compact:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Label over value (Polaris DescriptionList), so nothing is guessed. */
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.facts dd {
+  margin: 0 0 var(--space-1);
+}
+
+/* Payment status under the title (Polaris Badge). Words carry the meaning;
+   the fill only adds weight to "Ikke betalt" (P9: never colour alone). */
+.badge,
+.badgeAttention {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.badge {
+  background: var(--linen);
+  color: var(--ink);
+}
+
+.badgeAttention {
+  background: var(--sand);
+  color: var(--paper);
+}
+
+/* B2 rows: the name is the item's one semibold line, below the day's
+   section heading in rank; kind and place under it; number and bouquet as
+   meta. The time stands apart on the right, tabular, so the hours line up
+   down the list. */
+.orderName {
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.orderMeta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.orderTime {
+  flex: none;
+  align-self: flex-start;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* B8a/B8b: choices drawn as buttons (radio inputs underneath). Text is the
+   button role (16 px semibold); the price or date under it is meta (14 px).
+   Chosen: Ink with Paper text and a check (B8, never colour alone, P9). */
+.choices2,
+.choices3 {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.choices2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.choices3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 8px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choiceText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.choiceText small {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+.choice:has(input:checked) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.choice[data-disabled] {
+  border-color: var(--linen);
+  background: var(--linen);
+  cursor: not-allowed;
+}
+
+.choiceCheck {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+/* Fieldsets as plain groups; their legend is the field's label. */
+fieldset.field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset.field legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+}
+
+/* B4 "På forsiden nu" (DD-23): a Linen panel with its action on the right,
+   as Felix drew it. The label is meta, the bouquet body text. */
+.featuredBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 12px 12px 12px 16px;
+  border-radius: 4px;
+  background: var(--linen);
+}
+
+.featuredHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.featuredChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+/* B4's column heads over the two switches: meta, centred over 64 px. */
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 64px 64px;
+  gap: 8px;
+  padding: var(--space-2) 0 4px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.columns span + span {
+  text-align: center;
+}
+
+/* B4 rows: name and price open the occasion (chevron, as on I dag, DD-49);
+   the two switches stand in their own columns. */
+.occasionRow {
+  display: grid;
+  grid-template-columns: 1fr 64px 64px;
+  align-items: center;
+  gap: 8px;
+  min-height: 72px;
+}
+
+.occasionLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 72px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* The switch (B4, B5): 51 × 31, inside a 64 × 44 target. Off: Linen with a
+   Sand edge, knob left. On: Ink, knob right. State is also read aloud. */
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.switchTrack {
+  display: flex;
+  align-items: center;
+  width: 51px;
+  height: 31px;
+  padding: 0 2px;
+  border: 1px solid var(--sand);
+  border-radius: 15.5px;
+  background: var(--linen);
+  transition: background-color 150ms ease;
+}
+
+.switchKnob {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--paper);
+  transition: transform 150ms ease;
+}
+
+.switch[aria-checked="true"] .switchTrack {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.switch[aria-checked="true"] .switchKnob {
+  transform: translateX(18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switchTrack,
+  .switchKnob {
+    transition: none;
+  }
+}
+
+/* B5: a label (and a hint) left, the switch right. */
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+/* B5: the photo as a 4:5 thumbnail beside its button, as drawn. */
+.photoRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.thumb,
+.thumbEmpty {
+  flex: none;
+  width: 96px;
+  height: 120px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--linen);
+}
+
+.thumbEmpty {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.photoRow label {
+  position: relative;
+}
+
+.photoRow label:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* B5's sizes: the size name, the price with "kr." inside the box, the
+   size in words. */
+.tierRow {
+  display: grid;
+  grid-template-columns: 64px 104px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.priceBox {
+  position: relative;
+}
+
+.priceBox .input {
+  padding-right: 36px;
+}
+
+.priceUnit {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* B6's delivery days: seven equal buttons, Ink when on, outlined when off
+   (the frame); a checkbox underneath, read aloud with the day's full name. */
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.weekday {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid var(--sand);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.weekday input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.weekday:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.weekday:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* B6 proposal: opening hours, a day per row with opens and closes. */
+.hoursRow {
+  display: grid;
+  grid-template-columns: 80px 1fr 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+/* B6's postcodes: Linen chips; the actions outlined in Sand. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip,
+.chipAction {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.chip {
+  gap: 4px;
+  background: var(--linen);
+}
+
+.chipAction {
+  border: 1px solid var(--sand);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.chipRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 44px;
+  margin-right: -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+
+/* B6: a small inline form under a list (postcode and town; from and to). */
+.addRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.addRow > :not(button) {
+  flex: 1;
+  min-width: 0;
+}
+
+/* B6's closed days: the range left, "Fjern" right, 48 px rows. */
+.closedList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.closedRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+}

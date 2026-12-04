@@ -62,7 +62,7 @@ Paper is the ground. The colour placed on it is split about **60 / 30 / 10** bet
 | `--error` | `#9B2C24` | Error messages and invalid fields | functional |
 | `--success` | `#36602F` | Confirmations | functional |
 
-In components, use the role tokens (`--color-bg`, `--color-surface`, `--color-text`, `--color-accent`, `--color-on-accent`, `--color-link`, `--color-border`, `--color-error`, `--color-success`), not the palette names.
+In components, use the role tokens (`--color-bg`, `--color-surface`, `--color-text`, `--color-text-muted`, `--color-accent`, `--color-on-accent`, `--color-link`, `--color-border`, `--color-error`, `--color-success`), not the palette names.
 
 ### Pairings (WCAG 2.1 AA)
 
@@ -71,7 +71,7 @@ The full table is generated from the tokens: [contrast.md](contrast.md). The rul
 | Do | Ratio |
 |---|---|
 | Ink text on Paper or Linen | 13.0:1 / 9.8:1 |
-| Sand text, links and buttons on Paper | 5.1:1 |
+| Sand text, links and buttons on Paper; supporting text (`--color-text-muted`, DD-24) | 5.1:1 |
 | Paper text on Sand (buttons, bands, footer) | 5.1:1 |
 | Error and success text on Paper or Linen | 5.0:1 or more |
 
@@ -137,6 +137,10 @@ Photos are the product (design rationale P6).
 - **One look across the range:** the same light, angle and background, so the grid reads as one collection.
 - **Format:** 4:5 portrait for product images. Always state the size in words too ("ca. 40 cm høj").
 - **Not decided:** whether a neutral or a styled main image sells better. We start neutral and treat it as a test.
+- **What each photo shows** (Felix, 21 Nov, DD-05):
+  - *Occasion photos:* the bouquet only, possibly held in a hand. No people.
+  - *Front page hero:* a person working with the flowers, face not shown.
+  - *"Besøg Nikita":* Nikita herself, preferably in front of her shop.
 
 ---
 

@@ -5,7 +5,7 @@ API-driven full-stack webshop for a local Danish florist that today sells only t
 - Case: [ref/Case Synopsis - Felix.md](ref/Case%20Synopsis%20-%20Felix.md)
 - Plan and working rules: [ref/Roadmap.md](ref/Roadmap.md)
 - Why we design the way we do: [ref/Design-Rationale.md](ref/Design-Rationale.md)
-- Changes are planned in OpenSpec (`openspec/`). Use `/opsx:propose` before larger work.
+- Changes are planned in OpenSpec (`openspec/`). **Never start a new feature without `/opsx:explore` first** (Felix, 25 Nov): explore the problem with Felix, then `/opsx:propose`, then build. Fixes and docs-only work are exempt.
 
 ## Branches
 
@@ -40,7 +40,7 @@ npm run db:seed -w backend                     # placeholder catalogue; safe to 
 | `npm run dev` / `npm run dev -w backend` | Frontend on http://localhost:3000/ / backend on http://localhost:4000/ |
 | `npm run lint` / `npm run typecheck` / `npm test` / `npm run build` | Runs in both workspaces |
 | `npm run format` / `npm run format:check` | Prettier for the whole repository |
-| `npm run test:e2e` | Playwright on a phone viewport; starts both apps itself |
+| `npm run test:e2e` | Playwright on a phone viewport; starts both apps itself, or reuses the dev servers on 3000 and 4000. Needs Docker and the seeded database; the payment tests skip without Stripe test keys in `backend/.env.local`, and the back-office sign-in test without `E2E_OWNER_EMAIL` and `E2E_OWNER_PASSWORD` (the local owner) |
 | `npm run db:generate -w backend` / `npm run db:migrate -w backend` | Create / apply SQL migrations |
 | `npm run db:seed -w backend` | Insert the placeholder catalogue (never overwrites or duplicates) |
 
@@ -54,6 +54,19 @@ Whenever something is designed or developed, at any stage from sketch to MVP, wr
 - Contents: the goal; the inputs used; the options considered, including the ones rejected and why; the decisions, each citing a principle in `ref/Design-Rationale.md` or labelled *opinion*; how the result was checked; open questions
 - Link the related OpenSpec change, and link the note from the change's design.md
 - Record dead ends and changes of mind honestly. Don't rewrite them afterwards to look planned
+
+## Design decisions are Felix's (required)
+
+This is a design-oriented education: the project is judged on why every screen looks and works the way it does, and Felix must be able to argue each choice.
+
+- **Felix decides.** Key design choices on a screen (content order, placement, layout, visual treatment) are Felix's, and Claude never settles one alone. Up to 23 Nov this meant 2–3 variants per choice (the front page and footer were made that way).
+- **One hi-fi set, then tests (from 23 Nov, Felix).** The remaining screens, front page to checkout and the back office, are made as one hi-fi set in Figma, in Felix's design language. Claude invents no new patterns: every element follows a proven pattern (Baymard, Nielsen Norman Group, Shopify Polaris for the back office) or Felix's competitor analysis (`ref/competitor/`), and cites it. Anything without such a source is marked on the screen as a proposal for Felix. Felix reviews the set; after that it is improved through usability tests on the live page. Variants are built only when Felix asks, or when a test leaves two answers.
+- **Versions are kept.** Before each test round the set is frozen as a version (v1, v2, …): a Figma page with that name, PNG exports in `docs/design/versions/vN/`, and a changelog saying what changed, why, and which test finding caused it.
+- **Decision log.** Each choice gets an entry in [docs/design-decisions.md](docs/design-decisions.md) in the format of `ref/Design-Rationale.md` section 5: what, why, principle (P1–P12) or *opinion*, evidence grade, rejected variants, and how it will be tested.
+- **Shown, not only told.** Each finished screen gets an annotated screenshot (numbered markers, each saying why that element is there, in that place, looking that way), and the rejected variants are kept as images beside it, under `docs/design/`.
+- Small details that follow directly from the brand guide or an already logged decision do not need variants; say which rule they follow.
+- **When Felix supplies his own design** (Figma), build it exactly. Only font sizes and the spacing around elements and text may be adjusted, plus anything he explicitly hands over; anything else that looks off is raised, not changed.
+- **One type scale, roles not sizes (Felix, 1 Dec).** Every text takes its size, font and weight from its role in the brand guide's scale (`ref/brand/brand-guide.md`, "Scale"): page heading, section heading, item name, lead, body and buttons, meta. Never a one-off size to make something stand out; a level under another is never larger or louder than it (a day is a section, an order under it is an item). Before adding text to a screen, name its role; if none fits, raise it with Felix instead of inventing one. Mixing sizes screen by screen is how a page turns Frankenstein.
 
 ## Skill overrides
 

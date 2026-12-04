@@ -80,6 +80,37 @@ AI writes most of the code and drafts. A human owns every decision and every mer
 
 Feature freeze is the end of week 4. Weeks 5 and 6 add no new features.
 
+### Compressed schedule (decided 27 Nov)
+
+Felix moved the wrap-up to **about 10 December**, ten days earlier than the table above, which stays as the original plan. Nothing in scope is dropped ("we are making good progress"); the weeks are squeezed, and only work that is **more of the same** is reduced, never a kind of work. Examples: photographing one bouquet in three sizes (plus a bårebuket and a cover) instead of every occasion in every size; one shared description pattern instead of a text per occasion; three usability test persons rather than five if three already show the same top issues.
+
+| Dates | Work | Milestone |
+|---|---|---|
+| 27 Nov | Week 3 closed: test-mode order paid end to end, declined and abandoned leave no paid order | Done |
+| 28–29 Nov | Change `occasion-page-choices`: card (20 kr.) and wishes per bouquet, town or postcode | Occasion page asks only what changes the bouquet |
+| 30 Nov – 3 Dec | Week 4: back office (explore first) and the automation: login, orders with status and the printable slip, the till for phone orders, occasions, prices, sold out, closed days, capacity (incl. a funeral limit), the featured bouquet, sales report, printing on arrival; expiry and email-retry jobs | **Feature freeze 3 Dec**: the order flow runs with no manual step |
+| 4 Dec | Usability test with test persons, fix the top issues; legal pages (terms, privacy) | Findings logged, v3 frozen |
+| 5–6 Dec | Week 5 hardening: security headers, rate limits, webhook IP check enforced, backups, GDPR data map, Lighthouse, accessibility, SEO checks | Every claim has a dated result |
+| 7 Dec | Photo day at the shop (10:00); the owner chooses between two background swatches | Real photos taken |
+| 8 Dec | Photos and real content in, stand-ins out, palette settled | No stand-ins left |
+| 9 Dec | Hand-over (manual, `docs/handover.md`, transfer rehearsal, runbook), report material, release `v1.0` to `main` | Tagged release |
+| 10 Dec | Buffer; wrap-up | Handed in |
+
+Skill checkup for hardening moves with it, to 5 Dec.
+
+**Carried over from closed changes (2 Dec).** Before the merge into `DevEnv`, the finished OpenSpec changes were closed and archived. What was still open in them moved here, so nothing is lost:
+
+| From | What | Who | When |
+|---|---|---|---|
+| checkout-payment 1.2 | `env.ts` refuses to start without the Stripe keys, once both are in Vercel | Claude, with Felix adding the webhook secret | merge and deploy |
+| checkout-payment 4.5 | Stripe dashboard: only instant methods (MobilePay, cards, Apple Pay, Google Pay); two-factor sign-in | Felix | before the live-site test |
+| checkout-payment 6.3 | End-to-end tests in CI (Docker, seed, Stripe test keys as secrets) | Claude | hardening, 5–6 Dec |
+| storefront 6.3 | Preview deploy checked; mobile Lighthouse baseline with date and scores | Claude | hardening, 5–6 Dec |
+| hifi-design 4.1 | 44 px targets and contrast pairs checked on the live pages | Claude | hardening (accessibility pass) |
+| storefront 6.3b | Annotated screenshots of the storefront screens | Claude, for Felix | report material, 9 Dec |
+| hifi-design 5.8 | Add-ons (chocolate): one-tap on B8a and on the occasion page; 14-day withdrawal for non-perishables (P12) | its own change | when the owner confirms prices in writing |
+| owner-back-office 10.1 | One manual run of the scheduled jobs | Felix sets `JOB_SECRET` and `JOBS_URL` on GitHub | merge and deploy |
+
 **Skill checkups** (the gate process in [CLAUDE.md, Skill policy](../CLAUDE.md), at phase boundaries only):
 - 10 Nov: design phase, first checkup (change `prepare-design-workflow`)
 - 16 Nov: build (start of week 2)
@@ -181,21 +212,22 @@ The highest-risk week. Start with payment integration on day one.
 **Quality**
 
 - Accessibility pass to WCAG 2.1 AA: keyboard, contrast, form labels, error messages
-- Usability test with 3–5 people ordering on their own phone. Fix the top issues
+- Usability test with 3–5 people ordering on a phone against the local build, so Felix sees the screen while they think aloud (changed 27 Nov from "on their own phone": a deployed test cannot be watched). Customer flow only; the owner tests her own side (back office, slip) separately. Fix the top issues
 - Cross-browser check: iOS Safari, Android Chrome, desktop
+- **Live-site test (Felix, 2 Dec)**, once the site is deployed, in addition to the local usability test: one run with a real person ordering on the live address, and one agentic run (an agent going through the same tasks on the live site). Real use catches what local tests miss (the real domain, email delivery, payment, phone and network). Findings logged like the usability test's
 
 **Exit criteria:** every claim in the synopsis (performance, SEO/GEO, security, GDPR) has a dated, recorded result behind it. No open critical or high issues.
 
 ### Week 6: Launch and handover (14–20 Dec)
 
-- Full real catalog and content entered and proofread by the owner
+- Full real catalog and content entered and proofread by the owner. **Content is built last** (decided 27 Nov): photos, texts and real prices stay marked placeholders until here, and the photo plan is Felix's to make (the brand guide's photo rules apply)
 - Production payment account live. One real low-value purchase and refund completed
 - Domain, DNS and HTTPS. Redirects and links from the shop's social profiles
 - Monitoring: error tracking, uptime check, alert on failed webhooks and failed emails
 - Soft launch to existing social media followers
 - Rehearse the transfer once: move a project to a second Vercel account and a Neon project to a second organisation, point the frontend at it, and fix whatever the rehearsal finds (`docs/handover.md`, section "Platform ties")
 - Handover: short owner manual (add a product, handle an order, refund), credentials transferred to the owner's own accounts using `docs/handover.md`, technical README and `docs/runbook.md` (accounts, deploys, rollback, backup and restore; note that a start-up crash on Vercel shows as a generic 500, so check the environment variables first)
-- Report and presentation finalised from the decision log and recorded results
+- Report and presentation finalised from the decision log and recorded results (Felix, 2 Dec: explain the foundations in depth, not only the choices; checklist in `docs/report-notes.md`)
 - Final two days are buffer. No changes to production other than fixes
 
 **Launch timing risk:** this week falls in the Christmas peak. If the owner does not want a new system during their busiest days, run a limited soft launch (pickup only, or a small product selection) and move full launch to early January. Decide this in week 1.
@@ -225,7 +257,7 @@ Never cut: server-side price validation, webhook verification, order confirmatio
 | Risk | Impact | Mitigation |
 |---|---|---|
 | Payment provider approval takes longer than expected | No live payments at launch | Apply in week 1 with the owner's CVR and bank details |
-| Owner is slow to deliver photos, prices and texts | Empty shop at launch | Request assets in week 1, set a deadline end of week 3, enter the first 10 products in week 2 |
+| Owner is slow to deliver photos, prices and texts | Empty shop at hand-in | 27 Nov: content moved to week 6 on purpose, with marked placeholders until then. Prices and numbers asked in the owner interview of 27 Nov; the photo plan settled by Felix in week 5 at the latest, so week 6 is entering, not producing |
 | Scope creep from owner wishes | Core flow unfinished | Out-of-scope list agreed in week 1, new wishes go to a "later" list |
 | AI-generated code that is not understood | Bugs in payment logic, weak exam defence | Working rules 3 and 4, plus extra manual review of checkout and webhook code |
 | Emails land in spam | Customers think the order failed | Authenticated sending domain in week 4, test against major mailbox providers |

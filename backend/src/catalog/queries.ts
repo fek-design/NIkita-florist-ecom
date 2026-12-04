@@ -65,6 +65,22 @@ export async function listOccasions(db: Db): Promise<OccasionSummary[]> {
   }));
 }
 
+/**
+ * The occasion the owner put on the front page (DD-23), as its slug, or null
+ * when she chose none or it is not offered (hidden or incomplete): the
+ * storefront then features the first one (spec catalog).
+ */
+export async function featuredSlug(
+  db: Db,
+  offered: OccasionSummary[],
+): Promise<string | null> {
+  const [row] = await db
+    .select({ slug: occasions.slug })
+    .from(shopSettings)
+    .innerJoin(occasions, eq(occasions.id, shopSettings.featuredOccasionId));
+  return row && offered.some((o) => o.slug === row.slug) ? row.slug : null;
+}
+
 async function firstMainPhotos(db: Db, occasionIds: number[]) {
   const result = new Map<number, { url: string; alt: string }>();
   if (occasionIds.length === 0) return result;
@@ -160,9 +176,13 @@ export async function getOccasion(
 export type DeliveryRules = {
   deliveryFeeOere: number;
   sameDayCutoff: string;
+  /** "HH:MM" the day before, or null. */
+  nextDayCutoff: string | null;
   deliveryWeekdays: number[];
   closedDates: { date: string; reason: string }[];
   pickupEnabled: boolean;
+  /** Price of a card per bouquet, shown before adding (P3). */
+  cardPriceOere: number;
   openingHours: Partial<Record<schema.Weekday, [string, string]>>;
   placeholder: boolean;
 };
@@ -182,9 +202,13 @@ export async function getDeliveryRules(
   return {
     deliveryFeeOere: settings.deliveryFeeOere,
     sameDayCutoff: hoursAndMinutes(settings.sameDayCutoff),
+    nextDayCutoff: settings.nextDayCutoff
+      ? hoursAndMinutes(settings.nextDayCutoff)
+      : null,
     deliveryWeekdays: [...settings.deliveryWeekdays].sort((a, b) => a - b),
     closedDates: closed,
     pickupEnabled: settings.pickupEnabled,
+    cardPriceOere: settings.cardPriceOere,
     openingHours: settings.openingHours,
     placeholder: settings.isPlaceholder,
   };
@@ -221,4 +245,36 @@ export async function checkPostcode(
     feeOere: zone ? settings.fee : null,
     pickupOffered: settings.pickup,
   };
+}
+
+export type Place = { postcode: string; town: string };
+
+/**
+ * Places on the delivery list whose postcode or town starts with what was
+ * typed (occasion-page-choices, spec catalog). Case-insensitive; at most
+ * eight; never anything outside the list.
+ */
+export async function findPlaces(db: Db, query: string): Promise<Place[]> {
+  const q = query.trim().toLocaleLowerCase("da-DK");
+  if (!q) return [];
+  const all = await db
+    .select({
+      postcode: deliveryPostcodes.postcode,
+      town: deliveryPostcodes.town,
+    })
+    .from(deliveryPostcodes);
+  // The list is short (the owner's zone), so it is filtered here rather
+  // than in SQL, where Danish letters and case would need extra care.
+  return all
+    .filter(
+      (p) =>
+        p.postcode.startsWith(q) ||
+        p.town.toLocaleLowerCase("da-DK").startsWith(q) ||
+        p.town
+          .toLocaleLowerCase("da-DK")
+          .split(/[\s-]+/)
+          .some((word) => word.startsWith(q)),
+    )
+    .sort((a, b) => a.postcode.localeCompare(b.postcode))
+    .slice(0, 8);
 }

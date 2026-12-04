@@ -1,0 +1,30 @@
+/* Sticky (DD-27): the menu and basket stay in reach while scrolling. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  /* The 28 px icon sits centred in a 44 px target, 8 px in from its
+     edge, so the icon lines up with the page's content edge. */
+  padding: 0 max(var(--space-1), calc(var(--page-inline) - 8px));
+  border-bottom: 1px solid var(--linen);
+  background: var(--color-bg);
+}
+
+.logo {
+  display: block;
+  border-radius: 4px;
+}
+
+.basket {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  color: var(--color-text);
+}

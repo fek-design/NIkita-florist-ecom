@@ -27,6 +27,10 @@ export const seedOccasions: {
   name: string;
   intro: string;
   prices: Record<Tier, number>;
+  /** Set where the position must not follow the list (added later). */
+  sortOrder?: number;
+  /** Deliveries count against the funeral limit (DD-43). */
+  isFuneral?: boolean;
 }[] = [
   {
     slug: "fodselsdag",
@@ -39,6 +43,7 @@ export const seedOccasions: {
     name: "Bisættelse",
     intro: "Blomster til bisættelse og begravelse i tre størrelser.",
     prices: { lille: 300, mellem: 400, stor: 550 },
+    isFuneral: true,
   },
   {
     slug: "bare-fordi",
@@ -57,6 +62,16 @@ export const seedOccasions: {
     name: "Tak",
     intro: "En buket som tak, i tre størrelser.",
     prices: { lille: 250, mellem: 350, stor: 500 },
+  },
+  // Added 27 Nov (Felix): the season's recommendation for December, first in
+  // the owner's order so the front page features it (DD-04 fallback) until
+  // she can choose in the back office (DD-23). Base prices, a placeholder.
+  {
+    slug: "jul-og-advent",
+    name: "Jul og advent",
+    intro: "Buketter til jul og advent i tre størrelser.",
+    prices: { lille: 250, mellem: 350, stor: 500 },
+    sortOrder: 5,
   },
 ];
 
@@ -94,7 +109,8 @@ export async function seed(db: Db) {
         name: o.name,
         intro: o.intro,
         description: commonDescription,
-        sortOrder: (i + 1) * 10,
+        sortOrder: o.sortOrder ?? (i + 1) * 10,
+        isFuneral: o.isFuneral ?? false,
       })),
     )
     .onConflictDoNothing({ target: occasions.slug });
@@ -137,7 +153,15 @@ export async function seed(db: Db) {
       deliveryWeekdays: [1, 2, 3, 4, 5, 6],
       dailyCapacity: 15,
       pickupEnabled: true,
-      openingHours: {},
+      // Placeholders until the owner confirms (owner question 2).
+      openingHours: {
+        mon: ["10:00", "17:00"],
+        tue: ["10:00", "17:00"],
+        wed: ["10:00", "17:00"],
+        thu: ["10:00", "17:00"],
+        fri: ["10:00", "17:00"],
+        sat: ["10:00", "14:00"],
+      },
     })
     .onConflictDoNothing();
 }

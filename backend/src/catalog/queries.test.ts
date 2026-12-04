@@ -37,13 +37,14 @@ describe("listOccasions", () => {
   it("lists the seeded occasions in sort order with the lowest price", async () => {
     const list = await listOccasions(db);
     expect(list.map((o) => o.slug)).toEqual([
+      "jul-og-advent",
       "fodselsdag",
       "bisaettelse",
       "bare-fordi",
       "kaerlighed",
       "tak",
     ]);
-    expect(list[1]).toMatchObject({
+    expect(list[2]).toMatchObject({
       name: "Bisættelse",
       fromPriceOere: 30000,
       soldOut: false,
@@ -159,13 +160,22 @@ describe("getDeliveryRules", () => {
     expect(rules).toEqual({
       deliveryFeeOere: 8000,
       sameDayCutoff: "12:00",
+      nextDayCutoff: null,
       deliveryWeekdays: [1, 2, 3, 4, 5, 6],
       closedDates: [
         { date: "2026-11-19", reason: "I dag" },
         { date: "2026-12-24", reason: "Juleaften" },
       ],
       pickupEnabled: true,
-      openingHours: {},
+      cardPriceOere: 2000,
+      openingHours: {
+        mon: ["10:00", "17:00"],
+        tue: ["10:00", "17:00"],
+        wed: ["10:00", "17:00"],
+        thu: ["10:00", "17:00"],
+        fri: ["10:00", "17:00"],
+        sat: ["10:00", "14:00"],
+      },
       placeholder: true,
     });
   });

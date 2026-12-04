@@ -1,0 +1,182 @@
+/* The hero stays an edge-to-edge band. On the phone it is 6:5; from tablet
+   up the same band is lower, so the intro line and the recommended bouquet
+   show on the first screen (DD-31, lowered again 27 Nov: Felix found 60 %
+   "comically big"). The photo fills it and is cropped. */
+@media (min-width: 600px) {
+  .hero > * {
+    /* Measured from the space under the sticky 72 px navbar, which is
+       always on screen (Felix, 27 Nov), not from the whole screen. */
+    height: min((100svh - 72px) * 0.5, 480px);
+  }
+}
+
+/* Grouping by proximity (Felix, 27 Nov, DD-37): 16 px inside a group, three
+   times that between the recommendation, the occasions and the visit, so
+   each reads as its own block instead of one long run. */
+.featured {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--page-inline) var(--space-6);
+}
+
+.intro {
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+}
+
+/* The recommendation as one group: label, name, button (DD-38, from
+   Felix's v2 frame). */
+.pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pick .primary,
+.pick .secondary {
+  margin-top: var(--space-1);
+}
+
+.featuredName {
+  font-size: var(--text-xl);
+  line-height: 1.3;
+}
+
+.primary,
+.secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 4px;
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.secondary {
+  border: 1px solid var(--ink);
+  color: var(--color-text);
+}
+
+.occasions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--page-inline) var(--space-6);
+}
+
+.occasions h2,
+.visit h2 {
+  font-size: var(--text-lg);
+  line-height: 1.3;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3) var(--grid-gutter);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.visit {
+  display: grid;
+  grid-template-columns: 45% 1fr;
+  gap: var(--space-3) var(--grid-gutter);
+  padding: 0 var(--page-inline) var(--space-6);
+}
+
+.visitText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+
+/* On the phone the extra text and the map run under photo and text. */
+.visitMore {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.visitMore a {
+  color: var(--color-link);
+  white-space: nowrap;
+}
+
+.address {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* From tablet up (DD-32): portrait at most 4 columns on the left; text,
+   then the extra text and the map, beside it in one column. */
+@media (min-width: 600px) {
+  .visit {
+    grid-template-columns: min(45%, 360px) 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+
+  .visitPhoto {
+    grid-row: 1 / span 2;
+  }
+
+  .visitText,
+  .visitMore {
+    max-width: var(--measure);
+  }
+
+  .visitText {
+    gap: var(--space-2);
+    font-size: var(--text-base);
+  }
+
+  .visitMore {
+    grid-column: 2;
+  }
+
+  .visit h2 {
+    font-size: var(--text-xl);
+  }
+
+  .featured,
+  .occasions,
+  .visit {
+    padding-bottom: var(--space-8);
+  }
+
+  /* The buttons fit their text from tablet up (Felix, 27 Nov); on the
+     phone they stay full width for the thumb. */
+  .primary,
+  .secondary {
+    align-self: flex-start;
+    padding: 0 var(--space-4);
+  }
+}

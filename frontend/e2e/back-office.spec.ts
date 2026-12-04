@@ -1,0 +1,165 @@
+// Spec back-office on a phone (owner-back-office task 11.1): sign-in by
+// password and the emailed code, I dag, a phone order, and sold out reaching
+// the shop. Runs against the local database and Mailpit (docker compose).
+//
+// The sign-in test needs the owner's own login: set E2E_OWNER_EMAIL and
+// E2E_OWNER_PASSWORD (in the shell or backend/.env.local) to the account made
+// with `npm run owner:create -w backend`; without them it is skipped. The
+// other tests start from a session written to the local database, as the
+// backend's route tests do, so they run without the password.
+import { createHash, randomBytes } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import postgres from "postgres";
+import { expect, test, type BrowserContext } from "@playwright/test";
+
+function backendEnv(): Record<string, string> {
+  const file = resolve(__dirname, "../../backend/.env.local");
+  if (!existsSync(file)) return {};
+  return Object.fromEntries(
+    readFileSync(file, "utf8")
+      .split("\n")
+      .filter((l) => l.includes("=") && !l.trim().startsWith("#"))
+      .map((l) => [
+        l.slice(0, l.indexOf("=")).trim(),
+        l.slice(l.indexOf("=") + 1).trim(),
+      ]),
+  );
+}
+const env = { ...backendEnv(), ...process.env };
+const MAILPIT = env.E2E_MAILPIT_URL ?? "http://localhost:8025";
+
+/** A one-hour back-office session for this test's browser. */
+async function signedIn(context: BrowserContext, baseURL: string) {
+  const sql = postgres(
+    env.DATABASE_URL ?? "postgres://florist:florist@localhost:5432/florist",
+  );
+  const token = randomBytes(32).toString("hex");
+  try {
+    await sql`insert into sessions (token_hash, expires_at)
+      values (${createHash("sha256").update(token).digest("hex")}, now() + interval '1 hour')`;
+  } finally {
+    await sql.end();
+  }
+  await context.addCookies([
+    { name: "nn_admin", value: token, url: baseURL, httpOnly: true },
+  ]);
+}
+
+/** The newest 6-digit code Mailpit received for `to` after `since`. */
+async function codeFromMailpit(to: string, since: number): Promise<string> {
+  for (let i = 0; i < 20; i++) {
+    const list = (await (
+      await fetch(
+        `${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}&limit=5`,
+      )
+    ).json()) as { messages: { ID: string; Created: string }[] };
+    const fresh = list.messages.find((m) => Date.parse(m.Created) >= since);
+    if (fresh) {
+      const message = (await (
+        await fetch(`${MAILPIT}/api/v1/message/${fresh.ID}`)
+      ).json()) as { Text: string };
+      const code = /\b(\d{6})\b/.exec(message.Text)?.[1];
+      if (code) return code;
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error("no code arrived in Mailpit");
+}
+
+test("sign-in with password and the code from the email", async ({ page }) => {
+  const email = env.E2E_OWNER_EMAIL;
+  const password = env.E2E_OWNER_PASSWORD;
+  test.skip(
+    !email || !password,
+    "set E2E_OWNER_EMAIL and E2E_OWNER_PASSWORD to the local owner",
+  );
+  await page.goto("/vaerksted/log-ind");
+  await page.getByLabel("E-mail").fill(email!);
+  await page.getByLabel("Adgangskode").fill(password!);
+  const since = Date.now() - 1000;
+  await page.getByRole("button", { name: "Log ind med adgangskode" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Indtast koden" }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Koden fra mailen")
+    .fill(await codeFromMailpit(email!, since));
+  await page.getByRole("button", { name: "Bekræft" }).click();
+  await expect(
+    page.getByRole("heading", { name: "I dag", level: 1 }),
+  ).toBeVisible();
+});
+
+test("without a session the back office asks for sign-in", async ({ page }) => {
+  await page.goto("/vaerksted");
+  await expect(page).toHaveURL(/\/vaerksted\/log-ind/);
+  await expect(page.getByRole("heading", { name: "Log ind" })).toBeVisible();
+});
+
+test.describe("signed in", () => {
+  test.beforeEach(async ({ context, baseURL }) => {
+    await signedIn(context, baseURL!);
+  });
+
+  test("I dag shows the days and the till", async ({ page }) => {
+    await page.goto("/vaerksted");
+    await expect(
+      page.getByRole("heading", { name: "I dag", level: 1 }),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: /Ny ordre/ })).toBeVisible();
+    await expect(
+      page.getByRole("navigation", { name: "Værkstedet" }),
+    ).toBeVisible();
+  });
+
+  test("a phone order opens as unpaid with its slot", async ({ page }) => {
+    // A weekday some weeks ahead, so repeated runs do not fill tomorrow.
+    const day = new Date();
+    day.setDate(day.getDate() + 14 + Math.floor(Math.random() * 30));
+    if (day.getDay() === 0) day.setDate(day.getDate() + 1);
+    const date = day.toISOString().slice(0, 10);
+
+    await page.goto("/vaerksted/ny-ordre");
+    await page.locator("label", { hasText: "Fødselsdag" }).click();
+    await page.locator("label", { hasText: "Mellem" }).click();
+    await page.getByRole("button", { name: "Videre" }).click();
+    await page.locator("label", { hasText: "Anden dato" }).click();
+    await page.getByLabel("Dato for afhentning").fill(date);
+    const free = page
+      .locator("label:has(input[name=slot]:not(:disabled))")
+      .first();
+    await free.click();
+    await page.locator("#kunde-navn").fill("Test Testesen");
+    await page.locator("#kunde-telefon").fill("40 50 60 70");
+    await page.getByRole("button", { name: "Opret og print seddel" }).click();
+    await expect(page).toHaveURL(/\/vaerksted\/ordre\/\d+/);
+    await expect(page.getByText("Ikke betalt")).toBeVisible();
+    await expect(page.getByText("Test Testesen")).toBeVisible();
+  });
+
+  test("sold out with one tap reaches the occasion page", async ({ page }) => {
+    await page.goto("/vaerksted/anledninger");
+    const toggle = page.getByRole("switch", { name: "Tak udsolgt" });
+    await expect(toggle).toHaveAttribute("aria-checked", "false");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-checked", "true");
+    try {
+      await expect(async () => {
+        await page.goto("/anledning/tak");
+        await expect(
+          page.getByText("Udsolgt lige nu", { exact: true }),
+        ).toBeVisible({
+          timeout: 1000,
+        });
+      }).toPass({ timeout: 10_000 });
+    } finally {
+      // Put it back for the next run and for the other tests.
+      await page.goto("/vaerksted/anledninger");
+      await page.getByRole("switch", { name: "Tak udsolgt" }).click();
+      await expect(
+        page.getByRole("switch", { name: "Tak udsolgt" }),
+      ).toHaveAttribute("aria-checked", "false");
+    }
+  });
+});
