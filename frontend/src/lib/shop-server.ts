@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { backendFetch } from "@/lib/backend";
+import { backendFetch, hasBackend } from "@/lib/backend";
 import { FALLBACK_SHOP, type Shop } from "@/lib/shop";
 
 /**
@@ -8,6 +8,8 @@ import { FALLBACK_SHOP, type Shop } from "@/lib/shop";
  * caller falls back.
  */
 export async function getShop(): Promise<Shop> {
+  // CI's build has no backend; see `hasBackend`.
+  if (!hasBackend()) return FALLBACK_SHOP;
   try {
     return await fetchShop();
   } catch {

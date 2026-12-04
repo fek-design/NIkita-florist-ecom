@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { backendFetch } from "@/lib/backend";
+import { backendFetch, hasBackend } from "@/lib/backend";
 
 export type OccasionSummary = {
   slug: string;
@@ -15,12 +15,14 @@ export type OccasionLink = { slug: string; name: string };
 
 /**
  * Visible occasions in the owner's order, cached for minutes. If the backend
- * cannot be reached (as when CI builds without one), an empty list, so the
- * pages still render. The failure itself is never cached: the cached part
- * throws, and only a real answer is kept, so the products come back as soon
- * as the backend does.
+ * cannot be reached at request time, an empty list, so the pages still
+ * render. The failure itself is never cached: the cached part throws, and
+ * only a real answer is kept, so the products come back as soon as the
+ * backend does. Without a backend address at all (CI's build) the cached
+ * part is not entered (see `hasBackend`).
  */
 export async function getOccasions(): Promise<OccasionSummary[]> {
+  if (!hasBackend()) return [];
   try {
     return (await fetchOccasions()).occasions;
   } catch {
@@ -34,6 +36,7 @@ export async function getOccasions(): Promise<OccasionSummary[]> {
  * (DD-04, spec catalog).
  */
 export async function getFeatured(): Promise<OccasionSummary | null> {
+  if (!hasBackend()) return null;
   try {
     const { occasions, featured } = await fetchOccasions();
     return occasions.find((o) => o.slug === featured) ?? occasions[0] ?? null;
@@ -117,6 +120,7 @@ export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 
 /** The delivery facts, or null without a backend; a failure is not cached. */
 export async function getDeliveryRules(): Promise<DeliveryRules | null> {
+  if (!hasBackend()) return null;
   try {
     return await fetchDeliveryRules();
   } catch {
