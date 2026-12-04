@@ -30,3 +30,7 @@ What stays as it was: a Vercel build whose backend is unreachable still fails. T
 ## Open
 
 - CI has probably been red on every push since the loaders were cached (late November) without anyone noticing, as pull requests were not opened until now. Worth turning on GitHub's email for failed workflow runs (Settings → Notifications → Actions) so a red build is seen the day it happens.
+
+## Second failure: the backend on Vercel (same day)
+
+After the push, the backend's Vercel build stopped at `src/print/slip-image.ts`: `import satori from "satori"` was "not callable" (TS2349, the default import typed as the whole module). It could not be reproduced: the local build, the build with every module setting (CommonJS, Node16, NodeNext), a clean Linux container with `npm ci`, and the backend folder installed alone without the lockfile all passed, with the same TypeScript (5.9.3) and satori (0.63.2). The likely cause is Vercel's own function step type-checking the entry with its own settings after our build; it could not be confirmed without the Vercel logs in full. Rather than guess at Vercel's settings, the import no longer depends on them: a namespace import (valid in every mode) and the render function picked at run time, as `default` or `default.default`. Checked: typecheck in four module settings, the printing and job tests (they render real PNGs), the full suites. Open: watch the next Vercel build; if it fails again, the full build log decides.

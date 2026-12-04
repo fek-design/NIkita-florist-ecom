@@ -5,11 +5,31 @@
 // on white only: a thermal printer has no grey.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import satori from "satori";
+import * as satoriModule from "satori";
 import { Resvg } from "@resvg/resvg-js";
 import type { slipContent } from "../email/order-emails.js";
 
 export const SLIP_WIDTH = 576;
+
+/**
+ * satori is an ES module. On Vercel the backend failed to type-check with
+ * `import satori from "satori"` ("not callable", 4 Dec): there the default
+ * import was typed as the whole module, though every local and Linux build
+ * passed. A namespace import is valid in every module setting, and the render
+ * function is picked at run time, whether it arrives as `default` (ES
+ * module) or as `default.default` (an ES module loaded through CommonJS).
+ */
+type Render = (
+  tree: never,
+  options: { width: number; fonts: unknown[] },
+) => Promise<string>;
+const loaded = satoriModule as unknown as {
+  default: Render | { default: Render };
+};
+const satori: Render =
+  typeof loaded.default === "function"
+    ? loaded.default
+    : loaded.default.default;
 
 const font = (weight: 400 | 700) =>
   readFileSync(
