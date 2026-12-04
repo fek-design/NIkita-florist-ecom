@@ -38,3 +38,10 @@ Unit tests for the hero choice and the stand-in guard; the dev server at 390 px 
 ## Open questions
 
 - Whether a centred crop cuts her real photos badly: seen after photo day (7–8 Dec) and in the usability test.
+
+## Build log (4 Dec)
+
+- One helper picks the hero photo (`lib/hero.ts`), one guard keeps stock stand-ins out of production (`standInFor`, by `NEXT_PUBLIC_VERCEL_ENV`). The order form no longer saves a stand-in into the cart line; the cart picks one when showing, so the guard decides in one place. `hero.jpg` deleted.
+- *Checked* at 390 px in the dev server: with Bisættelse chosen (it has a photo locally) the hero showed that bouquet, uncut; with nothing chosen the first bouquet (no photo) gave the Nikita photo, her face and the flowers inside the crop. The first check after changing the choice still showed Nikita: the dev server's cache, cleared in the shop by the back office's save (`vaerksted/opdater`); a restart cleared it. Unit tests for the three hero cases and both environments; lint, typecheck, 34 + 243 unit tests, 17 end-to-end tests (payment and sign-in ones skipped as usual) and the build pass.
+- *Not checked here:* that Vercel sets `NEXT_PUBLIC_VERCEL_ENV` on the production build (it does by default for Next.js projects, "Automatically expose System Environment Variables"). Checked after the merge: a bouquet without a photo on production must show "Foto kommer".
+
