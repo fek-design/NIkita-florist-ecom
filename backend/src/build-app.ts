@@ -127,7 +127,13 @@ export function registerRoutes(
       mailer,
       ids,
       // Slips go to her "orders go to" address (DD-44); tests override.
-      { ownerEmail: options.ownerEmail },
+      {
+        ownerEmail: options.ownerEmail,
+        siteUrl:
+          options.frontendUrl ??
+          process.env.FRONTEND_URL ??
+          "http://localhost:3000",
+      },
       options.now?.() ?? new Date(),
     );
     if (printerSecret) {

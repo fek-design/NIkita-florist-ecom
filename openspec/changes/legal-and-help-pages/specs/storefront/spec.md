@@ -16,7 +16,7 @@ The shop SHALL serve its terms of sale at `/handelsbetingelser` as one whole pag
 - **THEN** the page scrolls to that section, below the sticky navbar
 
 ### Requirement: The terms cover what the law requires
-The terms SHALL cover: the seller; prices including moms and payment; ordering and the order confirmation; delivery and pickup (area, fee, days, cut-off, nobody home); the right of withdrawal, why fresh flowers are exempt and that goods which do not spoil keep the 14 days; complaints about a bouquet (how and how soon, and what the customer can expect); the shop's own cancellations with a full refund; and where to complain (Forbrugerklagenævnet, the EU's online dispute page).
+The terms SHALL cover: the seller; prices including moms and payment; ordering and the order confirmation; delivery and pickup (area, fee, days, cut-off, nobody home); the right of withdrawal, why fresh flowers are exempt and that goods which do not spoil keep the 14 days; complaints about a bouquet (how and how soon, and what the customer can expect); the shop's own cancellations with a full refund; and where to complain (Forbrugerklagenævnet; the EU's closed dispute platform is not named).
 
 #### Scenario: Withdrawal exemption explained
 - **WHEN** a visitor reads the section on the right of withdrawal

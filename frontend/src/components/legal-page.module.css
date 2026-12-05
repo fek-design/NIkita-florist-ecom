@@ -1,0 +1,93 @@
+/* Legal documents: one readable column (--measure), roles from the brand
+   scale, nothing new. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: calc(var(--measure) + 2 * var(--grid-margin));
+  padding: var(--space-3) var(--page-inline) var(--space-8);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.header h1 {
+  font-size: var(--text-2xl);
+}
+
+/* "Det vigtigste": the Linen panel with a Sand border (brand guide: Linen
+   cards on Paper need a 1 px Sand border). */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+}
+
+.summary ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-3);
+}
+
+.summary a {
+  color: var(--ink);
+}
+
+/* Labels of the panel and the contents list are section headings by role,
+   kept at the section size (DD-50: one scale). */
+.summaryTitle,
+.contentsTitle {
+  font-size: var(--text-xl);
+}
+
+.contents {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.contents ol {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding-left: var(--space-3);
+}
+
+/* 44 px tap targets for the jump links (spec: usable on a phone). */
+.contents a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-link);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.section h2 {
+  font-size: var(--text-xl);
+}
+
+.section ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-3);
+}
+
+.section a {
+  color: var(--color-link);
+}

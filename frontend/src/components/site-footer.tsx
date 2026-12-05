@@ -82,6 +82,7 @@ export async function SiteFooter() {
             )}
           </p>
           <p className={styles.links}>
+            <Link href="/hjaelp">Hjælp</Link>
             <Link href="/handelsbetingelser">Handelsbetingelser</Link>
             <Link href="/privatlivspolitik">Privatlivspolitik</Link>
           </p>

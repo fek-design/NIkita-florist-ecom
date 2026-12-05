@@ -403,3 +403,20 @@ Rejected: (a) no hero when there is no photo (Claude's recommendation, as the Ni
 Test: after photo day, does the centred crop keep her bouquets whole? In the usability test, does anyone read the hero as a different bouquet from Månedens buket?
 Screenshots: [with a bouquet photo](design/implemented/2026-12-04-hero-featured-photo.png), [Nikita fallback](design/implemented/2026-12-04-hero-nikita-fallback.png).
 
+### DD-57 Terms and privacy as whole documents with "Det vigtigste" first
+Date: 2026-12-05 · Principles: P12 (legal clarity is part of the UX), DD-50 (type by role), DD-52 (the Linen panel) · Evidence grade: B (Nielsen Norman Group on contents lists for long reference pages; gov.uk's pattern; forbrugeraftaleloven and GDPR art. 12–13 on what must be said)
+Decision (Felix, 5 Dec, option 1 of four): `/handelsbetingelser` and `/privatlivspolitik` are one open page each: page heading, "Gælder fra", a Linen box "Det vigtigste" with the three facts people look for (prices incl. moms, no withdrawal for fresh flowers, call if something is wrong), "Indhold" with jump links, then the sections. Facts that change (fee, card price, delivery days, cut-off, opening hours, contact details, CVR) are read from her settings. Cookies are a section of the privacy policy (nothing needs consent). The same key-terms sentences end the confirmation email ("Godt at vide"), so the customer keeps them. Change: [legal-and-help-pages](../openspec/changes/legal-and-help-pages/proposal.md).
+Rejected: folded sections (hide what a hesitating buyer looks for); a short summary with a PDF behind it (two versions drift; PDFs are poor on phones); template text (why nobody reads terms).
+Why design pages few people read (Felix asked for the argument): the few who open them do so at a decisive moment, before paying or when something went wrong, and the law requires the facts before purchase.
+Test: in the usability test, can a person find within a minute whether they can get their money back, and who to call?
+Screenshots: [terms](design/implemented/2026-12-05-terms.png), [privacy](design/implemented/2026-12-05-privacy.png), [email](design/implemented/2026-12-05-confirmation-email-key-terms.png).
+
+### DD-58 A help page whose questions narrow as you type
+Date: 2026-12-05 · Principles: Nielsen heuristic 2 (match the user's language), heuristic 10 (help), P1 (phone first) · Evidence grade: C (Felix's idea; NN/g: site search pays off on large sites, a clear list on small ones; help-centre pattern)
+Decision (Felix, 5 Dec): `/hjaelp` with the most asked questions; a field "Søg i spørgsmålene" narrows them as she types, also on other words for the same thing (for example "penge tilbage" finds withdrawal, complaints and cancellations); when nothing matches it says so and gives Nikita's phone. Felix's reason: "the everyday person cannot be counted on knowing ctrl f", and phones have no Ctrl+F at all. A "Hjælp" link sits in the footer before the two legal links. Each topic stays whole on its own page: the help answers link into the documents, which remain the contract.
+**Proposals for Felix (not decided by him):** questions as rows that open and close, with a chevron (DD-49), "Mest spurgt" (four) open at the top and the topic groups closed below; the field hidden when scripts do not run, so the full list shows; the browser's blue clear button removed.
+Rejected: a search engine with a results page (on fifteen questions it mostly answers "0 results"); replacing the terms with the help page (the contract must exist as one text).
+Until Monday the questions are the ones the documents answer; the real ones come from what customers ask Nikita on Facebook and Instagram.
+Test: in the usability test, give the task "find out if you can get your money back" and watch whether people type, scroll or give up.
+Screenshots: [help](design/implemented/2026-12-05-help.png), [filtered](design/implemented/2026-12-05-help-filter.png), [no match](design/implemented/2026-12-05-help-no-match.png).
+
