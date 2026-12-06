@@ -34,8 +34,8 @@
 
 ## 4. Legal and help pages (frames S9, S10, S11, S11b, S11c)
 
-- [ ] 4.1 Read frames 199:302 and 199:380, then match `legal-page.module.css`: heading, "Gælder fra", the "Det vigtigste" box, "Indhold" as 44 px underlined links, padding 24/16/64 and gap 40. Verify both pages at 390 px against the frames
-- [ ] 4.2 Read frames 200:451, 200:554 and 200:664, then make these changes on the help page:
+- [x] 4.1 Read frames 199:302 and 199:380, then match `legal-page.module.css`: heading, "Gælder fra", the "Det vigtigste" box, "Indhold" as 44 px underlined links, padding 24/16/64 and gap 40. Verify both pages at 390 px against the frames
+- [x] 4.2 Read frames 200:451, 200:554 and 200:664, then make these changes on the help page:
   - only the first "Mest spurgt" answer is open;
   - field, groups and the Linen no-match box are styled to the frames.
 
