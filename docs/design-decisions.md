@@ -314,6 +314,7 @@ Date: 2026-11-30 · Principles: P1 (thumb reach), P11 · Evidence grade: C (the 
 Decision, proposed: B2's tab bar (I dag, Anledninger, Levering) gets a fourth tab, "Mere", holding Salg, Butiksoplysninger and Log ud, which had no place in it. Built so the screens can be reached; **marked as Claude's proposal**, not yet reviewed by Felix.
 Rejected: five tabs (Salg and Butiksoplysninger each a tab; crowded at 390 px for screens she rarely opens); a menu button in the top bar (a second navigation pattern beside the tabs).
 Test: in the owner's first week, does she find Salg without help?
+**Approved 4 Dec (Felix):** the fourth tab "Mere" as built.
 
 ### DD-47 "I dag" counts by kind (proposal for Felix)
 Date: 2026-12-01 · Principles: DD-43 (limits by kind), DD-17 (no statuses) · Evidence grade: C (follows from DD-43; wording is Claude's)
@@ -323,6 +324,7 @@ Left out of B2 for now, raised with Felix: the "Luk for bestillinger i dag" swit
 Test: in her first week, does she read the day's load at a glance without asking?
 
 Changed 1 Dec (Felix): the day also shows its total, "3 ordrer", on the right of the date where B2 had "3 af 15 pladser"; the counts by kind sit under it. No limit on the total yet: Felix ("I could imagine 15+ is too much as well, but I am not a florist") would rather tweak the numbers once there is data, so the total is there to read, and the question goes to the owner. The "Luk for bestillinger i dag" switch is dropped, not postponed: Felix, a system where she approves or stops orders by hand is tedious for the shop and the customers; the limits are tuned from data instead. Before: [2026-12-01-admin-b2-i-dag.png](design/implemented/2026-12-01-admin-b2-i-dag.png), after: [2026-12-01-admin-b2-i-dag-total.png](design/implemented/2026-12-01-admin-b2-i-dag-total.png).
+**Approved 4 Dec (Felix):** the count line under each day, with the total he added on 1 Dec.
 
 ### DD-48 A shorter code and a pause after wrong passwords
 Date: 2026-12-01 · Principles: P9 (security) · Evidence grade: B (NIST SP 800-63B: an emailed one-time code valid at most 10 minutes, failed attempts limited; OWASP Authentication Cheat Sheet: throttle per account)
@@ -354,6 +356,7 @@ Decision: "+ Ny ordre (telefon eller butik)" is I dag's primary button under the
 Rejected: a separate confirmation screen for a counter sale (one tap more for every sale).
 Test: DD-21's target, a phone order registered in under 30 seconds, in the owner walkthrough. Scripted run at 390 px: about 10 seconds of taps and typing.
 Screenshots: [b8a](design/implemented/2026-12-01-admin-b8a.png), [b8b](design/implemented/2026-12-01-admin-b8b.png), [result](design/implemented/2026-12-01-admin-b8-result.png), [counter sale](design/implemented/2026-12-01-admin-b8-sale.png).
+**Approved 4 Dec (Felix):** all four proposals (the one-tap counter sale, the card and wish fields, the heading "Afhentning", "Telefon" chosen at the start).
 
 ### DD-52 Anledninger as built from B4 and B5 (proposals marked)
 Date: 2026-12-02 · Principles: DD-23 (hers to change), DD-45 (photos from her phone), DD-49 (chevrons, nothing guessed), DD-50 (type by role), P9 (never colour alone) · Evidence grade: C (Polaris index table and details page; iOS switch)
@@ -386,6 +389,7 @@ Decision: B6 as drawn (frame 110:104): the fee, the delivery days as seven butto
 Rejected: saving each field on its own (closing days would reach the shop while she is still typing the rest); refusing to close a day with orders (she may need to close because she is ill; the orders are hers to handle).
 Test: owner walkthrough: close Christmas, add a postcode, change the funeral limit, without help. Scripted run at 390 px: closing 24–26 Dec and 1 Jan removed them from the shop's dates; the local test order on 24 Dec was reported; removing them brought the dates back.
 Screenshots: [B6](design/implemented/2026-12-02-admin-b6.png), [editing](design/implemented/2026-12-02-admin-b6-edit.png), [saved with a warning](design/implemented/2026-12-02-admin-b6-saved.png).
+**Approved 4 Dec (Felix):** the remaining proposals (the same-day switch, the card price and opening-hours fields, removing and adding postcodes, closed days as "Fra" and "Til"). Which days are closed, and whether that should change on its own, is a question for the owner on 7 Dec.
 
 ### DD-54 The morning sheet and the pickup reminder (proposals for Felix)
 **Corrected the same day (2 Dec): this entry was wrong.** Felix's v2 already has frames for both, P2 (the morning sheet, drawn for A4) and E1 (the pickup reminder), and E2 (the monthly sales email that replaced the Salg screen B7); I did not look before building. Rebuilt to the frames: E1 word for word (greeting by first name, the bouquet, "Hent den her", the ring-back line, number and amount); P2's content and order on the 80 mm receipt (the day, "N ordrer: X levering, Y afhentning · Printet kl. …", deliveries by postcode with address, "SENEST KL." and "Ikke hjemme", pickups by time with name and phone, a box to tick each, the card-text line); E2 as drawn, with "N solgt i butikken" added only when there were counter sales (proposal: the frame has no place for them). Left from the first version: nothing but the black header on the slips. One difference raised, not changed: P2 says "kl. 7:00", the design's schedule says about 06:30. And in "Mere", a line says sales come by email on the 1st (proposal), as the Salg link is gone. **Felix, 2 Dec: approved** ("N solgt i butikken" in E2 and the line in "Mere"). The print time stays at about 06:30 (design decision 10) until Felix says otherwise.
@@ -396,9 +400,16 @@ Rejected: the slips again in the morning (the fallback "Print dagens sedler" alr
 Test: the owner reads the morning sheet in the walkthrough; whether a customer who gets the reminder comes in the slot is seen in her first weeks.
 Screenshot: [morning sheet](design/implemented/2026-12-02-printer-morning-sheet.png).
 
+### DD-55 No "Glemt adgangskoden?" link on the sign-in screen
+Date: 2026-12-04 · Principles: P9 (security), DD-41 (the passkey is the way in) · Evidence grade: B (OWASP Forgot Password Cheat Sheet: a reset by email is only as strong as the mailbox; NIST SP 800-63B on recovery)
+Decision (Felix, 4 Dec, option a of three raised on 30 Nov): B1's "Glemt adgangskoden?" link is not built. The passkey (Face ID) is the everyday way in; a forgotten password is reset by whoever looks after the site with `npm run owner:create -w backend`, written into the hand-over sheet. One owner account makes this a rare, human step rather than a flow anyone on the internet can start.
+Rejected: (b) a reset by email that also requires a passkey on a device already signed in (safer, but one more flow to build and explain for an event expected perhaps once); (c) a reset by email only (makes her mailbox the only key, which undoes the second factor of DD-41).
+Differs from Felix's frame B1, which draws the link; the frame is kept as drawn.
+Test: in the owner walkthrough, ask what she would do if she forgot the password; the answer should be "Face ID" or "call".
+
 ### DD-56 The hero follows "Månedens buket"
 Date: 2026-12-04 · Principles: DD-23 (hers to change), DD-04 (the featured bouquet), CLAUDE.md override 4 (no stock photos at launch) · Evidence grade: C (Felix's call; product-led heroes are common in the competitor analysis, but the choice is not tested)
-Decision (Felix, 4 Dec): the front page hero shows the main photo of the featured bouquet, cropped automatically to the hero (centred cover crop, as before), so her one choice with "Skift" drives both the hero and Månedens buket below it. With no bouquet or no photo, the hero shows the photo of Nikita in front of her shop (option b). In production builds the stock stand-ins never show; a bouquet without a photo shows "Foto kommer". Change: [hero-from-featured](../openspec/changes/hero-from-featured/proposal.md).
+Decision (Felix, 4 Dec): the front page hero shows the main photo of the featured bouquet, cropped automatically to the hero (centred cover crop, as before), so her one choice with "Skift" drives both the hero and Månedens buket below it. With no bouquet or no photo, the hero shows the photo of Nikita in front of her shop (option b). In production builds the stock stand-ins never show; a bouquet without a photo shows "Foto kommer". Change: [hero-from-featured](../openspec/changes/archive/2026-12-04-hero-from-featured/proposal.md).
 Rejected: (a) no hero when there is no photo (Claude's recommendation, as the Nikita photo is also under "Besøg Nikita"); (c) a brand panel with the logo; a separate front-page photo in the back office (a second thing to keep in step); a focal-point setting (a tool to learn).
 Test: after photo day, does the centred crop keep her bouquets whole? In the usability test, does anyone read the hero as a different bouquet from Månedens buket?
 Screenshots: [with a bouquet photo](design/implemented/2026-12-04-hero-featured-photo.png), [Nikita fallback](design/implemented/2026-12-04-hero-nikita-fallback.png).
