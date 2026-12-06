@@ -2,9 +2,9 @@
 
 ## 1. Front page (frame S1 v0.4)
 
-- [ ] 1.1 Read frame 198:3 with `get_design_context` and note its values in the process note. Hero `Photo` changes to 4:5 and the occasion cards to 4:5; verify at 390 px in the dev server that nothing shifts while photos load
-- [ ] 1.2 Featured block order: "Månedens buket", name, "Se fra", then the shop sentence as the Sand meta-role `<h1>`; the e2e home test asserts the order and that the page still has exactly one h1
-- [ ] 1.3 `ClockIcon` (Phosphor Light path from 199:189) in `icons.tsx`. In "Besøg Nikita", the address, phone and opening hours become footer-style 48 px rows and the phone leaves the story text; e2e: the phone row is a `tel:` link and the address row opens the map
+- [x] 1.1 Read frame 198:3 with `get_design_context` and note its values in the process note. Hero `Photo` changes to 4:5 and the occasion cards to 4:5; verify at 390 px in the dev server that nothing shifts while photos load
+- [x] 1.2 Featured block order: "Månedens buket", name, "Se fra", then the shop sentence as the Sand meta-role `<h1>`; the e2e home test asserts the order and that the page still has exactly one h1
+- [x] 1.3 `ClockIcon` (Phosphor Light path from 199:189) in `icons.tsx`. In "Besøg Nikita", the address, phone and opening hours become footer-style 48 px rows and the phone leaves the story text; e2e: the phone row is a `tel:` link and the address row opens the map
 
 ## 2. Footer from 600 px
 

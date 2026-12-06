@@ -11,7 +11,7 @@ export function OccasionCard({ occasion }: { occasion: OccasionSummary }) {
     <Link href={`/anledning/${occasion.slug}`} className={styles.card}>
       <Photo
         photo={occasion.mainPhoto ?? standInFor(occasion.slug)}
-        ratio={5 / 7}
+        ratio={4 / 5}
         sizes="(max-width: 600px) 50vw, 552px"
       />
       <span className={styles.name}>{occasion.name}</span>

@@ -1,4 +1,5 @@
-/* The hero stays an edge-to-edge band. On the phone it is 6:5; from tablet
+/* The hero stays an edge-to-edge band. On the phone it is 4:5 (V0.4,
+   Felix, 5 Dec: the bouquet photos are portrait); from tablet
    up the same band is lower, so the intro line and the recommended bouquet
    show on the first screen (DD-31, lowered again 27 Nov: Felix found 60 %
    "comically big"). The photo fills it and is cropped. */
@@ -10,26 +11,28 @@
   }
 }
 
-/* Grouping by proximity (Felix, 27 Nov, DD-37): 16 px inside a group, three
-   times that between the recommendation, the occasions and the visit, so
-   each reads as its own block instead of one long run. */
+/* V0.4 frame S1 (Felix, 5 Dec): label, name and button directly under
+   the photo, 8 px apart, then the shop sentence in Sand and a Linen line
+   that closes the block (DD-37's grouping by proximity). */
 .featured {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--page-inline) var(--space-6);
+  gap: var(--space-1);
+  padding: var(--space-2) var(--page-inline) var(--space-3);
 }
 
+/* The page's h1, in the meta role (14 px, Sand on Paper 5.3:1). */
 .intro {
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--linen);
   color: var(--color-text-muted);
   font-family: var(--font-body);
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: var(--weight-regular);
-  line-height: var(--leading-body);
+  line-height: 1.6;
 }
 
-/* The recommendation as one group: label, name, button (DD-38, from
-   Felix's v2 frame). */
+/* The recommendation as one group: label, name, button (DD-38). */
 .pick {
   display: flex;
   flex-direction: column;
@@ -37,16 +40,8 @@
 }
 
 .label {
-  color: var(--color-text-muted);
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.pick .primary,
-.pick .secondary {
-  margin-top: var(--space-1);
+  line-height: 1.6;
 }
 
 .featuredName {
@@ -79,7 +74,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: 0 var(--page-inline) var(--space-6);
+  padding: var(--space-1) var(--page-inline) var(--space-4);
 }
 
 .occasions h2,
@@ -100,8 +95,8 @@
 .visit {
   display: grid;
   grid-template-columns: 45% 1fr;
-  gap: var(--space-3) var(--grid-gutter);
-  padding: 0 var(--page-inline) var(--space-6);
+  gap: var(--space-2) var(--grid-gutter);
+  padding: var(--space-3) var(--page-inline) var(--space-4);
 }
 
 .visitText {
@@ -112,27 +107,43 @@
   font-size: var(--text-sm);
 }
 
-/* On the phone the extra text and the map run under photo and text. */
-.visitMore {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+/* On the phone the story and the facts run under photo and text. */
+.story,
+.facts {
   grid-column: 1 / -1;
   min-width: 0;
 }
 
-.visitMore a {
-  color: var(--color-link);
-  white-space: nowrap;
+.story {
+  font-size: var(--text-sm);
+  line-height: 1.5;
 }
 
-.address {
+/* The facts as the footer's rows (V0.4, Felix, 5 Dec): 48 px, icon left,
+   Linen lines between, the whole row the link where it leads somewhere. */
+.facts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--linen);
+}
+
+.facts > li {
+  border-bottom: 1px solid var(--linen);
+}
+
+.fact {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
-  min-height: 44px;
+  gap: 12px;
+  min-height: 48px;
   color: var(--color-text);
   text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.fact svg {
+  flex: none;
 }
 
 /* From tablet up (DD-32): portrait at most 4 columns on the left; text,
@@ -140,16 +151,17 @@
 @media (min-width: 600px) {
   .visit {
     grid-template-columns: min(45%, 360px) 1fr;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     align-items: start;
   }
 
   .visitPhoto {
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
   }
 
   .visitText,
-  .visitMore {
+  .story,
+  .facts {
     max-width: var(--measure);
   }
 
@@ -158,7 +170,8 @@
     font-size: var(--text-base);
   }
 
-  .visitMore {
+  .story,
+  .facts {
     grid-column: 2;
   }
 
