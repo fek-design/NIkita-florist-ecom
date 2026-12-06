@@ -120,6 +120,13 @@
       "when": 1796216971840,
       "tag": "0016_monthly_report",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796470237760,
+      "tag": "0017_shop_cvr",
+      "breakpoints": true
     }
   ]
 }

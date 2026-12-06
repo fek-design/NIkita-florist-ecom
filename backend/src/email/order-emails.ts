@@ -10,6 +10,7 @@ import {
   orderLines,
   orders,
 } from "../db/schema.js";
+import { KEY_TERMS } from "../legal/key-terms.js";
 import { formatKroner } from "../lib/money.js";
 import { getShopDetails, shopAddress } from "../shop/details.js";
 
@@ -85,8 +86,17 @@ function where({ order, town, shop }: OrderForEmail): string {
   return `${order.recipientName}, ${order.recipientAddress}, ${order.recipientPostcode} ${town ?? ""}`.trim();
 }
 
-export function confirmationEmail(data: OrderForEmail): Mail {
+export function confirmationEmail(
+  data: OrderForEmail,
+  siteUrl = "http://localhost:3000",
+): Mail {
   const { order, lines, shop } = data;
+  const termsUrl = `${siteUrl.replace(/\/$/, "")}/handelsbetingelser`;
+  const shopLine = [
+    shop.name,
+    shopAddress(shop),
+    ...(shop.cvr ? [`CVR-nr. ${shop.cvr}`] : []),
+  ].join(" · ");
   const subject = `Tak for din bestilling, ordre ${order.number}`;
   const lineText = lines.flatMap((l) => [
     `${l.quantity} × ${l.occasionName} · ${TIER[l.tier]}: ${formatKroner(l.unitPriceOere * l.quantity)}`,
@@ -116,7 +126,13 @@ export function confirmationEmail(data: OrderForEmail): Mail {
     ...cards.map((c) => `Kortet lyder: "${c}"`),
     "",
     `Spørgsmål? Ring til ${shop.phone} eller skriv til ${shop.email}.`,
-    `${shop.name} · ${shopAddress(shop)}`,
+    "",
+    "Godt at vide",
+    KEY_TERMS.withdrawal,
+    KEY_TERMS.complaint,
+    `Handelsbetingelser: ${termsUrl}`,
+    "",
+    shopLine,
   ]
     .filter((line, i, all) => line !== "" || all[i - 1] !== "")
     .join("\n");
@@ -137,7 +153,13 @@ ${order.deliveryFeeOere > 0 ? `<p style="margin:0">Levering: ${formatKroner(orde
 ${notHome ? `<p style="margin:0 0 4px">${e(notHome)}</p>` : ""}
 ${cards.map((c) => `<p style="margin:12px 0 0">Kortet lyder: “${e(c)}”</p>`).join("")}
 <p style="margin:24px 0 0">Spørgsmål? Ring til ${e(shop.phone)} eller skriv til ${e(shop.email)}.</p>
-<p style="margin:8px 0 0;color:#7a644f;font-size:14px">${e(shop.name)} · ${e(shopAddress(shop))}</p>
+<div style="border-top:1px solid #dcd4d1;margin:24px 0 0;padding:16px 0 0">
+<p style="margin:0 0 4px;font-weight:600">Godt at vide</p>
+<p style="margin:0 0 4px">${e(KEY_TERMS.withdrawal)}</p>
+<p style="margin:0 0 4px">${e(KEY_TERMS.complaint)}</p>
+<p style="margin:0"><a href="${e(termsUrl)}" style="color:#2d2a26">Læs handelsbetingelserne</a></p>
+</div>
+<p style="margin:16px 0 0;color:#7a644f;font-size:14px">${e(shopLine)}</p>
 </div></body></html>`;
   return { to: order.buyerEmail ?? "", subject, html, text };
 }
@@ -300,7 +322,11 @@ ${to.length ? `<hr style="border:0;border-top:1px solid #000;margin:10px 0"><div
 }
 
 /** ownerEmail overrides where slips go (tests); normally her "orders go to". */
-export type EmailSettings = { ownerEmail?: string };
+export type EmailSettings = {
+  ownerEmail?: string;
+  /** The shop's address (FRONTEND_URL), for the link to the terms. */
+  siteUrl?: string;
+};
 
 /**
  * Writes the two emails for each newly paid order to the outbox (once per
@@ -318,7 +344,10 @@ export async function sendPaidOrderEmails(
   if (orderIds.length === 0) return result;
   for (const data of await loadOrders(db, orderIds)) {
     const mails = [
-      { kind: "confirmation" as const, mail: confirmationEmail(data) },
+      {
+        kind: "confirmation" as const,
+        mail: confirmationEmail(data, settings.siteUrl),
+      },
       {
         kind: "owner_slip" as const,
         mail: ownerSlipEmail(

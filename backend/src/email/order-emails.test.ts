@@ -8,6 +8,7 @@ import { seed } from "../db/seed.js";
 import { emailOutbox, occasions, orders, shopDetails } from "../db/schema.js";
 import { FALLBACK_SHOP } from "../shop/details.js";
 import { placeOrder } from "../orders/capacity.js";
+import { KEY_TERMS } from "../legal/key-terms.js";
 import {
   danishLongDate,
   escapeHtml,
@@ -118,6 +119,25 @@ describe("sendPaidOrderEmails", () => {
     const confirmation = sent.find((m) => m.to === "mette@eksempel.dk")!;
     expect(confirmation.text).toContain("Kort: 20 kr.");
     expect(confirmation.text).toContain("Ønske: Ingen liljer");
+  });
+
+  it("carries the key terms, the CVR and a link to the terms (legal-and-help-pages)", async () => {
+    await db.update(shopDetails).set({ cvr: "34815356" });
+    const order = await paidOrder();
+    await sendPaidOrderEmails(
+      db,
+      mailer,
+      [order.id],
+      { ...settings, siteUrl: "https://butik.example/" },
+      NOW,
+    );
+    const confirmation = sent.find((m) => m.to === "mette@eksempel.dk")!;
+    for (const part of [confirmation.text, confirmation.html]) {
+      expect(part).toContain(KEY_TERMS.withdrawal);
+      expect(part).toContain(KEY_TERMS.complaint);
+      expect(part).toContain("https://butik.example/handelsbetingelser");
+      expect(part).toContain("CVR-nr. 34815356");
+    }
   });
 
   it("escapes a wish before it reaches the HTML", async () => {
