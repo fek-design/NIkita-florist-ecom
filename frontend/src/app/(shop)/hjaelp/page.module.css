@@ -1,0 +1,25 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: calc(var(--measure) + 2 * var(--grid-margin));
+  padding: var(--space-3) var(--page-inline) var(--space-8);
+}
+
+.page h1 {
+  font-size: var(--text-2xl);
+}
+
+.contact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.contact h2 {
+  font-size: var(--text-xl);
+}
+
+.contact a {
+  color: var(--color-link);
+}

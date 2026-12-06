@@ -1,0 +1,116 @@
+/* The help page: the shop's own text field (order form) and native
+   disclosures for the questions; roles from the brand scale (DD-50). */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field[hidden] {
+  display: none;
+}
+
+.label {
+  font-weight: var(--weight-semibold);
+}
+
+/* 16 px text so iPhones do not zoom in on focus (brand guide). */
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid var(--sand);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-base);
+}
+
+/* The browser's own clear button is blue and off-brand; the field is
+   cleared like any other. */
+.field input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+}
+
+.group h2 {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-xl);
+}
+
+/* One question: a full-width 48 px row between Linen lines, like the
+   footer's contact rows (DD on the footer). */
+.question {
+  border-bottom: 1px solid var(--linen);
+}
+
+.question summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: var(--space-1) 0;
+  font-weight: var(--weight-semibold);
+  list-style: none;
+  cursor: pointer;
+}
+
+.question summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A chevron shows the row opens (DD-49), pointing down when closed and up
+   when open; drawn with borders, so no icon file. */
+.question summary::after {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: translateY(-2px) rotate(45deg);
+  content: "";
+}
+
+.question[open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0 0 var(--space-2);
+}
+
+.answer a,
+.none a {
+  color: var(--color-link);
+}
+
+.none {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+}
+
+.none a {
+  color: var(--ink);
+}
