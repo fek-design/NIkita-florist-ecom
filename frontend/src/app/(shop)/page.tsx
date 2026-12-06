@@ -8,7 +8,8 @@ import { kroner } from "@/lib/format";
 import { openingHoursInWords } from "@/lib/opening-hours";
 import { phoneHref, shopAddress } from "@/lib/shop";
 import { getShop } from "@/lib/shop-server";
-import { HERO_STAND_IN, VISIT_STAND_IN } from "@/lib/stand-ins";
+import { heroPhoto } from "@/lib/hero";
+import { NIKITA_PHOTO } from "@/lib/stand-ins";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -37,7 +38,13 @@ export default async function Home() {
   return (
     <>
       <div className={styles.hero}>
-        <Photo photo={HERO_STAND_IN} ratio={6 / 5} sizes="100vw" priority />
+        {/* Månedens buket's own photo, or Nikita (hero-from-featured). */}
+        <Photo
+          photo={heroPhoto(featured)}
+          ratio={6 / 5}
+          sizes="100vw"
+          priority
+        />
       </div>
 
       <section className={styles.featured} aria-labelledby="anbefaling">
@@ -82,7 +89,7 @@ export default async function Home() {
         aria-labelledby="besoeg-titel"
       >
         <div className={styles.visitPhoto}>
-          <Photo photo={VISIT_STAND_IN} ratio={168 / 198} sizes="45vw" />
+          <Photo photo={NIKITA_PHOTO} ratio={168 / 198} sizes="45vw" />
         </div>
         <div className={styles.visitText}>
           <h2 id="besoeg-titel">Besøg Nikita</h2>

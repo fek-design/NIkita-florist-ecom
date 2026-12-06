@@ -406,3 +406,11 @@ Decision (Felix, 4 Dec, option a of three raised on 30 Nov): B1's "Glemt adgangs
 Rejected: (b) a reset by email that also requires a passkey on a device already signed in (safer, but one more flow to build and explain for an event expected perhaps once); (c) a reset by email only (makes her mailbox the only key, which undoes the second factor of DD-41).
 Differs from Felix's frame B1, which draws the link; the frame is kept as drawn.
 Test: in the owner walkthrough, ask what she would do if she forgot the password; the answer should be "Face ID" or "call".
+
+### DD-56 The hero follows "Månedens buket"
+Date: 2026-12-04 · Principles: DD-23 (hers to change), DD-04 (the featured bouquet), CLAUDE.md override 4 (no stock photos at launch) · Evidence grade: C (Felix's call; product-led heroes are common in the competitor analysis, but the choice is not tested)
+Decision (Felix, 4 Dec): the front page hero shows the main photo of the featured bouquet, cropped automatically to the hero (centred cover crop, as before), so her one choice with "Skift" drives both the hero and Månedens buket below it. With no bouquet or no photo, the hero shows the photo of Nikita in front of her shop (option b). In production builds the stock stand-ins never show; a bouquet without a photo shows "Foto kommer". Change: [hero-from-featured](../openspec/changes/archive/2026-12-04-hero-from-featured/proposal.md).
+Rejected: (a) no hero when there is no photo (Claude's recommendation, as the Nikita photo is also under "Besøg Nikita"); (c) a brand panel with the logo; a separate front-page photo in the back office (a second thing to keep in step); a focal-point setting (a tool to learn).
+Test: after photo day, does the centred crop keep her bouquets whole? In the usability test, does anyone read the hero as a different bouquet from Månedens buket?
+Screenshots: [with a bouquet photo](design/implemented/2026-12-04-hero-featured-photo.png), [Nikita fallback](design/implemented/2026-12-04-hero-nikita-fallback.png).
+
