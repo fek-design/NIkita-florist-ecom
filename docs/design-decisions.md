@@ -431,3 +431,34 @@ Until Monday the questions are the ones the documents answer; the real ones come
 Test: in the usability test, give the task "find out if you can get your money back" and watch whether people type, scroll or give up.
 Screenshots: [help](design/implemented/2026-12-05-help.png), [filtered](design/implemented/2026-12-05-help-filter.png), [no match](design/implemented/2026-12-05-help-no-match.png).
 
+
+### DD-59 Front page V0.4: 4:5 photos, the recommendation under its photo, the visit facts as rows
+Date: 2026-12-06 · Principles: P7 (images without jumps), P10 (one source for the shop's facts), DD-37 (grouping by proximity), DD-50 (type by role) · Evidence grade: C (Felix's frame S1 v0.4; NN/g on proximity)
+Decision (Felix, frame drawn 5 Dec, approved 6 Dec): the hero and the occasion cards become 4:5, the shape of the bouquet photos, instead of 6:5 and 5:7. "Månedens buket", the bouquet's name and "Se fra" sit directly under the hero photo, which is that bouquet's photo (DD-56); the shop sentence follows as a quiet 14 px Sand line closed by a Linen line. The sentence stays the page's only h1 for search engines; it comes after the group in the source too, so screen readers hear the order the eye sees (WCAG 1.3.2). The label "Månedens buket" is 14 px Ink in regular, as drawn, not the uppercase Sand label built from v2. In "Besøg Nikita" the address, phone and opening hours become rows like the footer's (48 px, icon left, Linen lines); the phone number leaves the story text; the opening hours get a clock icon (Phosphor Light, like the rest).
+Rejected: keeping the sentence first in the source and moving it down with CSS (reading order differs from the visual order); the phone number in the running text (hard to tap, and the only fact not on a row).
+Test: in the usability test, ask "Hvornår har butikken åbent, og hvordan ringer du til hende?" from the front page, and watch whether people find the rows without scrolling back.
+Screenshot: [front page](design/implemented/2026-12-06-front-page.png).
+
+### DD-60 The footer from 600 px keeps its line
+Date: 2026-12-06 · Principles: DD-36 (the footer splits from tablet up), DD-37 (grouping by proximity) · Evidence grade: C (Felix's frame "Footer C fra 600 px")
+Decision (Felix, 5–6 Dec): from 600 px the logo is as tall as the Kontakt block beside it, and the CVR, the links and secure payment run across the full width under one Linen line. Felix asked to keep the line when an earlier version of the frame had dropped it. The payment's own line goes, so there is one line, not two. Found when built: at 600 px a logo of the frame's size pushed the email address onto two lines, so below about 680 px the logo is capped at 36 % of the screen width (a size adjustment, allowed by the rule for Felix's frames).
+Test: checked at 600, 768 and 1280 px; the phone footer (<600 px) is unchanged.
+Screenshots: [768 px](design/implemented/2026-12-06-footer-768.png), [600 px](design/implemented/2026-12-06-footer-600.png).
+
+### DD-61 The size line shows only her size text
+Date: 2026-12-06 · Principles: DD-50 (type by role), heuristic 8 (aesthetic and minimalist design) · Evidence grade: C (Felix's frame S4 v0.4)
+Decision (Felix, 5 Dec): under the three size buttons the line reads only the owner's size text ("ca. 45 cm høj, 15–20 stilke"), not "Mellem: …". The chosen button already says which size it is. Nikita's real texts come after Monday; today's seed says "Mellem buket".
+Screenshot: [size line](design/implemented/2026-12-06-size-line.png).
+
+### DD-62 A calendar in the brand's look for "Anden dato"
+Date: 2026-12-06 · Principles: P2 (only real dates), P9 (never colour alone), P10 (facts from the settings), P1 (phone first) · Evidence grade: C (Felix's frame S4-kalender; the WAI-ARIA date picker dialog pattern for keyboard and screen reader)
+Decision (Felix, 5 Dec): "Anden dato" opens a calendar 8 px under the day row, over the content below: "Vælg dag" with a close button, month arrows (44 px, Sand border), the weekday row, then the month. Days that cannot be chosen are struck through and faded, not removed, so the month keeps its shape and the visitor sees that Sundays and closed days exist; today is underlined; the chosen day is Ink. The note under it reads the delivery days from the settings ("Vi leverer mandag til lørdag. Overstregede dage kan ikke vælges."); for pickup it reads the opening days ("Butikken har åbent …"), which is my wording, a proposal for Felix. It replaces the phone's own list, which could not say why a day was missing. Built in the repo (a 6×7 grid), not with a date-picker library, so no new dependency. Keyboard: arrows by day and week, Page Up/Down by month, Enter chooses, Escape closes, focus returns to "Anden dato".
+Rejected: `<input type="date">` (cannot strike out days or carry the note, looks different on every phone); an inline panel that pushes the slots and the button down (not what Felix drew).
+Test: e2e by keyboard; VoiceOver by hand (Felix); in the usability test, the task "bestil til torsdag i næste uge".
+Screenshot: [calendar](design/implemented/2026-12-06-calendar.png).
+
+### DD-63 Help page V0.4: only the first answer open
+Date: 2026-12-06 · Principles: DD-58 (the help page), DD-49 (rows that show they open) · Evidence grade: C (NN/g on accordions: open content makes a long page, one open row shows how the rest work)
+Decision: under "Mest spurgt" only the first answer stands open; the others are closed rows. This was marked FORSLAG on frame S11, and Felix approved the frames as drawn on 6 Dec. While filtering, every match stands open (S11b); the no-match box is Linen with its first line in semibold (S11c). The terms and the privacy policy number their contents links and sections in the text ("1. Sælger"), so a link and its section show the same number (S9, S10).
+Test: the usability task from DD-58; watch whether people open the closed rows.
+Screenshots: [help](design/implemented/2026-12-06-help.png), [filtered](design/implemented/2026-12-06-help-filter.png), [no match](design/implemented/2026-12-06-help-no-match.png), [terms](design/implemented/2026-12-06-terms.png), [privacy](design/implemented/2026-12-06-privacy.png).

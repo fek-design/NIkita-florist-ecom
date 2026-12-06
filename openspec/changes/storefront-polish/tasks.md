@@ -43,9 +43,9 @@
 
 ## 5. Checks and docs
 
-- [ ] 5.1 `npm run lint`, `npm run typecheck`, `npm test`, `npm run format:check`, `npm run build` and `npm run test:e2e` pass. Accessibility spot check: headings in order, focus visible, and contrast of the Sand meta line on Paper from `ref/brand/contrast.md`
-- [ ] 5.2 Screenshots at 390 px (front page, occasion page with the calendar open, terms, privacy, help, help with no match) and 768 px (footer) in `docs/design/implemented/`, each set beside its frame
-- [ ] 5.3 Decision-log entries from DD-59 on:
+- [x] 5.1 `npm run lint`, `npm run typecheck`, `npm test`, `npm run format:check`, `npm run build` and `npm run test:e2e` pass. Accessibility spot check: headings in order, focus visible, and contrast of the Sand meta line on Paper from `ref/brand/contrast.md`
+- [x] 5.2 Screenshots at 390 px (front page, occasion page with the calendar open, terms, privacy, help, help with no match) and 768 px (footer) in `docs/design/implemented/`, each set beside its frame
+- [x] 5.3 Decision-log entries from DD-59 on:
   - the front page polish (crop, order, visit rows);
   - the tablet footer with the line kept;
   - the size line;

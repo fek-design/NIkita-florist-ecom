@@ -1,6 +1,6 @@
 # Design: storefront-polish
 
-Process note: [docs/process/2026-12-06-storefront-polish.md](../../../docs/process/2026-12-06-storefront-polish.md) (written during apply).
+Process note: [docs/process/2026-12-06-storefront-polish.md](../../../docs/process/2026-12-06-storefront-polish.md).
 
 ## Context
 
