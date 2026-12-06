@@ -12,9 +12,9 @@
 
 ## 3. Occasion page (frames S4 v0.4, S4-kalender)
 
-- [ ] 3.1 Size line shows only the size text; the unit or e2e check reads "ca. 45 cm høj …" without "Mellem:"
-- [ ] 3.2 `monthGrid(year, month)` in `lib/dates.ts` with unit tests: a month starting on Monday and one on Sunday, February in a leap year, and December to January
-- [ ] 3.3 `date-calendar.tsx` built to frame 199:241, with all of:
+- [x] 3.1 Size line shows only the size text; the unit or e2e check reads "ca. 45 cm høj …" without "Mellem:"
+- [x] 3.2 `monthGrid(year, month)` in `lib/dates.ts` with unit tests: a month starting on Monday and one on Sunday, February in a leap year, and December to January
+- [x] 3.3 `date-calendar.tsx` built to frame 199:241, with all of:
   - the dialog with "Vælg dag" and the X;
   - 44 px month buttons, with the limits from design decision 2;
   - the weekday row;
@@ -26,7 +26,7 @@
   - focus on open; arrows and Page Up/Down; Enter or Space chooses; Escape and X close; focus returns to "Anden dato";
   - an e2e test runs the whole path by keyboard;
   - VoiceOver spot check of a disabled day's name and of today.
-- [ ] 3.5 e2e helpers:
+- [x] 3.5 e2e helpers:
   - `pickSomeDay` uses the calendar;
   - `chooseDelivery` picks the first quick choice that is a date.
 

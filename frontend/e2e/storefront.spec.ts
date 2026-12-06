@@ -7,11 +7,24 @@ const BASKET = "Kurv";
 async function chooseDelivery(page: Page) {
   await page.getByLabel("Postnummer").fill("4300");
   await expect(page.getByText("Vi leverer til 4300 Holbæk")).toBeVisible();
+  // The first quick choice that is a day: at the weekend "I dag" (and on
+  // Saturday "I morgen") is not offered, and the first radio is then
+  // "Anden dato", which opens the calendar instead of choosing a day.
   await page
     .getByRole("radiogroup", { name: "Dag" })
     .getByRole("radio")
+    .filter({ hasNotText: "Anden dato" })
+    .first()
+    .or(page.getByRole("radio", { name: /Anden dato/ }))
     .first()
     .click();
+  const calendar = page.getByRole("dialog", { name: "Vælg dag" });
+  if (await calendar.isVisible()) {
+    await calendar
+      .locator("button[data-date]:not([aria-disabled])")
+      .first()
+      .click();
+  }
 }
 
 test("front page to cart, kept after a reload", async ({ page }) => {
@@ -97,12 +110,73 @@ test("keyboard only: occasion, size, delivery, day and cart, focus always visibl
   }
   await expectFocusRing(page);
   await page.keyboard.press("Enter");
+  // At the weekend the first day button is "Anden dato": the calendar opens
+  // with focus on the first day that can be chosen, and Enter chooses it.
+  const calendar = page.getByRole("dialog", { name: "Vælg dag" });
+  if (await calendar.isVisible()) {
+    await expectFocusRing(page);
+    await page.keyboard.press("Enter");
+    await expect(calendar).toBeHidden();
+  }
 
   const add = page.getByRole("button", { name: "Læg i kurven" });
   await add.focus();
   await expectFocusRing(page);
   await page.keyboard.press("Enter");
   await expect(page.getByText("Lagt i kurven")).toBeVisible();
+});
+
+test("Anden dato opens a calendar that works by keyboard", async ({ page }) => {
+  // V0.4 frame S4-kalender (Felix, 5 Dec), WAI-ARIA date picker pattern.
+  await page.goto("/anledning/bisaettelse");
+  await page.getByLabel("Postnummer").fill("4300");
+  await expect(page.getByText("Vi leverer til 4300 Holbæk")).toBeVisible();
+  const other = page.getByRole("radio", { name: /Anden dato/ });
+  await other.focus();
+  await page.keyboard.press("Enter");
+  const calendar = page.getByRole("dialog", { name: "Vælg dag" });
+  await expect(calendar).toBeVisible();
+  await expect(calendar).toContainText(
+    "Vi leverer mandag til lørdag. Overstregede dage kan ikke vælges.",
+  );
+  // Focus starts on an available day; Sundays are shown but cannot be chosen.
+  const focused = calendar.locator("button[data-date]:focus");
+  await expect(focused).not.toHaveAttribute("aria-disabled", "true");
+  await expect(
+    calendar
+      .getByRole("button", { name: /^søndag .*kan ikke vælges$/ })
+      .first(),
+  ).toBeVisible();
+
+  // A week on with the arrow key, into the next month with Page Down.
+  const start = await focused.getAttribute("data-date");
+  await page.keyboard.press("ArrowDown");
+  const week = await calendar
+    .locator("button[data-date]:focus")
+    .getAttribute("data-date");
+  expect(new Date(week!).getTime() - new Date(start!).getTime()).toBe(
+    7 * 86_400_000,
+  );
+  await page.keyboard.press("PageDown");
+  await page.keyboard.press("Enter");
+  await expect(calendar).toBeHidden();
+  await expect(other).toBeFocused();
+  await expect(other).toHaveAttribute("aria-checked", "true");
+
+  // Escape closes without choosing anything new.
+  const chosen = await other.innerText();
+  await page.keyboard.press("Enter");
+  await expect(calendar).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(calendar).toBeHidden();
+  await expect(other).toBeFocused();
+  expect(await other.innerText()).toBe(chosen);
+});
+
+test("the size line shows only the size text", async ({ page }) => {
+  // V0.4 frame S4 (Felix, 5 Dec): no tier name in front of the size.
+  await page.goto("/anledning/bisaettelse");
+  await expect(page.getByText(/^Mellem: /)).toHaveCount(0);
 });
 
 async function expectFocusRing(page: Page) {
