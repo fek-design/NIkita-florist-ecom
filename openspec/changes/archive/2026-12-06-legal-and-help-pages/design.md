@@ -1,6 +1,6 @@
 # Design: legal-and-help-pages
 
-Process note: [2026-12-05-legal-and-help-pages.md](../../../docs/process/2026-12-05-legal-and-help-pages.md)
+Process note: [2026-12-05-legal-and-help-pages.md](../../../../docs/process/2026-12-05-legal-and-help-pages.md)
 
 ## Context
 
