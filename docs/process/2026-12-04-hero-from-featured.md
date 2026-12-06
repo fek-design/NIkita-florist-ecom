@@ -1,6 +1,6 @@
 # Hero from the featured bouquet
 
-Change: [openspec/changes/hero-from-featured](../../openspec/changes/hero-from-featured/proposal.md)
+Change: [openspec/changes/archive/2026-12-04-hero-from-featured](../../openspec/changes/archive/2026-12-04-hero-from-featured/proposal.md)
 
 ## Goal
 
@@ -29,7 +29,7 @@ Found while scoping: the other stock stand-ins would appear in production as soo
 
 ## Decisions
 
-See [design.md](../../openspec/changes/hero-from-featured/design.md). Hero follows her choice: DD-23 (hers to change). Fallback: Felix's call (*opinion*). No stock photos in production: CLAUDE.md override 4 and the stand-in list.
+See [design.md](../../openspec/changes/archive/2026-12-04-hero-from-featured/design.md). Hero follows her choice: DD-23 (hers to change). Fallback: Felix's call (*opinion*). No stock photos in production: CLAUDE.md override 4 and the stand-in list.
 
 ## How it will be checked
 
