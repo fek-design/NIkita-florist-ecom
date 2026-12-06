@@ -232,3 +232,24 @@ test("a town finds the place, by touch and by keyboard", async ({ page }) => {
     page.getByRole("button", { name: /Hent i butikken/ }),
   ).toBeVisible();
 });
+
+test("on a laptop the photo sits beside the choices and four cards share a row", async ({
+  page,
+}) => {
+  // v0.5 (Felix, 6 Dec, DD-64): the classic product page from 1024 px.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/anledning/bisaettelse");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  // The photo column is the article's first box (after the product data).
+  const photo = await page.locator("article > div").first().boundingBox();
+  const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
+  expect(heading!.x).toBeGreaterThan(photo!.x + photo!.width);
+  expect(photo!.height).toBeLessThan(900);
+
+  await page.goto("/");
+  const tops = await page
+    .locator("#anledninger ~ ul > li")
+    .evaluateAll((cards) => cards.map((c) => c.getBoundingClientRect().top));
+  expect(tops).toHaveLength(4);
+  expect(new Set(tops).size).toBe(1);
+});

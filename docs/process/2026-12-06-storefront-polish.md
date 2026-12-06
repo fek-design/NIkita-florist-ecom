@@ -81,3 +81,21 @@ Build Felix's V0.4 corrections to the live storefront exactly as drawn. He revie
   - the front page's h1 coming after the bouquet name.
 - **The pickup note wording** "Butikken har åbent …" is a proposal.
 - **Desktop (≥1024 px)** inherits the tablet rules; no frame covers it.
+
+## Added the same day: desktop layout (v0.5)
+
+- **Why.** After seeing the polished pages, Felix found the desktop product photo "just too big compared to the other options we can have". It was about 1130 × 1410 px at 1280, which is taller than a laptop screen.
+- **Options put to him.** Scope: product page and card grids (my recommendation), product page only, or the front-page hero as well. Split: 7/5 with the photo staying in view (my recommendation), half and half, or 7/5 with the photo scrolling. He chose the recommended pair.
+- **Honest history.** Side by side was rejected on 27 Nov (DD-29), and DD-31 left the big photo as a known issue. This is a change of mind, now from 1024 px instead of 600. It is logged as DD-64, with the earlier entries left as they were.
+- **Figma first** (Felix's standing request): two 1280 frames in the V0.4 section. "S4 Anledning desktop 1280 v0.5" was built from the v0.4 phone parts. "S1 + S3 kort desktop 1280 v0.5" has four 264 px cards and "Se alle" fitted to its text, as built from tablet up.
+- **Built.**
+  - The occasion page is a 7fr/5fr grid from 1024 px, and the photo column is sticky under the 72 px navbar.
+  - The card grids are four columns.
+  - The `sizes` hints were updated so the browser loads 648 px and 264 px images instead of full-width ones.
+- **Checked.**
+  - Screenshots at 1280 and 1024 px.
+  - A new e2e test at 1280 checks that the heading sits right of the photo and that the four cards share one row.
+  - The phone e2e suite is unchanged and passes.
+- **Open.**
+  - The photo (810 px) is still a little taller than a 1280 × 800 screen under the navbar, so the sticky photo only shows its effect when the choices grow (card, wishes, calendar).
+  - Capping the photo's height would crop the 4:5 shape. That is left to Felix and the laptop test.

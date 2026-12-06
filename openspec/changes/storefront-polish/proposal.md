@@ -38,6 +38,7 @@ Felix reviewed the live storefront on 5 Dec and drew the corrections as hi-fi fr
   - The layout follows the frames.
   - Under "Mest spurgt" only the first answer is open; the rest are closed. This was marked as a proposal on the frame, and Felix approved the frames as drawn.
   - While filtering, the matches stay open, and the no-match box is Linen.
+- **Desktop from 1024 px (v0.5, added 6 Dec; Felix: "the image is just too big").** The occasion page splits into the classic product page: the photo on the left in 7 of 12 columns, staying in view, and the choices on the right in 5. The occasion cards show four on a row on the front page and `/anledninger`. Below 1024 px nothing changes.
 - Decision-log entries, a process note and screenshots, as for every screen.
 
 ## Capabilities

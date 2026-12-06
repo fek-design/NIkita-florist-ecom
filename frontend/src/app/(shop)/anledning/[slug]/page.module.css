@@ -18,3 +18,31 @@
 .soldOut {
   font-weight: var(--weight-semibold);
 }
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* Desktop (v0.5, Felix, 6 Dec, DD-64): the classic product page. Photo 7 of
+   12 columns on the left, the choices 5 columns on the right; the photo
+   stays under the navbar while the choices scroll. Before this the 4:5
+   photo ran the full 1128 px and stood taller than a laptop screen
+   (DD-31's known issue). */
+@media (min-width: 1024px) {
+  .page {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    align-items: start;
+    gap: var(--grid-gutter);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-8);
+  }
+
+  .photo {
+    position: sticky;
+    top: calc(72px + var(--space-3));
+  }
+}

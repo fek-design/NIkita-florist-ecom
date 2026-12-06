@@ -12,7 +12,7 @@ export function OccasionCard({ occasion }: { occasion: OccasionSummary }) {
       <Photo
         photo={occasion.mainPhoto ?? standInFor(occasion.slug)}
         ratio={4 / 5}
-        sizes="(max-width: 600px) 50vw, 552px"
+        sizes="(min-width: 1024px) 264px, (max-width: 600px) 50vw, 552px"
       />
       <span className={styles.name}>{occasion.name}</span>
       <span className={styles.price}>

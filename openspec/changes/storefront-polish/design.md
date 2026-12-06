@@ -82,6 +82,10 @@ The phone footer (<600 px) does not change.
 - `pickSomeDay` in `checkout.spec.ts` opens the calendar and taps a random enabled day button, moving to the next month when the current one has none left.
 - `chooseDelivery` in `storefront.spec.ts` picks the first quick choice *that is a date*, not "Anden dato". On Saturdays and Sundays the first radio can be "Anden dato", which is why three tests fail at weekends today.
 
+### 8. Desktop: a grid on the existing article, no new markup order
+Added on 6 Dec (DD-64). The occasion article gets two wrappers, the photo and the choices (title plus form). From 1024 px it becomes `grid-template-columns: 7fr 5fr`, and the photo wrapper is `position: sticky` under the navbar. The source order (photo, then the choices) is the phone's, so the reading and tab order stay the same. The card grids add a four-column rule at the same breakpoint, and the image `sizes` hints follow, so the browser fetches images at the size they are shown.
+- *Rejected:* the split from 600 px (DD-29, rejected 27 Nov); half and half; a non-sticky photo.
+
 ## Risks / Trade-offs
 
 - **[Risk] A hand-built calendar misses a keyboard or screen-reader detail.** → Mitigation: unit tests for `monthGrid` (month starts, leap February, December to January), an e2e test with keyboard only (open, arrows, Enter, focus back), and a VoiceOver spot check, as in the accessibility task.

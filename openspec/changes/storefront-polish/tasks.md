@@ -54,6 +54,12 @@
 
   Each cites Felix's 6 Dec approval and its principle. Write the process note, and link it from this design.md
 
+## 6. Desktop layout (v0.5, added 6 Dec)
+
+- [x] 6.1 Figma frames "S4 Anledning desktop 1280 v0.5" and "S1 + S3 kort desktop 1280 v0.5" in the V0.4 section, from Felix's choice (product page and card grids; photo 7 / choices 5, sticky)
+- [x] 6.2 From 1024 px the occasion page splits 7fr/5fr with a sticky photo, and the card grids on `/` and `/anledninger` show four on a row; e2e at 1280 checks the heading beside the photo and the four cards on one row; screenshots at 1280 and 1024 px
+- [x] 6.3 DD-64 (logged as a change of mind from DD-29 and DD-31) and the process note's addendum
+
 ## Workflow follow-up
 
 - `docs/archive-legal-and-help-pages` is merged into `DevEnv` first; this branch is stacked on it.
