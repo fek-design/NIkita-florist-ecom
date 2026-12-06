@@ -8,7 +8,7 @@
 
 ## 2. Footer from 600 px
 
-- [ ] 2.1 Read frame 199:191; at ≥600 px, the logo is sized to the Kontakt block's height, and the CVR, links and payment span full width under the Linen line. Verify at 600, 768 and 1280 px; the phone footer is unchanged at 390 px
+- [x] 2.1 Read frame 199:191; at ≥600 px, the logo is sized to the Kontakt block's height, and the CVR, links and payment span full width under the Linen line. Verify at 600, 768 and 1280 px; the phone footer is unchanged at 390 px
 
 ## 3. Occasion page (frames S4 v0.4, S4-kalender)
 
