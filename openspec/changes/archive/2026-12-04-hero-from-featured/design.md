@@ -1,6 +1,6 @@
 # Design: hero-from-featured
 
-Process note: [2026-12-04-hero-from-featured.md](../../../docs/process/2026-12-04-hero-from-featured.md)
+Process note: [2026-12-04-hero-from-featured.md](../../../../docs/process/2026-12-04-hero-from-featured.md)
 
 ## Context
 
