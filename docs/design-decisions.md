@@ -470,3 +470,10 @@ This changes earlier decisions, and they are left as they were: DD-29 (two colum
 Rejected: half and half (a smaller photo and a form wider than it needs); the 7/5 split with the photo scrolling away; splitting the front-page hero as well (Felix chose the product page and the card grids only).
 Test: the laptop session in the usability test (8–9 Dec): choose a bouquet and reach "Læg i kurven" without scrolling back to the photo.
 Frames: Figma page 110:87, "S4 Anledning desktop 1280 v0.5" and "S1 + S3 kort desktop 1280 v0.5". Screenshots: [occasion page](design/implemented/2026-12-06-occasion-1280.png), [cards](design/implemented/2026-12-06-cards-1280.png).
+
+### DD-65 Several photos per bouquet: deferred
+Date: 2026-12-06 · Principles: P1 (phone first), heuristic 8 (aesthetic and minimalist design), DD-49 (nothing guessed) · Evidence grade: C (explored with Felix; common product-gallery patterns)
+Decision (Felix, 6 Dec): the occasion page keeps one photo for now. The back office already stores more photos per bouquet with a role (main, size, detail) and an order, but the shop shows only the main one.
+Explored and said no to, for now: on desktop, a grid of photos in the photo column (all visible, scroll) or a large photo with thumbnails, either below or at the side; on the phone, swiping with "1/3", stacked photos, or thumbnails. Recommended if it comes back: the grid on desktop and swiping on the phone, because with one photo the grid looks like today's page, and swiping is what phone users expect. Thumbnails suit shops with many photos per product, which a florist rarely has.
+Why not now: it only pays off with two or three photos per bouquet, and we do not know that Nikita will take them. Hand-over is on 9 Dec. Nothing is lost: extra photos she uploads stay stored and can be shown later without changing the back office.
+Revisit when: the photo day gives several photos per bouquet (the optional hand and close-up shots in the [photo day questions](research/2026-12-07-photo-day-questions.md)), or the usability test shows people asking how big a bouquet is.
