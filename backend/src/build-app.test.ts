@@ -8,6 +8,19 @@ describe("backend", () => {
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ service: "backend" });
   });
+
+  it("sends the security headers on every answer", async () => {
+    const app = buildApp({ pingDatabase: async () => 1 });
+    for (const url of ["/", "/findes-ikke"]) {
+      const response = await app.inject({ method: "GET", url });
+      const csp = String(response.headers["content-security-policy"]);
+      expect(csp).toContain("default-src 'none'");
+      expect(csp).toContain("frame-ancestors 'self'");
+      expect(csp).not.toContain("script-src");
+      expect(response.headers["x-content-type-options"]).toBe("nosniff");
+      expect(response.headers["referrer-policy"]).toBe("no-referrer");
+    }
+  });
 });
 
 describe("GET /health", () => {

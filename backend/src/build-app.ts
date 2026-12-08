@@ -63,6 +63,22 @@ export function registerRoutes(
   const pingDatabase =
     options.pingDatabase ?? (() => getDb().execute(sql`select 1`));
 
+  // Security headers on every answer (fix/security-headers, 8 Dec). The API
+  // answers JSON, photos and the printable slip pages, which carry only
+  // inline styles and images: nothing may run as a script, nothing load from
+  // elsewhere, and only the shop's own pages may frame them (the back office
+  // prints a slip through a hidden iframe). The frontend sends its own policy
+  // for the pages around them.
+  app.addHook("onSend", async (_request, reply, payload) => {
+    reply.header(
+      "Content-Security-Policy",
+      "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'",
+    );
+    reply.header("X-Content-Type-Options", "nosniff");
+    reply.header("Referrer-Policy", "no-referrer");
+    return payload;
+  });
+
   // Server errors never reach the visitor in detail: a failed query's message
   // contains the SQL. The full error, including Postgres's own reason (the
   // driver error behind Drizzle's wrapper), goes to the log only.
