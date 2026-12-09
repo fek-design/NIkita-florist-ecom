@@ -284,3 +284,8 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* The day row carries the calendar popup under it (S4-kalender). */
+.dayRow {
+  position: relative;
+}

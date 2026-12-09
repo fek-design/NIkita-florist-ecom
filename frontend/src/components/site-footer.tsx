@@ -19,9 +19,10 @@ import styles from "./site-footer.module.css";
 /**
  * Footer C (DD-08): a Sand band, the full logo in Paper, contact as
  * full-width 48 px rows, then CVR, the legal links (CLAUDE.md override 1)
- * and secure payment with the marks (DD-33). From tablet up it splits: a
- * larger logo on the left, the information on the right, payment across
- * both (DD-36). The phone keeps one column: a 390 px screen has no room
+ * and secure payment with the marks (DD-33). From tablet up it splits: the
+ * logo on the left as tall as the Kontakt block on the right, then CVR,
+ * links and payment across both under one Linen line (DD-36; V0.4, Felix,
+ * 5-6 Dec, who asked to keep the line). The phone keeps one column: a 390 px screen has no room
  * for the logo beside the email address (found with footer variant A).
  */
 export async function SiteFooter() {
@@ -71,22 +72,22 @@ export async function SiteFooter() {
             )}
           </li>
         </ul>
-        <div className={styles.legal}>
-          <p>
-            {shop.cvr ? (
-              `CVR-nr. ${shop.cvr}`
-            ) : (
-              <>
-                CVR-nr. <span className={styles.placeholder}>(følger)</span>
-              </>
-            )}
-          </p>
-          <p className={styles.links}>
-            <Link href="/hjaelp">Hjælp</Link>
-            <Link href="/handelsbetingelser">Handelsbetingelser</Link>
-            <Link href="/privatlivspolitik">Privatlivspolitik</Link>
-          </p>
-        </div>
+      </div>
+      <div className={styles.legal}>
+        <p>
+          {shop.cvr ? (
+            `CVR-nr. ${shop.cvr}`
+          ) : (
+            <>
+              CVR-nr. <span className={styles.placeholder}>(følger)</span>
+            </>
+          )}
+        </p>
+        <p className={styles.links}>
+          <Link href="/hjaelp">Hjælp</Link>
+          <Link href="/handelsbetingelser">Handelsbetingelser</Link>
+          <Link href="/privatlivspolitik">Privatlivspolitik</Link>
+        </p>
       </div>
       {/* Secure payment and the methods (Felix, 27 Nov). "Sikker betaling",
           not "100 %": no absolute claims (brand voice, marketing law). */}

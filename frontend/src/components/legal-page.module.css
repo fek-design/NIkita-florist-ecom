@@ -18,6 +18,11 @@
   font-size: var(--text-2xl);
 }
 
+/* Meta role in Ink, as in frames S9 and S10 (Felix, 5 Dec). */
+.validFrom {
+  font-size: var(--text-sm);
+}
+
 /* "Det vigtigste": the Linen panel with a Sand border (brand guide: Linen
    cards on Paper need a 1 px Sand border). */
 .summary {
@@ -49,17 +54,19 @@
   font-size: var(--text-xl);
 }
 
+/* Frames S9 and S10: the title, then the links straight under it as 44 px
+   rows, numbered in the text rather than by the list. */
 .contents {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
 }
 
 .contents ol {
   display: flex;
   flex-direction: column;
   margin: 0;
-  padding-left: var(--space-3);
+  padding: 0;
+  list-style: none;
 }
 
 /* 44 px tap targets for the jump links (spec: usable on a phone). */

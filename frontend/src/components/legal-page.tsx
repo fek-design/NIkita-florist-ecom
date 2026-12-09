@@ -24,7 +24,7 @@ export function LegalPage({
     <article className={styles.page}>
       <header className={styles.header}>
         <h1>{title}</h1>
-        <p className="muted">Gælder fra {validFrom}</p>
+        <p className={styles.validFrom}>Gælder fra {validFrom}</p>
       </header>
 
       <section className={styles.summary} aria-labelledby="det-vigtigste">
@@ -43,17 +43,23 @@ export function LegalPage({
           Indhold
         </h2>
         <ol>
-          {sections.map((s) => (
+          {/* Numbered in the text, as in frames S9 and S10, so a number
+              in a link matches the number on its section. */}
+          {sections.map((s, i) => (
             <li key={s.id}>
-              <a href={`#${s.id}`}>{s.title}</a>
+              <a href={`#${s.id}`}>
+                {i + 1}. {s.title}
+              </a>
             </li>
           ))}
         </ol>
       </nav>
 
-      {sections.map((s) => (
+      {sections.map((s, i) => (
         <section key={s.id} className={styles.section} aria-labelledby={s.id}>
-          <h2 id={s.id}>{s.title}</h2>
+          <h2 id={s.id}>
+            {i + 1}. {s.title}
+          </h2>
           {s.body}
         </section>
       ))}
