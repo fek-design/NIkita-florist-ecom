@@ -80,7 +80,7 @@ async function Occasion({ slug }: { slug: string }) {
 function Skeleton() {
   return (
     <div className={styles.page} aria-busy="true" aria-label="Henter buketten">
-      <Photo photo={null} ratio={4 / 5} sizes="100vw" />
+      <Photo photo={null} ratio={4 / 5} sizes="100vw" pending />
     </div>
   );
 }

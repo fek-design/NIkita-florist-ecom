@@ -2,46 +2,60 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { photoState } from "@/lib/photo-state";
+import { FlowerTulipIcon } from "./icons";
 import styles from "./photo.module.css";
 
 /**
- * A photo area that keeps its size while loading (DD-12: no jumps). Until
- * the photo has loaded, and where there is no owner photo yet, a light
- * skeleton wave runs over the Linen (DD-26). It stops once the photo is in;
- * with "reduce motion" the area stays plain Linen. Photos below the first
- * screen load lazily (next/image default).
+ * A photo area that keeps its size (DD-12: no jumps) on the photo ground,
+ * the same warm gradient the product photos are cut out onto
+ * (photo-direction). While a photo loads, a light wave runs over the ground
+ * (DD-26); it stops once the photo is in, and never runs with "reduce
+ * motion". Without a photo the area stands still with a tulip and "Foto
+ * kommer" (variant B, Felix 9 Dec), so it never looks as if it is loading.
+ * When the photo changes (another size), the wave runs until the new one is
+ * in; a photo that fails stops the wave as well. Photos below the first screen load lazily (next/image default).
  */
 export function Photo({
   photo,
   ratio,
   sizes,
   priority = false,
+  pending = false,
 }: {
   photo: { url: string; alt: string } | null;
   /** Width / height, e.g. 4 / 5. */
   ratio: number;
   sizes: string;
   priority?: boolean;
+  /** For a page skeleton: the photo is on its way, so the wave runs. */
+  pending?: boolean;
 }) {
-  const [loaded, setLoaded] = useState(false);
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const url = photo?.url ?? null;
   return (
     <div
       className={styles.frame}
       style={{ aspectRatio: ratio }}
-      data-loaded={loaded || undefined}
+      data-state={photoState(url, loadedUrl, pending)}
     >
       {photo ? (
         <Image
+          key={photo.url}
           src={photo.url}
           alt={photo.alt}
           fill
           sizes={sizes}
           priority={priority}
           className={styles.image}
-          onLoad={() => setLoaded(true)}
+          onLoad={() => setLoadedUrl(photo.url)}
+          onError={() => setLoadedUrl(photo.url)}
         />
-      ) : (
-        <span className={styles.coming}>Foto kommer</span>
+      ) : pending ? null : (
+        <span className={styles.coming}>
+          <FlowerTulipIcon className={styles.icon} />
+          Foto kommer
+        </span>
       )}
     </div>
   );

@@ -22,13 +22,14 @@
 
 ## 4. Photo ground and "Foto kommer"
 
-- [ ] 4.1 Add `--photo-ground` (the gradient) to `ref/brand/tokens.css` and `frontend/src/styles/tokens.css`. Extend `ref/brand/scripts/contrast.mjs` to check Ink and Sand on #E3D3BD, then regenerate `ref/brand/contrast.md`. Verify the table shows Ink ≥ 4.5:1 and Sand ≥ 3:1.
-- [ ] 4.2 In `photo.tsx` and its CSS (design D6):
+- [x] 4.1 Add `--photo-ground` (the gradient) to `ref/brand/tokens.css` and `frontend/src/styles/tokens.css`. Extend `ref/brand/scripts/contrast.mjs` to check Ink and Sand on #E3D3BD, then regenerate `ref/brand/contrast.md`. Verify the table shows Ink ≥ 4.5:1 and Sand ≥ 3:1.
+- [x] 4.2 In `photo.tsx` and its CSS (design D6):
   - use `--photo-ground` behind every photo;
   - run the wave only while a photo loads;
   - show the still placeholder (tulip icon plus "Foto kommer") when there is no photo.
 
   Verify with a component test: no photo means no loading state and the text is present. Verify in the browser: no animation on a photo-less card, and the wave stops after load.
+  *Done 9 Dec.* The frontend's tests run without a browser, so the state rule is a pure function (`src/lib/photo-state.ts`) with a unit test instead of a component test. The browser check (390 px, with and without reduced motion) confirmed none = still with text, loading = wave, loaded = no wave. Two cases found while building: the bouquet page's skeleton passes no photo yet is loading, so `Photo` got a `pending` prop (wave, no "Foto kommer"); a photo that fails to load now stops the wave too.
 
 ## 5. Storefront: hero, cards, size photo, cart
 

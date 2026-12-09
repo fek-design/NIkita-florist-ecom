@@ -56,6 +56,13 @@
   --color-error: var(--error);
   --color-success: var(--success);
 
+  /* Photo ground (photo-direction, Felix 9 Dec): warm gradient "F", the
+     same ground the product photos are cut out onto, so a photo area looks
+     the same before, while and after its photo loads. One role, not a
+     palette colour; evidence grade C (opinion). Ink text and the Sand icon
+     of "Foto kommer" sit in the middle (see contrast.md). */
+  --photo-ground: linear-gradient(180deg, #e3d3bd, #cbb597);
+
   /* Focus: a two-tone ring that stands out on every ground. Ink ring
      inside, Paper halo outside. Use: box-shadow: var(--focus-ring); */
   --focus-ring: 0 0 0 2px var(--ink), 0 0 0 4px var(--paper);
