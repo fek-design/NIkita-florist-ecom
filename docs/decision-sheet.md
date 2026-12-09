@@ -112,6 +112,7 @@ Written 6 Dec 2026. D-011's mailbox update is on `docs/mailbox-decision`, and DD
 
 ## Open (6 Dec)
 
-- **Proposals awaiting Felix:** the V0.4 Figma frames (front page, product page calendar, footer, legal and help pages). On the help page: only the first "Mest spurgt" answer open, against all four in the build.
+- **Proposals awaiting Felix:** the V0.4 Figma frames (front page, product page calendar, footer, legal and help pages). On the help page: only the first "Mest spurgt" answer open, against all four in the build. *(Approved 6 Dec and built in storefront-polish, DD-59 to DD-64.)*
+- **Deferred:** several photos per bouquet, as a grid on desktop and swiping on the phone ([DD-65](design-decisions.md)); revisit after the photo day.
 - **Prepayment:** say "forudbetaling" at checkout, or reserve the payment and capture it at delivery.
 - **For Nikita, 7 Dec:** her login email, closed days, morning sheet 06:30 or 07:00, what she offers for a wrong bouquet, her own cancellations, approval of the legal texts, the real help questions, consent for her photo and for the portfolio case.

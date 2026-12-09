@@ -62,3 +62,43 @@ export function weekdaysInWords(days: number[]): string {
     ? `${names.slice(0, -1).join(", ")} og ${names.at(-1)}`
     : (names[0] ?? "");
 }
+
+/**
+ * The days of one month for the date calendar (storefront-polish), as weeks
+ * from Monday to Sunday. Days outside the month are null, so every week has
+ * seven cells and the grid keeps its shape. `month` is 1–12.
+ */
+export function monthGrid(year: number, month: number): (string | null)[][] {
+  const first = new Date(Date.UTC(year, month - 1, 1));
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const lead = (first.getUTCDay() + 6) % 7; // Monday = 0
+  const cells: (string | null)[] = Array(lead).fill(null);
+  for (let d = 1; d <= daysInMonth; d++) {
+    cells.push(
+      `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`,
+    );
+  }
+  while (cells.length % 7 !== 0) cells.push(null);
+  const weeks: (string | null)[][] = [];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+  return weeks;
+}
+
+/** The month after (or before, with -1) a year and month, as [year, month]. */
+export function shiftMonth(
+  year: number,
+  month: number,
+  by: number,
+): [number, number] {
+  const index = year * 12 + (month - 1) + by;
+  return [Math.floor(index / 12), (index % 12) + 1];
+}
+
+/** "december 2026" */
+export function monthName(year: number, month: number): string {
+  return new Intl.DateTimeFormat("da-DK", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1, 15)));
+}

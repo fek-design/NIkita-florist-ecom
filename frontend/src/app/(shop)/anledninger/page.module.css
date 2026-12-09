@@ -17,3 +17,11 @@
   padding: 0;
   list-style: none;
 }
+
+/* Desktop (v0.5, Felix, 6 Dec, DD-64): all four cards on one row, 3 of 12
+   columns each, instead of two cards as wide as half the screen. */
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

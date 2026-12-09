@@ -34,8 +34,16 @@ test("the help page narrows the questions as you type", async ({ page }) => {
     .getByRole("link", { name: "Hjælp" })
     .click();
   await expect(page).toHaveURL(/\/hjaelp$/);
+  // Only the first "Mest spurgt" answer stands open (V0.4 frame S11).
+  const top = page
+    .getByRole("region", { name: "Mest spurgt" })
+    .locator("details");
+  await expect(top.nth(0)).toHaveAttribute("open", "");
+  await expect(top.nth(1)).not.toHaveAttribute("open");
   const field = page.getByLabel("Søg i spørgsmålene");
   await field.fill("penge tilbage");
+  // Matches stand open (S11b).
+  await expect(page.locator("details:not([open])")).toHaveCount(0);
   await expect(page.locator("summary")).toHaveText([
     "Kan jeg fortryde mit køb?",
     "Der er noget galt med buketten",
