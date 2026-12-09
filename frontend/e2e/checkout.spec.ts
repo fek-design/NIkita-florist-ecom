@@ -39,10 +39,15 @@ function signature(payload: string, secret: string): string {
  */
 async function pickSomeDay(page: Page) {
   await page.getByRole("radio", { name: /Anden dato/ }).click();
-  const options = await page.locator("#dato option:not([value=''])").count();
-  await page
-    .locator("#dato")
-    .selectOption({ index: 1 + Math.floor(Math.random() * (options - 1)) });
+  const calendar = page.getByRole("dialog", { name: "Vælg dag" });
+  const open = calendar.locator("button[data-date]:not([aria-disabled])");
+  // Late in a month there may be no day left in it: go on to the next.
+  if ((await open.count()) === 0) {
+    await calendar.getByRole("button", { name: "Næste måned" }).click();
+  }
+  const count = await open.count();
+  await open.nth(Math.floor(Math.random() * count)).click();
+  await expect(calendar).toBeHidden();
 }
 
 async function fillCart(page: Page) {

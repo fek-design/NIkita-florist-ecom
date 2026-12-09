@@ -24,7 +24,7 @@
 - [x] 4.1 `npm run lint`, `npm run typecheck`, `npm test`, `npm run format:check`, `npm run build` and the e2e tests pass; accessibility spot check (labels, headings in order, contrast of the box)
 - [x] 4.2 Screenshots at 390 px of the three pages (and the filter with no match) in `docs/design/implemented/`
 - [x] 4.3 Decision-log entries (DD-57, DD-58: the documents, option 1; the help page and filter; disclosure and "Mest spurgt" as proposals; the footer link), process note with sources, the data map and Monday's questions
-- [ ] 4.4 Monday's questions in the roadmap's 7 Dec row, once `docs/felix-review-4-dec` (which edits the same row) is merged into `DevEnv`
+- [x] 4.4 Monday's questions in the roadmap's 7 Dec row, once `docs/felix-review-4-dec` (which edits the same row) is merged into `DevEnv`
 
 ## Workflow follow-up
 

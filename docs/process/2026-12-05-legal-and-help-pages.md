@@ -1,6 +1,6 @@
 # Legal pages and a help page
 
-Change: [openspec/changes/legal-and-help-pages](../../openspec/changes/legal-and-help-pages/proposal.md)
+Change: [openspec/changes/legal-and-help-pages](../../openspec/changes/archive/2026-12-06-legal-and-help-pages/proposal.md)
 
 ## Goal
 
@@ -35,7 +35,7 @@ Providers: Vercel (hosting, USA), Neon (database, Frankfurt, US company), Stripe
 
 ## Decisions
 
-See [design.md](../../openspec/changes/legal-and-help-pages/design.md). The documents: P12, Felix's option 1. The help page and filter: Felix's idea (*opinion*, backed by NN/g on site search for small sites). Disclosure and "Mest spurgt": proposals for Felix.
+See [design.md](../../openspec/changes/archive/2026-12-06-legal-and-help-pages/design.md). The documents: P12, Felix's option 1. The help page and filter: Felix's idea (*opinion*, backed by NN/g on site search for small sites). Disclosure and "Mest spurgt": proposals for Felix.
 
 ## How it will be checked
 
