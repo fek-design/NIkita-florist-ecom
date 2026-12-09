@@ -1,9 +1,10 @@
 /* The help page: the shop's own text field (order form) and native
    disclosures for the questions; roles from the brand scale (DD-50). */
+/* 32 px between the field and the groups, as in frame S11 (Felix, 5 Dec). */
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 .field {
@@ -54,6 +55,12 @@
    footer's contact rows (DD on the footer). */
 .question {
   border-bottom: 1px solid var(--linen);
+}
+
+/* The first row gets the top line too, so each group is closed in like
+   the footer's list (frame S11). */
+.question:first-of-type {
+  border-top: 1px solid var(--linen);
 }
 
 .question summary {
@@ -113,4 +120,9 @@
 
 .none a {
   color: var(--ink);
+}
+
+/* The no-match message leads in semibold (frame S11c). */
+.none p:first-child {
+  font-weight: var(--weight-semibold);
 }

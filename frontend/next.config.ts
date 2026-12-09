@@ -1,5 +1,59 @@
 import type { NextConfig } from "next";
 
+// Security headers (change fix/security-headers, Felix 8 Dec: "light CSP").
+// A Content Security Policy without nonces: nonces would force every page to
+// render per request, which rules out the static and partly prerendered
+// pages this site uses (Next's CSP guide). So inline scripts stay allowed
+// (Next needs them) and React's escaping remains the main guard against XSS;
+// the policy is the second net. It still keeps every script, style, font,
+// image and request to the shop's own address, bans plugins and <base>
+// tricks, and stops other sites from framing the shop or the back office.
+// "frame-ancestors 'self'" rather than 'none': the back office prints a slip
+// through a hidden iframe on its own address (print-button.tsx).
+const isDev = process.env.NODE_ENV === "development";
+// Vercel's preview toolbar loads from vercel.live; production never does.
+const isPreview = process.env.VERCEL_ENV === "preview";
+const vercelLive = isPreview ? " https://vercel.live" : "";
+
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${vercelLive}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' blob: data:${vercelLive}`,
+  "font-src 'self'",
+  `connect-src 'self'${vercelLive}`,
+  `frame-src 'self'${vercelLive}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+  // Development runs on plain http, also from a phone on the home network.
+  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+].join("; ");
+
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: contentSecurityPolicy },
+  // Older browsers that do not read frame-ancestors.
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  // Other sites see only the shop's address, never the page or an order link.
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // Nothing on the site uses these; photo upload opens the phone's own camera
+  // app through the file field, which needs no permission here.
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  },
+  ...(isDev
+    ? []
+    : [
+        {
+          key: "Strict-Transport-Security",
+          value: "max-age=63072000; includeSubDomains",
+        },
+      ]),
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   // Development only: lets a phone on the same home network open the dev
@@ -16,6 +70,9 @@ const nextConfig: NextConfig = {
       { pathname: "/stand-ins/**", search: "" },
       { pathname: "/brand/**", search: "" },
     ],
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
   },
   async rewrites() {
     // Browser calls to /api/* go to the backend, so the browser only ever

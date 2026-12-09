@@ -120,6 +120,15 @@ test.describe("signed in", () => {
     if (day.getDay() === 0) day.setDate(day.getDate() + 1);
     const date = day.toISOString().slice(0, 10);
 
+    // The slip prints through a same-origin iframe; the security policy
+    // (frame-src and frame-ancestors 'self') must let it through.
+    const violations: string[] = [];
+    page.on("console", (message) => {
+      if (/Content Security Policy/i.test(message.text())) {
+        violations.push(message.text());
+      }
+    });
+
     await page.goto("/vaerksted/ny-ordre");
     await page.locator("label", { hasText: "Fødselsdag" }).click();
     await page.locator("label", { hasText: "Mellem" }).click();
@@ -136,6 +145,19 @@ test.describe("signed in", () => {
     await expect(page).toHaveURL(/\/vaerksted\/ordre\/\d+/);
     await expect(page.getByText("Ikke betalt")).toBeVisible();
     await expect(page.getByText("Test Testesen")).toBeVisible();
+
+    // The print fallback loads the slip in a hidden frame, as the button does.
+    const id = /\/ordre\/(\d+)/.exec(page.url())![1];
+    await page.evaluate((src) => {
+      const frame = document.createElement("iframe");
+      frame.name = "slip";
+      frame.src = src;
+      document.body.appendChild(frame);
+    }, `/api/vaerksted/orders/${id}/slip`);
+    await expect(
+      page.frameLocator("iframe[name=slip]").getByText("Test Testesen"),
+    ).toBeVisible();
+    expect(violations).toEqual([]);
   });
 
   test("sold out with one tap reaches the occasion page", async ({ page }) => {
