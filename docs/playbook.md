@@ -14,6 +14,7 @@ How the florist webshop was made, condensed so the next project can start from i
 5. **Secrets never go in the chat.** I type keys into the hosting dashboard or a hidden terminal prompt myself.
 6. **Every account, key or personal detail added** gets a row in a hand-over sheet in the same commit.
 7. **The client's language for the product, English for code and docs.**
+8. **Problem first, then options, then a way to know it worked.** Every feature and every key choice answers three questions before it is built, not only "A or B?" (Felix, 8 Dec; see 2.0).
 
 ---
 
@@ -34,6 +35,18 @@ How the florist webshop was made, condensed so the next project can start from i
 ---
 
 ## 2. Phases
+
+### 2.0 Problem, conclusion, success (for every feature)
+
+Choosing between A and B is the last step, not the first. Before a feature is explored, proposed or built, write down three things. They go in the OpenSpec proposal and in the decision-log entry.
+
+1. **The problem.** Whose problem is it, what happens today, and how do we know? Name the evidence: an interview quote, an observation, a test, a law, a number. "The site has no X" is not a problem; "customers ask Nikita on Messenger how much delivery costs, and she answers each one by hand" is.
+2. **How we reach the conclusion.** What we learned that points to the answer (the insight), the options that follow from it, the ones rejected and why, and the principle each one rests on. If the options only differ in looks, the problem is not yet understood.
+3. **How we measure success.** One observable sign, decided before the build, with when and how it is checked: a usability task and what counts as a pass, a number after launch (minutes per day, abandoned carts, calls about delivery), or a test that proves the rule holds. If nothing could show the choice was wrong, it is an opinion, and it is labelled as one.
+
+After launch, go back to the measure and write down what happened, also when it went the other way.
+
+*Why:* on this project the strongest decision, orders printed as paper slips for the owner's pinboard (DD-16, DD-17), came from asking how she works today, not from comparing two screens. The weakest moments were choices made between variants before the problem was clear.
 
 ### 2.1 Discovery
 
@@ -99,9 +112,11 @@ Usability tests on the live preview, the client's own first test included. Findi
 ```
 ### DD-NN Title saying what was decided
 Date · Principles: Pn · Evidence grade: A/B/C
+Problem: whose, what happens today, and the evidence (2.0).
 Decision: what, and whose call it was. Why, in their words.
 Rejected: the alternatives, each with the reason.
-Test: how we will know it was right.
+Success: the sign decided before the build, and when it is checked.
+Result (after launch): what the measure showed.
 ```
 
 **Process note (`docs/process/YYYY-MM-DD-slug.md`)**: goal · inputs · options considered (including rejected) · work log with dates, slips and corrections · how it was checked · open questions. Link it from the OpenSpec design.md.
