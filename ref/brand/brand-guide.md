@@ -1,8 +1,9 @@
 # Nikita Nielsen: brand guide
 
-**Version:** 1.0 draft, 17 Nov 2026 · **Status:** approved by Felix; owner review pending
+**Version:** 1.1, 9 Dec 2026 · **Status:** approved by Felix; owner review pending · **Earlier:** [1.0, 17 Nov](versions/brand-guide-1.0.md)
+**What changed in 1.1:** the guide now says what the shop does where Felix decided differently after 17 Nov: Ink buttons (DD-24), cards without a border, headings in Ancizar Bold, the front page's h1 as a quiet line (DD-38), panels and the edge rule, totals in the lead role, prices in Ink (DD-68); and imagery: one photo per size on the photo ground, the template and the shooting distance (DD-67).
 **Source of truth for values:** [tokens.css](tokens.css). This guide explains how to use them. If the two disagree, the tokens win and this guide is fixed.
-**See it:** [brand-board.html](brand-board.html) (open through a local server: `cd ref/brand && python3 -m http.server`, then http://localhost:8000/brand-board.html)
+**See it:** [brand-board.html](brand-board.html) (open through a local server: `cd ref/brand && python3 -m http.server`, then http://localhost:8000/brand-board.html) The board still shows 1.0 (Sand buttons, bordered cards); where it and this guide differ, the guide wins.
 **Why it looks this way:** [Design rationale](../Design-Rationale.md), section "Brand decisions"
 
 ---
@@ -80,7 +81,7 @@ The full table is generated from the tokens: [contrast.md](contrast.md). The rul
 | Sand text on Linen (small text) | 3.8:1 | Ink. Sand on Linen only for large text and borders |
 | Ink on Sand | 2.6:1 | Paper on Sand |
 | Error or success on Sand or Ink | under 2:1 | Keep messages on Paper or Linen |
-| Linen card on Paper with no edge | 1.3:1 | Give the card a 1 px Sand border |
+| A Linen element you act on (a choice, a chip) on Paper with no edge | 1.3:1 | Give it a 1 px Sand border. Linen panels that only group text (the order summary, "Det vigtigste") need no edge: the text inside carries the contrast (1.1) |
 
 **Focus:** every interactive element shows the two-tone focus ring (`--focus-ring`: Ink ring, Paper halo). It passes on all four grounds.
 **Never colour alone:** errors and confirmations always carry text (and may add an icon). Selected states change fill, not only colour.
@@ -102,16 +103,18 @@ Why Inter and not the system font or Ancizar Sans: body text should read like wh
 
 | Token | Size | Use |
 |---|---|---|
-| `--text-3xl` | 40 px | Front-page heading |
+| `--text-3xl` | 40 px | Front-page heading. Not in use since DD-38: the front page's h1 is the shop line in the meta role, and the hero photo leads |
 | `--text-2xl` | 32 px | Page headings |
 | `--text-xl` | 24 px | Section headings (counts as large text) |
-| `--text-lg` | 20 px | Product names, lead text |
+| `--text-lg` | 20 px | Product names, lead text, the total in the cart and checkout |
 | `--text-base` | 16 px | Body text, inputs, buttons. Never smaller for form inputs (stops iPhone zooming in) |
 | `--text-sm` | 14 px | Small print, meta. Never for anything a customer must act on |
 
-Weights: 400 regular, 600 semibold (buttons, labels, headings), 700 bold (rare). Line height 1.15 for headings, 1.55 for body.
+Weights: 400 regular, 600 semibold (buttons, labels, Inter names), 700 bold for Ancizar headings (Felix's frames; 1.0 said semibold). Line height `--leading-tight` (1.15) for headings, `--leading-body` (1.55) for everything else; no other values.
 
-**Prices** use tabular numbers and Danish formatting: `250 kr.`, `1.250,50 kr.` Amounts are always shown including moms.
+Every text takes its size from its role above, never a one-off size (CLAUDE.md, 1 Dec). The smallest size anywhere is 14 px.
+
+**Prices** are Ink, also on cards, so they lead (DD-24). They use tabular numbers and Danish formatting: `250 kr.`, `1.250,50 kr.` Amounts are always shown including moms.
 
 ---
 
@@ -119,12 +122,12 @@ Weights: 400 regular, 600 semibold (buttons, labels, headings), 700 bold (rare).
 
 The brand board shows the base versions. The storefront change builds the real ones from these rules.
 
-- **Primary button:** Sand fill, Paper text, semibold, at least 48 px high, full width on phones. One primary button per screen.
-- **Secondary button:** Sand 2 px border, Ink text, no fill.
+- **Primary button:** Ink fill, Paper text, semibold, at least 48 px high, full width on phones. One primary button per screen. (1.0 said Sand; changed by DD-24: buttons stay Ink so they lead.)
+- **Secondary button:** Ink 1 px border, Ink text, no fill.
 - **Inputs:** Paper fill, 1 px Sand border, label above in semibold Ink, 16 px text. Invalid: 2 px error border and the message under the field, starting with what to do.
-- **Cards:** Paper fill, 1 px Sand border, photo at 4:5.
+- **Occasion cards:** photo at 4:5, name, price; no border and no fill (Felix's frames).
 - **Tier picker (Lille / Mellem / Stor):** three equal buttons with the price under the name; the chosen one is filled Ink with Paper text.
-- **Panels:** Linen with Ink text and Ink links. **Bands and footer:** Sand with Paper text and links.
+- **Panels:** Linen with Ink text and Ink links, no border. A panel's heading takes the section role (24 px Ancizar). **Bands and footer:** Sand with Paper text and links.
 
 ---
 

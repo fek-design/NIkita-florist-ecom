@@ -172,6 +172,7 @@ Decision: Descriptions, hints, meta lines and helper text use Sand instead of In
 Rejected: removing the optional text (it answers real questions: size, fee, cut-off); a new grey outside the palette (brand rule: one palette).
 Applies from v3; built into the frontend from the start. Figma working page to follow.
 Test: in the owner's first test and the usability test, ask what people noticed first on the occasion page.
+*Note 9 Dec (DD-68):* the occasion cards had their prices as Sand supporting text, against this entry; now Ink (Felix).
 
 ### DD-25 The customer's email is checked three ways
 Date: 2026-11-25 · Principles: P4 (guest checkout), DD-18 (the pickup reminder goes by email) · Evidence grade: C
@@ -447,6 +448,7 @@ Date: 2026-12-06 · Principles: DD-36 (the footer splits from tablet up), DD-37 
 Decision (Felix, 5–6 Dec): from 600 px the logo is as tall as the Kontakt block beside it, and the CVR, the links and secure payment run across the full width under one Linen line. Felix asked to keep the line when an earlier version of the frame had dropped it. The payment's own line goes, so there is one line, not two. Found when built: at 600 px a logo of the frame's size pushed the email address onto two lines, so below about 680 px the logo is capped at 36 % of the screen width (a size adjustment, allowed by the rule for Felix's frames).
 Test: checked at 600, 768 and 1280 px; the phone footer (<600 px) is unchanged.
 Screenshots: [768 px](design/implemented/2026-12-06-footer-768.png), [600 px](design/implemented/2026-12-06-footer-600.png).
+*Reversed 9 Dec (Felix):* "the footer is unstructured". Back to the DD-36 footer as before 6 Dec: CVR and the links under Kontakt in the right column, payment across under its own line. The only change: the logo fills the space beside the information, as tall as the whole right column (338 px at 1280), still capped at 36 % of the screen so the email address keeps its line at 600 px. Screenshots: [1280 px](design/implemented/2026-12-09-footer-1280.png), [600 px](design/implemented/2026-12-09-footer-600.png).
 
 ### DD-61 The size line shows only her size text
 Date: 2026-12-06 · Principles: DD-50 (type by role), heuristic 8 (aesthetic and minimalist design) · Evidence grade: C (Felix's frame S4 v0.4)
@@ -512,3 +514,14 @@ Success: in the usability test, people estimate the size of Lille and Stor from 
 Test: the three checks above, plus the question whether the kraft ground looks professional next to the Paper page.
 Open (raised with Felix, 9 Dec): the hero keeps DD-56's centred cover crop. On the phone the 4:5 shelf photo shows whole; at 1280 px the band is about 3.5:1 (1280 × 364), and only the middle strip of the bouquet remains. Options: a hero photo shot or cropped wide for desktop, a taller desktop band, or a crop anchored higher. Felix decides. Screenshots: [1280](design/implemented/2026-12-09-hero-photo-1280.png), [390](design/implemented/2026-12-09-hero-photo-390.png).
 Change: [photo-direction](../openspec/changes/photo-direction/proposal.md). Process note: [2026-12-09-photo-direction](process/2026-12-09-photo-direction.md). Figma: page 110:87, section "V0.6 · Udkast: egne baggrunde" (grounds 0–F, the template, "Foto kommer" A/B/C).
+
+### DD-68 Brand guide 1.1: the guide follows the decisions, the site follows the guide
+Date: 2026-12-09 · Principles: P9 (contrast), P11 (one consistent brand), CLAUDE.md "One type scale, roles not sizes" · Evidence grade: A for the contrast fix (WCAG 2.1 1.4.3), C for the rest (consistency)
+Problem: an audit on 9 Dec (every visible text on ten storefront pages at 390 and 1280 px, plus the CSS) found the site and the brand guide apart in two ways. Some places broke the guide with no decision behind them (drift). Others followed later decisions of Felix's that the guide never caught up with, so the guide no longer described the shop.
+Decision (Felix, 9 Dec: "go ahead with the fixes and update the guide, prices ink"):
+- **Fixed in the site:** the "Ret" link on the Linen postcode box in checkout was Sand (3.8:1, fails AA), now Ink; the totals in cart and checkout from 18 px to the lead role (20 px); the basket badge from 11 px to 14 px in a 20 px circle; "Levering" (cart) and "Din ordre" (checkout) from 16 px Inter to the section role in Ancizar, like checkout's other sections; "Læs handelsbetingelserne" out of the 14 px small print onto its own line at body size; ten line heights onto the two tokens; the back office's four focus outlines to the two-tone `--focus-ring`; two raw px sizes to tokens.
+- **Prices in Ink on cards** (Felix): DD-24 already said prices stay Ink; the card had them as Sand supporting text.
+- **Guide 1.1:** Ink buttons (DD-24), secondary 1 px Ink border, cards without border, Ancizar Bold headings, the 40 px front-page heading not in use (DD-38), panels without an edge, totals in the lead role, prices Ink. Version 1.0 is kept in `ref/brand/versions/`.
+Rejected: changing the site back to guide 1.0 (Sand buttons, bordered cards): those were Felix's later choices, not drift.
+Still open for Felix: the front page's section headings ("Hvad betyder blomsterne for dig?", "Besøg Nikita") are 20 px on the phone, the lead size, not the 24 px section role; they follow the V0.4 frame. The brand board still shows 1.0.
+Test: the audit script re-run finds no contrast failure, no size off the scale and no heading outside Ancizar except the front page's h1 (DD-38). Process note: [2026-12-09-brand-adherence](process/2026-12-09-brand-adherence.md).
