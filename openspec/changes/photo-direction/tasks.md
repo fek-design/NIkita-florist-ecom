@@ -33,11 +33,12 @@
 
 ## 5. Storefront: hero, cards, size photo, cart
 
-- [ ] 5.1 `heroPhoto` uses hero, then Mellem, then Nikita (design D7). Verify with `hero.test.ts` covering all three cases.
-- [ ] 5.2 Add `photoFor(photos, tier)` and its unit test covering: the size's own photo, the Mellem fallback, and none.
-- [ ] 5.3 Add an `OccasionChoices` client wrapper that lifts `tier` out of OrderForm, so the photo follows the selected size (design D4). Verify in the running app: selecting Stor swaps the photo with no layout shift, and an occasion with only a Mellem photo keeps it.
-- [ ] 5.4 Cart lines store and show the size's photo via `photoFor`. Verify with the e2e flow: add Lille and the cart shows the Lille photo, with the Mellem fallback when there is none.
-- [ ] 5.5 Run `npm run test:e2e` and verify it passes, with the front page, occasion page and cart specs updated for the new placeholder text and icon.
+- [x] 5.1 `heroPhoto` uses hero, then Mellem, then Nikita (design D7). Verify with `hero.test.ts` covering all three cases.
+- [x] 5.2 Add `photoFor(photos, tier)` and its unit test covering: the size's own photo, the Mellem fallback, and none.
+- [x] 5.3 Add an `OccasionChoices` client wrapper that lifts `tier` out of OrderForm, so the photo follows the selected size (design D4). Verify in the running app: selecting Stor swaps the photo with no layout shift, and an occasion with only a Mellem photo keeps it.
+- [x] 5.4 Cart lines store and show the size's photo via `photoFor`. Verify with the e2e flow: add Lille and the cart shows the Lille photo, with the Mellem fallback when there is none.
+- [x] 5.5 Run `npm run test:e2e` and verify it passes, with the front page, occasion page and cart specs updated for the new placeholder text and icon.
+  *Done 9 Dec.* No spec asserted the placeholder text, so none needed changing. New e2e test "the photo follows the size without moving, and the cart keeps it": it works with any data (own photo, Mellem fallback or stand-in), so it runs in CI without photos. Checked once against a temporary Stor row in the local database (Stor showed its own photo, and so did the cart line; Lille kept Mellem's; the frame stayed 358×447.5 at 390 px and 644×805 at 1280 px); the row was deleted afterwards. Full run: 30 passed, 1 skipped (back-office sign-in, no owner login set).
 
 ## 6. Documentation and checks
 

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { OrderForm } from "@/components/order-form";
+import { OccasionChoices } from "@/components/occasion-choices";
 import { Photo } from "@/components/photo";
 import { getDeliveryRules, getOccasion } from "@/lib/catalog";
+import { photoFor } from "@/lib/photo-for";
 import { standInFor } from "@/lib/stand-ins";
 import { getShop } from "@/lib/shop-server";
 import { siteUrl } from "@/env";
@@ -44,23 +45,23 @@ async function Occasion({ slug }: { slug: string }) {
     getShop(),
   ]);
   if (!occasion) notFound();
-  const own = occasion.photos.find((p) => p.role === "main");
-  const main = own ?? standInFor(slug);
+  // The page opens on Mellem; its photo is the one search engines get.
+  const own = photoFor(occasion.photos, "mellem");
   return (
     <article className={styles.page}>
       <ProductData occasion={occasion} image={own?.url ?? null} />
       {/* From 1024 px the photo and the choices sit side by side, 7 and 5
           of 12 columns, the photo staying in view while the choices scroll
-          (v0.5, Felix, 6 Dec, DD-64). */}
-      <div className={styles.photo}>
-        <Photo
-          photo={main}
-          ratio={4 / 5}
-          sizes="(min-width: 1024px) 648px, 100vw"
-          priority
-        />
-      </div>
-      <div className={styles.choices}>
+          (v0.5, Felix, 6 Dec, DD-64). The photo follows the chosen size
+          (photo-direction). */}
+      <OccasionChoices
+        occasion={occasion}
+        rules={rules}
+        shop={shop}
+        standIn={standInFor(slug)}
+        photoClassName={styles.photo}
+        choicesClassName={styles.choices}
+      >
         <div className={styles.title}>
           <h1>{occasion.name}</h1>
           <p className="muted">
@@ -71,8 +72,7 @@ async function Occasion({ slug }: { slug: string }) {
             <p className={styles.soldOut}>Udsolgt lige nu</p>
           )}
         </div>
-        <OrderForm occasion={occasion} rules={rules} shop={shop} />
-      </div>
+      </OccasionChoices>
     </article>
   );
 }

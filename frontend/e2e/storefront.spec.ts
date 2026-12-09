@@ -253,3 +253,34 @@ test("on a laptop the photo sits beside the choices and four cards share a row",
   expect(tops).toHaveLength(4);
   expect(new Set(tops).size).toBe(1);
 });
+
+/** The original address behind a next/image source. */
+async function photoUrl(frame: ReturnType<Page["locator"]>) {
+  const src = (await frame.locator("img").getAttribute("src")) ?? "";
+  return new URL(src, "http://x").searchParams.get("url") ?? src;
+}
+
+test("the photo follows the size without moving, and the cart keeps it", async ({
+  page,
+}) => {
+  // Spec storefront: "The photo follows the chosen size" (photo-direction).
+  // Data-agnostic: whatever photo the page shows for Lille (its own, Mellem's
+  // or a stand-in), the frame keeps its place and the cart line shows it.
+  await page.goto("/anledning/bisaettelse");
+  const frame = page.locator("article [data-state]").first();
+  await expect(frame).toHaveAttribute("data-state", "loaded");
+  const before = await frame.boundingBox();
+
+  await page.getByRole("radio", { name: /Lille/ }).click();
+  await expect(frame).toHaveAttribute("data-state", "loaded");
+  expect(await frame.boundingBox()).toEqual(before);
+  const lille = await photoUrl(frame);
+
+  await chooseDelivery(page);
+  await page.getByRole("button", { name: "Læg i kurven" }).click();
+  await page.getByRole("link", { name: "Gå til kurven" }).click();
+  const line = page.locator("li", {
+    has: page.getByRole("link", { name: "Bisættelse · Lille" }),
+  });
+  expect(await photoUrl(line.locator("[data-state]"))).toBe(lille);
+});

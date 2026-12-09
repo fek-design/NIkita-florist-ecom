@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { DateCalendar } from "@/components/date-calendar";
 import { CheckIcon } from "@/components/icons";
+import { photoFor } from "@/lib/photo-for";
 import {
   addMovingDelivery,
   addToCart,
@@ -53,12 +54,16 @@ export function OrderForm({
   occasion,
   rules,
   shop,
+  tier,
+  onTierChange: setTier,
 }: {
   occasion: OccasionDetail;
   rules: DeliveryRules | null;
   shop: Shop;
+  /** The selected size, held by OccasionChoices so the photo follows it. */
+  tier: Tier;
+  onTierChange: (tier: Tier) => void;
 }) {
-  const [tier, setTier] = useState<Tier>("mellem");
   const [fulfilment, setFulfilment] = useState<"delivery" | "pickup">(
     "delivery",
   );
@@ -255,8 +260,9 @@ export function OrderForm({
       cardMessage: cardText,
       cardPriceOere: cardCost,
       wish: showWish ? wish.trim() : "",
-      // Only her own photo is kept; the cart picks a stand-in when showing.
-      photo: occasion.photos.find((p) => p.role === "main"),
+      // Only her own photo of this size (else Mellem's) is kept; the cart
+      // picks a stand-in when showing (photo-direction D4).
+      photo: photoFor(occasion.photos, tier) ?? undefined,
     };
     const d = delivery();
     if (addToCart(line, d) === "conflict") {
