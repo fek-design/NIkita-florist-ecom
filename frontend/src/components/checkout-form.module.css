@@ -22,7 +22,7 @@
   font-family: var(--font-heading);
   font-size: var(--text-xl);
   font-weight: var(--weight-bold);
-  line-height: 1.3;
+  line-height: var(--leading-tight);
 }
 
 /* Inside a flex fieldset the legend's margin does the spacing. */
@@ -86,7 +86,9 @@ h2.heading {
   color: var(--ink);
 }
 
-.fixed a {
+/* On Linen links are Ink (brand guide; Sand on Linen is 3.8:1). Scoped
+   under .page so it outranks the Sand rule for links below. */
+.page .fixed a:not([class]) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -135,12 +137,6 @@ h2.heading {
   color: var(--ink);
 }
 
-.summary h2 {
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
-}
-
 .summary ul {
   margin: 0;
   padding: 0;
@@ -148,7 +144,7 @@ h2.heading {
 }
 
 .sum {
-  font-size: 1.125rem;
+  font-size: var(--text-lg); /* lead role (brand scale) */
   font-weight: var(--weight-semibold);
 }
 

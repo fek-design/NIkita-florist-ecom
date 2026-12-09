@@ -166,7 +166,7 @@
   border: 1px solid var(--sand);
   border-radius: 4px;
   background: var(--paper);
-  font-size: 24px;
+  font-size: var(--text-xl);
   font-variant-numeric: tabular-nums;
 }
 
@@ -184,7 +184,7 @@
   background: transparent;
   color: transparent;
   caret-color: transparent;
-  font-size: 16px;
+  font-size: var(--text-base);
   opacity: 0.01;
 }
 
@@ -375,7 +375,7 @@
 
 .cardText {
   font-size: var(--text-lg);
-  line-height: 1.4;
+  line-height: var(--leading-body);
   white-space: pre-wrap;
 }
 
@@ -543,8 +543,8 @@
 }
 
 .choice:has(input:focus-visible) {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--focus-ring); /* brand guide: the two-tone ring */
 }
 
 .choice[data-disabled] {
@@ -643,8 +643,8 @@ fieldset.field legend {
 }
 
 .switch:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--focus-ring); /* brand guide: the two-tone ring */
   border-radius: 4px;
 }
 
@@ -731,8 +731,8 @@ fieldset.field legend {
 }
 
 .photoRow label:focus-within {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--focus-ring); /* brand guide: the two-tone ring */
 }
 
 /* B5's sizes: the size name, the price with "kr." inside the box, the
@@ -795,8 +795,8 @@ fieldset.field legend {
 }
 
 .weekday:has(input:focus-visible) {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--focus-ring); /* brand guide: the two-tone ring */
 }
 
 /* B6 proposal: opening hours, a day per row with opens and closes. */
