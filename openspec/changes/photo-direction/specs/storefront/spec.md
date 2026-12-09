@@ -58,7 +58,7 @@ Any occasion, price or delivery fact that the API marks as a placeholder SHALL b
 ## ADDED Requirements
 
 ### Requirement: The photo follows the chosen size
-The occasion page SHALL show the photo of the selected size and change it when the visitor selects another size, keeping its place and size so nothing moves. A size without its own photo SHALL show the Mellem photo. The page SHALL open on Mellem. A cart line SHALL show the photo of the size in it, with the same fallback.
+The occasion page SHALL show the photo of the selected size and change it when the visitor selects another size, keeping its place and size so nothing moves. A size without its own photo SHALL show the Mellem photo, or, when there is none, another size's photo in the order Lille, Stor, so the page shows the same photo as the occasion's card. The page SHALL open on Mellem. A cart line SHALL show the photo of the size in it, with the same fallback.
 
 #### Scenario: Switching to Stor
 - **WHEN** a visitor on an occasion page with photos for all three sizes selects Stor

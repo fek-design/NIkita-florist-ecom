@@ -70,6 +70,8 @@ A new client component `OccasionChoices` holds `tier` and renders the `<Photo>` 
 - Ink "Foto kommer": about 9.7:1;
 - the Sand icon: about 3.8:1, which meets the 3:1 rule for interface parts.
 
+*Changed during the build (9 Dec):* the contrast table now checks the top, middle and bottom of the ground. Ink passes everywhere (7.2:1 at the bottom). Sand passes at the top (3.8:1) and in the middle (3.3:1) but not at the bottom (#CBB597, 2.8:1). So the icon must stay centred, never near the bottom edge; the CSS centres it, and the table records the rule.
+
 *Alternatives considered:*
 - A flat #E3D3BD frame: it would not match the gradient baked into the photos.
 - Two tokens for the stops: two names for one role.
@@ -78,6 +80,12 @@ A new client component `OccasionChoices` holds `tier` and renders the `<Photo>` 
 - **No photo:** `<Photo>` renders a still placeholder: the Phosphor Light `flower-tulip` in Sand, `aria-hidden`, above the text "Foto kommer" in Ink at `--text-sm`, on the ground.
 - **The wave** moves from `.frame::before` to a `[data-loading]` state. It is set only when there is a photo that has not loaded, so a frame with no photo never animates.
 - **Reduced motion** keeps the existing global rule.
+
+*Changed during the build (9 Dec):*
+- The state is one attribute, `data-state="none|loading|loaded"`, worked out by a pure function (`src/lib/photo-state.ts`) so it can be unit tested; the frontend has no component tests.
+- The occasion page's skeleton (shown while the page itself loads) has no photo yet, but is loading. `<Photo pending>` runs the wave there without "Foto kommer".
+- A photo that fails to load also stops the wave, or it would run forever like the old bug.
+- No `key` on `<Photo>`: the state compares the shown URL with the last loaded URL, so a swap starts the wave by itself.
 - **The icon** comes from the Phosphor set the project already uses (DD-07).
 
 ### D7. Hero source order

@@ -27,7 +27,13 @@ describe("photoFor (spec storefront: the photo follows the chosen size)", () => 
     expect(photoFor(all, "lille")?.url).toBe("/api/photos/main-mellem");
   });
 
-  it("is none without a Mellem photo, never the hero photo", () => {
+  it("without Mellem, shows another size's photo, like the card", () => {
+    expect(photoFor([photo("main", "lille")], "mellem")?.url).toBe(
+      "/api/photos/main-lille",
+    );
+  });
+
+  it("is none without a size photo, never the hero photo", () => {
     expect(photoFor([photo("hero", null)], "lille")).toBeNull();
     expect(photoFor([], "mellem")).toBeNull();
   });

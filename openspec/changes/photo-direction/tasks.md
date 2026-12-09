@@ -42,7 +42,7 @@
 
 ## 6. Documentation and checks
 
-- [ ] 6.1 Docs:
+- [x] 6.1 Docs:
   - DD-67 "One photo per size on a warm ground" in `docs/design-decisions.md`: problem, success measure, decision, principles, grade, rejected options (gradients 0/A/B/C/D/E, "Foto kommer" A and C, no cutouts, Linen frame), and the test;
   - amendment lines on DD-05, DD-26 and DD-56;
   - P6 in `ref/Design-Rationale.md`;
@@ -50,16 +50,17 @@
   - `.claude/skills/florist-brand` stays untouched; it points to the guide.
 
   Verify every new claim cites a principle or says *opinion*.
-- [ ] 6.2 Add a photo-rights row to `docs/handover.md`: Nikita's photos, owner, and Felix's cutout service. Update `docs/design/stand-ins.md` with the draft photos used in Figma. Verify with a grep that no stand-in is unlisted.
-- [ ] 6.3 Check the hero at 1280 px and 390 px with the graded shelf photo as a hero photo. Save screenshots to `docs/design/implemented/`. If the centred crop cuts the bouquet, raise it with Felix rather than changing it.
-- [ ] 6.4 Write `docs/process/2026-12-09-photo-direction.md`, covering:
+- [x] 6.2 Add a photo-rights row to `docs/handover.md`: Nikita's photos, owner, and Felix's cutout service. Update `docs/design/stand-ins.md` with the draft photos used in Figma. Verify with a grep that no stand-in is unlisted.
+- [x] 6.3 Check the hero at 1280 px and 390 px with the graded shelf photo as a hero photo. Save screenshots to `docs/design/implemented/`. If the centred crop cuts the bouquet, raise it with Felix rather than changing it.
+- [x] 6.4 Write `docs/process/2026-12-09-photo-direction.md`, covering:
   - the goal and inputs (the test photos, competitor gradients);
   - the options, including the dead ends (the "70–75 % fill" advice, corrected; the yellow grade);
   - the decisions and how they were checked;
   - open questions.
 
   Link it from design.md, and verify the link resolves.
-- [ ] 6.5 Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run format:check`, verify all pass, and commit.
+  *Done 9 Dec.* 6.3 found the issue the task anticipated: at 1280 px the centred crop keeps only the middle strip of the bouquet (band about 3.5:1). Raised with Felix in DD-67 and the process note; not changed.
+- [x] 6.5 Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run format:check`, verify all pass, and commit.
 
 ## Workflow follow-up
 
