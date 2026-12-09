@@ -444,6 +444,7 @@ Date: 2026-12-06 · Principles: DD-36 (the footer splits from tablet up), DD-37 
 Decision (Felix, 5–6 Dec): from 600 px the logo is as tall as the Kontakt block beside it, and the CVR, the links and secure payment run across the full width under one Linen line. Felix asked to keep the line when an earlier version of the frame had dropped it. The payment's own line goes, so there is one line, not two. Found when built: at 600 px a logo of the frame's size pushed the email address onto two lines, so below about 680 px the logo is capped at 36 % of the screen width (a size adjustment, allowed by the rule for Felix's frames).
 Test: checked at 600, 768 and 1280 px; the phone footer (<600 px) is unchanged.
 Screenshots: [768 px](design/implemented/2026-12-06-footer-768.png), [600 px](design/implemented/2026-12-06-footer-600.png).
+*Reversed 9 Dec (Felix):* "the footer is unstructured". Back to the DD-36 footer as before 6 Dec: CVR and the links under Kontakt in the right column, payment across under its own line. The only change: the logo fills the space beside the information, as tall as the whole right column (338 px at 1280), still capped at 36 % of the screen so the email address keeps its line at 600 px. Screenshots: [1280 px](design/implemented/2026-12-09-footer-1280.png), [600 px](design/implemented/2026-12-09-footer-600.png).
 
 ### DD-61 The size line shows only her size text
 Date: 2026-12-06 · Principles: DD-50 (type by role), heuristic 8 (aesthetic and minimalist design) · Evidence grade: C (Felix's frame S4 v0.4)

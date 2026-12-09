@@ -21,10 +21,9 @@
   padding: var(--space-2) var(--page-inline) var(--space-3);
 }
 
-/* The page's h1, in the meta role (14 px, Sand on Paper 5.3:1). */
+/* The page's h1, in the meta role (14 px, Sand on Paper 5.3:1). No line
+   under it (Felix, 9 Dec). */
 .intro {
-  padding-bottom: var(--space-1);
-  border-bottom: 1px solid var(--linen);
   color: var(--color-text-muted);
   font-family: var(--font-body);
   font-size: var(--text-sm);
@@ -165,9 +164,15 @@
     max-width: var(--measure);
   }
 
+  /* Both paragraphs are body text, so one size (Felix, 9 Dec: the story
+     had stayed 14 px beside 16 px since V0.4 split it off). */
+  .visitText,
+  .story {
+    font-size: var(--text-base);
+  }
+
   .visitText {
     gap: var(--space-2);
-    font-size: var(--text-base);
   }
 
   .story,
