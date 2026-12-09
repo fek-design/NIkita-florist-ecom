@@ -8,6 +8,7 @@
 // server.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { DateCalendar } from "@/components/date-calendar";
 import { CheckIcon } from "@/components/icons";
 import {
   addMovingDelivery,
@@ -80,6 +81,7 @@ export function OrderForm({
   const latestQuery = useRef("");
   const [added, setAdded] = useState<CartLine | null>(null);
   const confirmDialog = useRef<HTMLDialogElement>(null);
+  const otherButton = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   const pending = useRef<{ line: CartLine; delivery: CartDelivery } | null>(
     null,
@@ -206,6 +208,17 @@ export function OrderForm({
   ].filter((q) => dates?.includes(q.date));
   const otherChosen = date !== null && !quick.some((q) => q.date === date);
 
+  // The calendar's note says which days can be chosen, from the settings
+  // (P10): delivery days, or the opening days for pickup.
+  const OPEN_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+  const calendarNote = !rules
+    ? "Overstregede dage kan ikke vælges."
+    : fulfilment === "delivery"
+      ? `Vi leverer ${weekdaysInWords(rules.deliveryWeekdays)}. Overstregede dage kan ikke vælges.`
+      : `Butikken har åbent ${weekdaysInWords(
+          OPEN_DAYS.flatMap((d, i) => (rules.openingHours[d] ? [i + 1] : [])),
+        )}. Overstregede dage kan ikke vælges.`;
+
   const fee =
     fulfilment === "delivery" && check.state === "ok" ? check.feeOere : 0;
   const missing: string[] = [];
@@ -286,7 +299,7 @@ export function OrderForm({
         </div>
         {price && (
           <p className="muted">
-            {TIER_NAME[tier]}: {price.sizeText}
+            {price.sizeText}
             {price.placeholder && <em> · Eksempel</em>}
           </p>
         )}
@@ -426,65 +439,65 @@ export function OrderForm({
           {dates === null ? (
             <p className="muted">Henter ledige dage …</p>
           ) : (
-            <div className={styles.row3} role="radiogroup" aria-label="Dag">
-              {quick.map((q) => (
+            <div className={styles.dayRow}>
+              <div className={styles.row3} role="radiogroup" aria-label="Dag">
+                {quick.map((q) => (
+                  <button
+                    key={q.date}
+                    type="button"
+                    role="radio"
+                    aria-checked={date === q.date}
+                    className={styles.choice}
+                    onClick={() => {
+                      setDate(q.date);
+                      setShowAll(false);
+                      setSlot(null);
+                    }}
+                  >
+                    <span className={styles.choiceMain}>
+                      {q.label}
+                      {date === q.date && <CheckIcon size={18} />}
+                    </span>
+                    <span className={styles.choiceSub}>
+                      {shortDate(q.date)}
+                    </span>
+                  </button>
+                ))}
                 <button
-                  key={q.date}
+                  ref={otherButton}
                   type="button"
                   role="radio"
-                  aria-checked={date === q.date}
+                  aria-checked={otherChosen}
                   className={styles.choice}
-                  onClick={() => {
-                    setDate(q.date);
-                    setShowAll(false);
-                    setSlot(null);
-                  }}
+                  onClick={() => setShowAll((open) => !open)}
                 >
                   <span className={styles.choiceMain}>
-                    {q.label}
-                    {date === q.date && <CheckIcon size={18} />}
+                    Anden dato
+                    {otherChosen && <CheckIcon size={18} />}
                   </span>
-                  <span className={styles.choiceSub}>{shortDate(q.date)}</span>
+                  <span className={styles.choiceSub}>
+                    {otherChosen ? shortDate(date!) : "vælg"}
+                  </span>
                 </button>
-              ))}
-              <button
-                type="button"
-                role="radio"
-                aria-checked={otherChosen}
-                className={styles.choice}
-                onClick={() => setShowAll(true)}
-              >
-                <span className={styles.choiceMain}>
-                  Anden dato
-                  {otherChosen && <CheckIcon size={18} />}
-                </span>
-                <span className={styles.choiceSub}>
-                  {otherChosen ? shortDate(date!) : "vælg"}
-                </span>
-              </button>
-            </div>
-          )}
-          {showAll && dates && (
-            <div className={styles.field}>
-              <label htmlFor="dato" className={styles.label}>
-                Vælg dag
-              </label>
-              <select
-                id="dato"
-                className={styles.input}
-                value={otherChosen ? date! : ""}
-                onChange={(e) => {
-                  setDate(e.target.value || null);
-                  setSlot(null);
-                }}
-              >
-                <option value="">Vælg en dag</option>
-                {dates.map((d) => (
-                  <option key={d} value={d}>
-                    {longDate(d)}
-                  </option>
-                ))}
-              </select>
+              </div>
+              {showAll && (
+                <DateCalendar
+                  dates={dates}
+                  today={today}
+                  selected={date}
+                  note={calendarNote}
+                  onChoose={(d) => {
+                    setDate(d);
+                    setSlot(null);
+                    setShowAll(false);
+                    otherButton.current?.focus();
+                  }}
+                  onClose={() => {
+                    setShowAll(false);
+                    otherButton.current?.focus();
+                  }}
+                />
+              )}
             </div>
           )}
           {fulfilment === "delivery" && rules && (

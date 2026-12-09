@@ -94,8 +94,11 @@ export function HelpList({
         <>
           <section aria-labelledby="mest-spurgt" className={styles.group}>
             <h2 id="mest-spurgt">Mest spurgt</h2>
-            {top.map((q) => (
-              <Question key={q.id} q={q} open />
+            {/* Only the first answer open (V0.4 frame S11, a proposal Felix
+                approved on 6 Dec): it shows that the rows open, and the four
+                top questions still fit on one phone screen. */}
+            {top.map((q, i) => (
+              <Question key={q.id} q={q} open={i === 0} />
             ))}
           </section>
           {TOPICS.map((t) => {

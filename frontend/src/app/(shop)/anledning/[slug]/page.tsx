@@ -49,16 +49,30 @@ async function Occasion({ slug }: { slug: string }) {
   return (
     <article className={styles.page}>
       <ProductData occasion={occasion} image={own?.url ?? null} />
-      <Photo photo={main} ratio={4 / 5} sizes="100vw" priority />
-      <div className={styles.title}>
-        <h1>{occasion.name}</h1>
-        <p className="muted">
-          {occasion.intro}
-          {occasion.placeholder && <em> · Eksempel</em>}
-        </p>
-        {occasion.soldOut && <p className={styles.soldOut}>Udsolgt lige nu</p>}
+      {/* From 1024 px the photo and the choices sit side by side, 7 and 5
+          of 12 columns, the photo staying in view while the choices scroll
+          (v0.5, Felix, 6 Dec, DD-64). */}
+      <div className={styles.photo}>
+        <Photo
+          photo={main}
+          ratio={4 / 5}
+          sizes="(min-width: 1024px) 648px, 100vw"
+          priority
+        />
       </div>
-      <OrderForm occasion={occasion} rules={rules} shop={shop} />
+      <div className={styles.choices}>
+        <div className={styles.title}>
+          <h1>{occasion.name}</h1>
+          <p className="muted">
+            {occasion.intro}
+            {occasion.placeholder && <em> · Eksempel</em>}
+          </p>
+          {occasion.soldOut && (
+            <p className={styles.soldOut}>Udsolgt lige nu</p>
+          )}
+        </div>
+        <OrderForm occasion={occasion} rules={rules} shop={shop} />
+      </div>
     </article>
   );
 }

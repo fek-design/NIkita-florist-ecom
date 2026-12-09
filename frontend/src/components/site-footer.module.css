@@ -92,29 +92,50 @@
   font-size: var(--text-sm);
 }
 
-/* From tablet up (Felix, 27 Nov, DD-36): logo larger on the left, the
-   information on the right, payment across both below. */
+/* From tablet up (Felix, 27 Nov, DD-36; V0.4 frame "Footer C fra 600 px",
+   5-6 Dec): the logo on the left as tall as the Kontakt block beside it,
+   then CVR, links and payment across both under one Linen line, which
+   Felix asked to keep. The payment's own line goes: one line, not two. */
 @media (min-width: 600px) {
   .footer {
     display: grid;
-    grid-template-columns: 200px 1fr;
-    gap: var(--space-4) var(--grid-gutter);
-    padding-top: var(--space-6);
+    grid-template-columns: auto 1fr;
+    gap: 0 var(--space-4);
+    padding: var(--space-6) var(--page-inline) var(--space-4);
   }
 
+  /* The Kontakt block's height: heading (20 px at 1.15) + 20 px gap + four
+     48 px rows with their 1 px lines. Fixed rather than measured, so the
+     logo never waits for layout. Narrower than about 680 px the logo is
+     capped at 36 % of the screen, so the email address keeps its line
+     (found at 600 px). Checked at 600, 768 and 1280 px. */
   .logo {
-    width: 200px;
+    width: auto;
+    height: min(
+      calc(var(--text-lg) * 1.15 + 20px + 4 * 49px + 1px),
+      calc(36vw * 175 / 200)
+    );
   }
 
   .info {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: 20px;
     min-width: 0;
+  }
+
+  .legal {
+    grid-column: 1 / -1;
+    margin-top: var(--space-3);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--linen);
   }
 
   .payment {
     grid-column: 1 / -1;
+    margin-top: var(--space-1);
+    padding-top: 0;
+    border-top: 0;
   }
 }
 
