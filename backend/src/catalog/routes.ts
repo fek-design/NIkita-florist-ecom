@@ -39,6 +39,7 @@ const occasionSummary = {
     "soldOut",
     "placeholder",
     "mainPhoto",
+    "heroPhoto",
   ],
   properties: {
     slug: { type: "string" },
@@ -48,6 +49,7 @@ const occasionSummary = {
     soldOut: { type: "boolean" },
     placeholder: { type: "boolean" },
     mainPhoto: { anyOf: [photo, { type: "null" }] },
+    heroPhoto: { anyOf: [photo, { type: "null" }] },
   },
 } as const;
 
@@ -87,11 +89,17 @@ const occasionDetail = {
       type: "array",
       items: {
         type: "object",
-        required: ["url", "alt", "role"],
+        required: ["url", "alt", "role", "tier"],
         properties: {
           url: { type: "string" },
           alt: { type: "string" },
-          role: { type: "string", enum: ["main", "scale", "detail"] },
+          role: { type: "string", enum: ["main", "scale", "detail", "hero"] },
+          tier: {
+            anyOf: [
+              { type: "string", enum: ["lille", "mellem", "stor"] },
+              { type: "null" },
+            ],
+          },
         },
       },
     },

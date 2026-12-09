@@ -127,6 +127,13 @@
       "when": 1796470237760,
       "tag": "0017_shop_cvr",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796824118840,
+      "tag": "0018_photo_per_size",
+      "breakpoints": true
     }
   ]
 }

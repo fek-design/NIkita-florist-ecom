@@ -8,7 +8,10 @@ export type OccasionSummary = {
   fromPriceOere: number;
   soldOut: boolean;
   placeholder: boolean;
+  /** Mellem's photo, else another size's (photo-direction). */
   mainPhoto: { url: string; alt: string } | null;
+  /** The photo for the front page's large slot, if she added one. */
+  heroPhoto: { url: string; alt: string } | null;
 };
 
 export type OccasionLink = { slug: string; name: string };
@@ -81,7 +84,15 @@ export type OccasionDetail = {
     sizeText: string;
     placeholder: boolean;
   }[];
-  photos: { url: string; alt: string; role: "main" | "scale" | "detail" }[];
+  photos: OccasionPhoto[];
+};
+
+export type OccasionPhoto = {
+  url: string;
+  alt: string;
+  role: "main" | "scale" | "detail" | "hero";
+  /** The size a main photo shows; null for the other roles. */
+  tier: Tier | null;
 };
 
 /**

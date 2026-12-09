@@ -6,6 +6,7 @@ import { connectTestDatabase } from "../test/test-database.js";
 import { PG, pgErrorCode, resetCatalog } from "../test/reset.js";
 import {
   deliveryPostcodes,
+  occasionPhotos,
   occasions,
   occasionTiers,
   shopSettings,
@@ -172,6 +173,57 @@ describe("delivery postcodes", () => {
     expect(
       await pgErrorCode(
         db.insert(deliveryPostcodes).values({ postcode: "43a0", town: "X" }),
+      ),
+    ).toBe(PG.checkViolation);
+  });
+});
+
+describe("occasion photos (photo-direction)", () => {
+  const photo = (occasionId: number) => ({
+    occasionId,
+    url: "/x.jpg",
+    alt: "Buket",
+  });
+
+  it("keeps one main photo per size, and lets each size have its own", async () => {
+    const id = await newOccasion();
+    for (const tier of ["lille", "mellem", "stor"] as const) {
+      await db
+        .insert(occasionPhotos)
+        .values({ ...photo(id), role: "main", tier });
+    }
+    expect(
+      await pgErrorCode(
+        db
+          .insert(occasionPhotos)
+          .values({ ...photo(id), role: "main", tier: "mellem" }),
+      ),
+    ).toBe(PG.uniqueViolation);
+  });
+
+  it("refuses a main photo without a size", async () => {
+    const id = await newOccasion();
+    expect(
+      await pgErrorCode(
+        db.insert(occasionPhotos).values({ ...photo(id), role: "main" }),
+      ),
+    ).toBe(PG.checkViolation);
+  });
+
+  it("keeps one hero photo per bouquet, and never with a size", async () => {
+    const id = await newOccasion();
+    await db.insert(occasionPhotos).values({ ...photo(id), role: "hero" });
+    expect(
+      await pgErrorCode(
+        db.insert(occasionPhotos).values({ ...photo(id), role: "hero" }),
+      ),
+    ).toBe(PG.uniqueViolation);
+    const other = await newOccasion("tak");
+    expect(
+      await pgErrorCode(
+        db
+          .insert(occasionPhotos)
+          .values({ ...photo(other), role: "hero", tier: "stor" }),
       ),
     ).toBe(PG.checkViolation);
   });

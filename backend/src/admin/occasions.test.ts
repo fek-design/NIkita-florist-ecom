@@ -27,7 +27,7 @@ const app = buildApp({
 
 let cookie = "";
 const admin = (
-  method: "GET" | "POST" | "PUT" | "PATCH",
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   url: string,
   payload?: object | Buffer,
   contentType?: string,
@@ -57,6 +57,7 @@ const storefront = async () =>
       slug: string;
       soldOut: boolean;
       mainPhoto: { url: string } | null;
+      heroPhoto: { url: string } | null;
     }[];
     featured: string | null;
   };
@@ -249,7 +250,7 @@ describe("photos from her phone", () => {
     const id = await idOf("tak");
     const res = await admin(
       "POST",
-      `/vaerksted/occasions/${id}/photo?alt=${encodeURIComponent("Hvide tulipaner")}`,
+      `/vaerksted/occasions/${id}/photo?slot=mellem&alt=${encodeURIComponent("Hvide tulipaner")}`,
       PNG,
       "image/png",
     );
@@ -276,7 +277,7 @@ describe("photos from her phone", () => {
 
     await admin(
       "POST",
-      `/vaerksted/occasions/${id}/photo`,
+      `/vaerksted/occasions/${id}/photo?slot=mellem`,
       jpegHeader(1600, 1200),
       "image/jpeg",
     );
@@ -292,7 +293,7 @@ describe("photos from her phone", () => {
     const big = Buffer.concat([jpegHeader(4000, 3000), Buffer.alloc(6e6)]);
     const res = await admin(
       "POST",
-      `/vaerksted/occasions/${id}/photo`,
+      `/vaerksted/occasions/${id}/photo?slot=mellem`,
       big,
       "image/jpeg",
     );
@@ -304,18 +305,81 @@ describe("photos from her phone", () => {
     const id = await idOf("tak");
     const res = await admin(
       "POST",
-      `/vaerksted/occasions/${id}/photo`,
+      `/vaerksted/occasions/${id}/photo?slot=mellem`,
       Buffer.from("<svg onload=alert(1)>"),
       "image/jpeg",
     );
     expect(res.statusCode).toBe(415);
     const other = await admin(
       "POST",
-      `/vaerksted/occasions/${id}/photo`,
+      `/vaerksted/occasions/${id}/photo?slot=mellem`,
       Buffer.from("GIF89a"),
       "image/gif",
     );
     expect(other.statusCode).toBe(415);
+    expect(await db.select({ id: photoFiles.id }).from(photoFiles)).toEqual([]);
+  });
+
+  it("keeps each slot apart: a size, the front page, and removing one", async () => {
+    const id = await idOf("tak");
+    const upload = async (slot: string, alt: string) =>
+      (
+        await admin(
+          "POST",
+          `/vaerksted/occasions/${id}/photo?slot=${slot}&alt=${alt}`,
+          PNG,
+          "image/png",
+        )
+      ).json() as { url: string };
+    const mellem = await upload("mellem", "Mellem");
+    const stor = await upload("stor", "Stor");
+    const forside = await upload("forside", "Forside");
+
+    const tak = (await storefront()).occasions.find((o) => o.slug === "tak")!;
+    expect(tak.mainPhoto).toEqual({ url: mellem.url, alt: "Mellem" });
+    expect(tak.heroPhoto).toEqual({ url: forside.url, alt: "Forside" });
+
+    const one = (await admin("GET", `/vaerksted/occasions/${id}`)).json() as {
+      photos: Record<string, { url: string } | null>;
+    };
+    expect(one.photos.mellem?.url).toBe(mellem.url);
+    expect(one.photos.stor?.url).toBe(stor.url);
+    expect(one.photos.lille).toBeNull();
+
+    await admin("PUT", `/vaerksted/occasions/${id}`, {
+      ...edit({ name: "Tak" }),
+      photoAlts: { stor: "Stor buket med hvide tulipaner" },
+    });
+    const occasion = (
+      await app.inject({ method: "GET", url: "/occasions/tak" })
+    ).json() as { photos: { alt: string; tier: string | null }[] };
+    expect(occasion.photos.find((p) => p.tier === "stor")?.alt).toBe(
+      "Stor buket med hvide tulipaner",
+    );
+
+    const removed = await admin(
+      "DELETE",
+      `/vaerksted/occasions/${id}/photo/stor`,
+    );
+    expect(removed.statusCode).toBe(204);
+    expect(
+      (await admin("DELETE", `/vaerksted/occasions/${id}/photo/stor`))
+        .statusCode,
+    ).toBe(404);
+    expect(
+      await db.select({ id: photoFiles.id }).from(photoFiles),
+    ).toHaveLength(2);
+  });
+
+  it("refuses an unknown slot", async () => {
+    const id = await idOf("tak");
+    const res = await admin(
+      "POST",
+      `/vaerksted/occasions/${id}/photo?slot=kaempe`,
+      PNG,
+      "image/png",
+    );
+    expect(res.statusCode).toBe(400);
     expect(await db.select({ id: photoFiles.id }).from(photoFiles)).toEqual([]);
   });
 });

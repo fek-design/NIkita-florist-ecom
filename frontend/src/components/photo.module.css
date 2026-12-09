@@ -5,12 +5,13 @@
   width: 100%;
   overflow: hidden;
   border-radius: 4px;
-  background: var(--linen);
+  background: var(--photo-ground);
 }
 
-/* Skeleton wave (DD-26): a band of Paper light sliding across. Only
-   `transform` moves, so the browser does not repaint the page. */
-.frame::before {
+/* Skeleton wave (DD-26): a band of Paper light sliding across, only while
+   a photo is on its way. Only `transform` moves, so the browser does not
+   repaint the page. */
+.frame[data-state="loading"]::before {
   position: absolute;
   inset: 0;
   background: linear-gradient(
@@ -24,11 +25,6 @@
   content: "";
 }
 
-/* The photo is in: no more wave underneath it. */
-.frame[data-loaded]::before {
-  display: none;
-}
-
 @keyframes skeleton-wave {
   to {
     transform: translateX(100%);
@@ -39,9 +35,17 @@
   object-fit: cover;
 }
 
-/* Ink on Linen 9.8:1; supporting text stays Ink on Linen (DD-24). */
+/* "Foto kommer", variant B: in the middle of the ground, where Ink is
+   8.4:1 and the Sand icon 3.3:1 (ref/brand/contrast.md, photo ground). */
 .coming {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
   color: var(--color-text);
   font-size: var(--text-sm);
+}
+
+.icon {
+  color: var(--sand);
 }

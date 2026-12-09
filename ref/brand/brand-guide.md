@@ -1,7 +1,7 @@
 # Nikita Nielsen: brand guide
 
 **Version:** 1.1, 9 Dec 2026 · **Status:** approved by Felix; owner review pending · **Earlier:** [1.0, 17 Nov](versions/brand-guide-1.0.md)
-**What changed in 1.1:** the guide now says what the shop does where Felix decided differently after 17 Nov: Ink buttons (DD-24), cards without a border, headings in Ancizar Bold, the front page's h1 as a quiet line (DD-38), panels and the edge rule, totals in the lead role, prices in Ink. See DD-68.
+**What changed in 1.1:** the guide now says what the shop does where Felix decided differently after 17 Nov: Ink buttons (DD-24), cards without a border, headings in Ancizar Bold, the front page's h1 as a quiet line (DD-38), panels and the edge rule, totals in the lead role, prices in Ink (DD-68); and imagery: one photo per size on the photo ground, the template and the shooting distance (DD-67).
 **Source of truth for values:** [tokens.css](tokens.css). This guide explains how to use them. If the two disagree, the tokens win and this guide is fixed.
 **See it:** [brand-board.html](brand-board.html) (open through a local server: `cd ref/brand && python3 -m http.server`, then http://localhost:8000/brand-board.html) The board still shows 1.0 (Sand buttons, bordered cards); where it and this guide differ, the guide wins.
 **Why it looks this way:** [Design rationale](../Design-Rationale.md), section "Brand decisions"
@@ -136,13 +136,19 @@ The brand board shows the base versions. The storefront change builds the real o
 Photos are the product (design rationale P6).
 
 - **Only the owner's own photos at launch.** No stock photos and no AI-generated images. Stand-ins may appear on preview builds only, each one listed and replaced before launch.
-- **Per bouquet:** a main image on a consistent neutral background, one in hand or on a table to show the size, and one detail.
+- **Per bouquet (DD-67, 9 Dec):** one photo per size, Lille, Mellem and Stor, the bouquet held in a hand with the arm leaving the frame. Mellem is the one that shows everywhere; a missing size shows Mellem's. Optionally a Forside photo for the front-page hero, shot wide (her shelf or workshop, with the bouquet).
 - **One look across the range:** the same light, angle and background, so the grid reads as one collection.
+- **The product-photo template:** Figma, "SKABELON · Produktfoto 1600×2000" (hi-fi page, section V0.6). The ground is locked; the cutout goes in whole at 100 %, never moved or scaled; export JPG. The Danish instructions sit beside the frame.
+- **Shooting distance:** tripod on a tape mark, zoom locked, always portrait, the hand at the same mark on the backdrop. Never fit a bouquet to the frame: a fixed scale is what keeps small small and large large.
+- **The photo ground:** gradient F, #E3D3BD at the top to #CBB597 at the bottom, baked into every product photo and held in CSS as `--photo-ground`, the background of every photo area while it loads. It is a role token for photos, not a palette colour. Ink text passes on all of it; Sand only above the bottom third (see `contrast.md`).
+- **No photo yet:** a Phosphor Light tulip in Sand above "Foto kommer" in Ink, centred on the ground, still. The light wave runs only while a photo loads.
+- **Cutouts** are made by hand (Select Subject, then Select and Mask), checked at 200 % at the edges; Felix does them as a service after hand-over.
 - **Format:** 4:5 portrait for product images. Always state the size in words too ("ca. 40 cm høj").
 - **Not decided:** whether a neutral or a styled main image sells better. We start neutral and treat it as a test.
 - **What each photo shows** (Felix, 21 Nov, DD-05):
   - *Occasion photos:* the bouquet only, possibly held in a hand. No people.
-  - *Front page hero:* a person working with the flowers, face not shown.
+  - *Front page hero:* a person working with the flowers, face not shown. **Changed 8 Dec (DD-67):** her shelf or workshop with the featured bouquet, a still life.
+  - *Occasion photos, from 9 Dec:* one per size, held in a hand, cut out onto the photo ground (above).
   - *"Besøg Nikita":* Nikita herself, preferably in front of her shop.
 
 ---

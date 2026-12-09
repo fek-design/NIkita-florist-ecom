@@ -1,6 +1,6 @@
 # Colour pairings
 
-Generated from `tokens.css` by `scripts/contrast.mjs` on 2026-11-17. Do not edit by hand: change the tokens and run the script again.
+Generated from `tokens.css` by `scripts/contrast.mjs` on 2026-12-09. Do not edit by hand: change the tokens and run the script again.
 
 WCAG 2.1 AA (P9): body text needs at least **4.5:1**. Large text (24 px and up, or 18.66 px bold) and interface parts such as borders, icons and focus rings need at least **3:1**. Below 3:1 is forbidden for anything that carries meaning.
 
@@ -26,6 +26,19 @@ WCAG 2.1 AA (P9): body text needs at least **4.5:1**. Large text (24 px and up, 
 | Sand `#7A644F` | Ink `#2D2A26` | 2.56:1 | Forbidden |
 | Error `#9B2C24` | Ink `#2D2A26` | 1.89:1 | Forbidden |
 | Success `#36602F` | Ink `#2D2A26` | 1.95:1 | Forbidden |
+
+## Photo ground
+
+`--photo-ground` is a gradient from #E3D3BD to #CBB597. "Foto kommer" (Ink text, Sand tulip icon) sits in the middle; nothing that carries meaning sits at the bottom.
+
+| Text or part | Where | Ratio | Use |
+|---|---|---|---|
+| Ink `#2D2A26` | top `#E3D3BD` | 9.74:1 | Allowed: all text |
+| Sand `#7A644F` | top `#E3D3BD` | 3.80:1 | Large text and UI parts only |
+| Ink `#2D2A26` | middle `#D7C4AA` | 8.41:1 | Allowed: all text |
+| Sand `#7A644F` | middle `#D7C4AA` | 3.29:1 | Large text and UI parts only |
+| Ink `#2D2A26` | bottom `#CBB597` | 7.20:1 | Allowed: all text |
+| Sand `#7A644F` | bottom `#CBB597` | 2.82:1 | Forbidden |
 
 ## Focus ring
 

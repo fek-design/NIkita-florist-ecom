@@ -55,6 +55,7 @@ Decision:
 The photos in the mockup only show the feel and what each photo should contain; none of them is used.
 Rejected: people in occasion photos (draws the eye from the bouquet, P6).
 Test: usability question: "How big do you expect this bouquet to be?" (P6), and "Would you trust this shop?" (P8, the owner's own photo).
+*Amended 9 Dec by DD-67:* occasion photos are now one per size, the bouquet held in a hand with the arm leaving the frame, cut out onto the photo ground at a fixed scale. The hero changed too (Felix, 8 Dec): her shelf with the featured bouquet, a still life, instead of a person working; the doorway photo of Nikita holding a bouquet goes to "Besøg Nikita", which this entry already asked for.
 
 ### DD-06 Logo lines scale with the logo
 Date: 2026-11-21 · Principles: P11 · Evidence grade: C
@@ -186,6 +187,7 @@ Decision: While a photo loads, and where no owner photo exists yet, a soft band 
 Trade-off, stated honestly: on areas with no photo yet the wave keeps running next to "Foto kommer", which reads a little like loading; the text keeps it clear. All areas are like this until the owner's photos arrive.
 Rejected: plain Linen only (DD-12 as first built).
 Test: Lighthouse layout shift stays under 0.1; in the usability test, nobody waits for a photo that is not coming.
+*Amended 9 Dec by DD-67:* the trade-off above is fixed. The wave runs only while a photo is on its way (and under the occasion page's skeleton); an area with no photo stands still with a tulip and "Foto kommer". The ground is now the photo ground, not Linen.
 
 ### DD-27 The navbar stays at the top
 Date: 2026-11-25 · Principles: P1 (phone: menu and basket in reach) · Evidence grade: C
@@ -414,6 +416,7 @@ Decision (Felix, 4 Dec): the front page hero shows the main photo of the feature
 Rejected: (a) no hero when there is no photo (Claude's recommendation, as the Nikita photo is also under "Besøg Nikita"); (c) a brand panel with the logo; a separate front-page photo in the back office (a second thing to keep in step); a focal-point setting (a tool to learn).
 Test: after photo day, does the centred crop keep her bouquets whole? In the usability test, does anyone read the hero as a different bouquet from Månedens buket?
 Screenshots: [with a bouquet photo](design/implemented/2026-12-04-hero-featured-photo.png), [Nikita fallback](design/implemented/2026-12-04-hero-nikita-fallback.png).
+*Amended 9 Dec by DD-67:* the hero now shows the featured bouquet's own Forside photo when she adds one, then its Mellem photo, then Nikita. This is not the "separate front-page photo" rejected above: it belongs to the bouquet, so "Skift" still drives the hero. The centred crop was checked on 9 Dec and cuts the bouquet at 1280 px (DD-67, open question).
 
 ### DD-57 Terms and privacy as whole documents with "Det vigtigste" first
 Date: 2026-12-05 · Principles: P12 (legal clarity is part of the UX), DD-50 (type by role), DD-52 (the Linen panel) · Evidence grade: B (Nielsen Norman Group on contents lists for long reference pages; gov.uk's pattern; forbrugeraftaleloven and GDPR art. 12–13 on what must be said)
@@ -472,6 +475,7 @@ This changes earlier decisions, and they are left as they were: DD-29 (two colum
 Rejected: half and half (a smaller photo and a form wider than it needs); the 7/5 split with the photo scrolling away; splitting the front-page hero as well (Felix chose the product page and the card grids only).
 Test: the laptop session in the usability test (8–9 Dec): choose a bouquet and reach "Læg i kurven" without scrolling back to the photo.
 Frames: Figma page 110:87, "S4 Anledning desktop 1280 v0.5" and "S1 + S3 kort desktop 1280 v0.5". Screenshots: [occasion page](design/implemented/2026-12-06-occasion-1280.png), [cards](design/implemented/2026-12-06-cards-1280.png).
+*Note 9 Dec (DD-67):* the sticky photo now swaps with the chosen size; all three are 4:5, so the column does not move.
 
 ### DD-65 Several photos per bouquet: deferred
 Date: 2026-12-06 · Principles: P1 (phone first), heuristic 8 (aesthetic and minimalist design), DD-49 (nothing guessed) · Evidence grade: C (explored with Felix; common product-gallery patterns)
@@ -479,6 +483,7 @@ Decision (Felix, 6 Dec): the occasion page keeps one photo for now. The back off
 Explored and said no to, for now: on desktop, a grid of photos in the photo column (all visible, scroll) or a large photo with thumbnails, either below or at the side; on the phone, swiping with "1/3", stacked photos, or thumbnails. Recommended if it comes back: the grid on desktop and swiping on the phone, because with one photo the grid looks like today's page, and swiping is what phone users expect. Thumbnails suit shops with many photos per product, which a florist rarely has.
 Why not now: it only pays off with two or three photos per bouquet, and we do not know that Nikita will take them. Hand-over is on 9 Dec. Nothing is lost: extra photos she uploads stay stored and can be shown later without changing the back office.
 Revisit when: the photo day gives several photos per bouquet (the optional hand and close-up shots in the [photo day questions](research/2026-12-07-photo-day-questions.md)), or the usability test shows people asking how big a bouquet is.
+*Note 9 Dec (DD-67):* one photo per size is not the gallery deferred here. The page still shows one photo at a time, the one for the chosen size, so the deferral stands.
 
 ### DD-66 A light content security policy, without nonces
 Date: 2026-12-08 · Principles: *opinion* (security hygiene, not a design principle); Next.js 16 guide "Content Security Policy", section "Without Nonces" · Evidence grade: B (the framework's own guide; OWASP: CSP is a second line of defence behind output escaping)
@@ -487,6 +492,28 @@ Decision (Felix, 8 Dec: "i think we do light csp"): every page gets `Content-Sec
 Rejected: **a strict policy with nonces** (a fresh random value on every answer, so only the shop's own inline scripts run). Next's guide says it makes every page render on demand and cannot be used with partial prerendering, which the shop relies on for fast pages; the cost is speed for every visitor, the gain is protection against a hole we have not got. **No policy**: costs nothing to add, and the headers are what a reviewer checks first. **`frame-ancestors 'none'`**: would break printing the slip, which loads in a hidden frame of the back office.
 Success: no page breaks under its own policy, checked by `e2e/security.spec.ts` (nine pages, fails on any violation the browser reports) and the phone-order test, which loads the slip in a frame. After launch: securityheaders.com gives the live address an A or better.
 Process note: [2026-12-08-light-csp](process/2026-12-08-light-csp.md).
+
+### DD-67 One photo per size on a warm ground
+Date: 2026-12-09 · Principles: P6 (the photos are the product: show the size, one look across the range), P7 (no layout shift), P9 (reduced motion), DD-07 (one icon family) · Evidence grade: C (Baymard on size from images; the ground colour and the template are *opinion*, untested)
+Problem: the first test batch of Nikita's photos (8–9 Dec) showed four things the shop could not handle. A customer choosing Stor saw the same photo as for Lille, though 42 % of shoppers try to judge size from the images (P6, Baymard). The hero was cropped out of the product photo, and a product cutout makes a poor wide hero. Her raw photos had uneven, lemon-yellow backgrounds that fight the earthy palette. And a bouquet with no photo ran the skeleton wave forever, which reads as "still loading" (DD-26's admitted trade-off).
+Decision (Felix, 8–9 Dec):
+- **One photo per size.** Each bouquet has a Lille, Mellem and Stor photo; the occasion page and the cart line show the chosen size's photo, and a size without one shows Mellem's. Cards show Mellem ("mellem, not the smallest"), the size the page opens on.
+- **Cutouts on one ground at a fixed scale.** The bouquet is held in a hand, the arm leaving the frame, cut out and placed at 100 % in the Figma template "SKABELON · Produktfoto 1600×2000" on gradient F (#E3D3BD → #CBB597). Same camera mark, same focal length, never scaled, so small looks small and the hand is the measuring stick. Felix makes the cutouts as a service after hand-over (she will not learn masking, and edges are where a sloppy cutout shows).
+- **A Forside photo per bouquet** for the hero, then Mellem, then Nikita (amends DD-56).
+- **`--photo-ground`**, one role token holding gradient F, behind every photo area, so a loading frame already wears the photo's own colour. Not a palette colour: the 60/30/10 split is unchanged.
+- **"Foto kommer", variant B:** a Phosphor Light tulip in Sand above "Foto kommer" in Ink, centred, standing still. The wave runs only while a photo is on its way.
+- **Four slots in the back office:** Mellem, Lille, Stor, Forside, in that order (Mellem shows everywhere; *opinion* on the order, Polaris media-slot pattern).
+Rejected:
+- **Grounds:** 0, Paper → Linen (today's, pink-grey and cold against the warm palette); A, B and C, Paper mixed with Sand (Felix: "one of the colors is literally our main background", so the photo does not read as its own surface); D, Paper + 20–40 % Sand (greys out to taupe, Felix's least favourite); E, oat (#ECE3D7 → #DCCCB8; warm, but a weaker accent than F).
+- **No cutouts, crop inside a kraft backdrop** (Claude's suggestion, 8 Dec): it has charm and is all her own, but uneven shadows look unprofessional, and she cares that every flower shows.
+- **"Foto kommer" A** (text only: can look like a gap in the grid) and **C** (the ginkgo leaf: breaks the brand rule that the leaf alone is only the favicon).
+- **Keeping the Linen frame:** every F photo would flash pink-grey first.
+- **Fitting each bouquet to 70–75 % of the frame** (Claude's first advice, corrected the same day): it makes small and large look the same size, the opposite of the goal.
+Contrast: Ink on the ground passes everywhere (9.7:1 top, 7.2:1 bottom); Sand passes at the top and middle (3.8 and 3.3:1, the 3:1 rule for interface parts) but not at the bottom (2.8:1), so the icon stays centred ([contrast table](../ref/brand/contrast.md)).
+Success: in the usability test, people estimate the size of Lille and Stor from the photos within one size (P6's own check); nobody waits for a photo that is not coming (DD-26's test); the six occasions read as one collection in a side-by-side screenshot.
+Test: the three checks above, plus the question whether the kraft ground looks professional next to the Paper page.
+Open (raised with Felix, 9 Dec): the hero keeps DD-56's centred cover crop. On the phone the 4:5 shelf photo shows whole; at 1280 px the band is about 3.5:1 (1280 × 364), and only the middle strip of the bouquet remains. Options: a hero photo shot or cropped wide for desktop, a taller desktop band, or a crop anchored higher. Felix decides. Screenshots: [1280](design/implemented/2026-12-09-hero-photo-1280.png), [390](design/implemented/2026-12-09-hero-photo-390.png).
+Change: [photo-direction](../openspec/changes/photo-direction/proposal.md). Process note: [2026-12-09-photo-direction](process/2026-12-09-photo-direction.md). Figma: page 110:87, section "V0.6 · Udkast: egne baggrunde" (grounds 0–F, the template, "Foto kommer" A/B/C).
 
 ### DD-68 Brand guide 1.1: the guide follows the decisions, the site follows the guide
 Date: 2026-12-09 · Principles: P9 (contrast), P11 (one consistent brand), CLAUDE.md "One type scale, roles not sizes" · Evidence grade: A for the contrast fix (WCAG 2.1 1.4.3), C for the rest (consistency)

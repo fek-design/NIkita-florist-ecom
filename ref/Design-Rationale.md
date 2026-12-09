@@ -103,9 +103,10 @@ A plausible risk: social media traffic opens in Instagram's in-app browser, whic
 - use only the owner's own photos at launch. No stock or AI images (roadmap rule; CLAUDE.md override 4);
 - shoot each product as: main image on a consistent neutral background, plus one image in hand or on a table for scale, plus one detail;
 - use the same light, angle and background across the range, so the grid reads as one collection;
-- state the size in words as well ("ca. 40 cm høj").
+- state the size in words as well ("ca. 40 cm høj");
+- show one photo per size (Lille, Mellem, Stor), shot from a fixed camera mark and placed at a fixed scale, never fitted to the frame one by one, so the three photos side by side are the size comparison and the hand is the measuring stick (DD-67, 9 Dec).
 
-**Not decided:** whether a neutral or a styled main image sells better. The published "lifestyle vs white background" lifts come from vendor blogs and conflict (C) [15]. We start neutral for consistency and treat it as a test.
+**Not decided:** whether a neutral or a styled main image sells better. The published "lifestyle vs white background" lifts come from vendor blogs and conflict (C) [15]. We start neutral for consistency and treat it as a test. The neutral ground is now one warm kraft gradient, baked into every product photo (DD-67; the colour is *opinion*, grade C).
 **Verify:** in testing, ask participants how big they expect the bouquet to be and compare their answer with the real size.
 
 ### P7. Speed is a design constraint

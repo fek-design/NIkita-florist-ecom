@@ -47,6 +47,35 @@ for (const ground of grounds) {
   }
 }
 
+// The photo ground is a gradient: check its top, its middle (where the
+// "Foto kommer" icon and text sit) and its bottom.
+const groundMatch = css.match(
+  /--photo-ground:\s*linear-gradient\([^#]*(#[0-9a-fA-F]{6}),\s*(#[0-9a-fA-F]{6})\)/,
+);
+if (!groundMatch) throw new Error("Token --photo-ground not found");
+const [top, bottom] = [groundMatch[1], groundMatch[2]].map((h) =>
+  h.toUpperCase(),
+);
+const middle =
+  "#" +
+  [1, 3, 5]
+    .map((i) =>
+      Math.round(
+        (parseInt(top.slice(i, i + 2), 16) +
+          parseInt(bottom.slice(i, i + 2), 16)) /
+          2,
+      )
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")
+    .toUpperCase();
+const photoGround = [
+  ["top", top],
+  ["middle", middle],
+  ["bottom", bottom],
+];
+
 const today = new Date().toISOString().slice(0, 10);
 const lines = [
   "# Colour pairings",
@@ -60,6 +89,19 @@ const lines = [
   ...rows.map(
     ({ text, ground, r }) =>
       `| ${cap(text)} \`${hex[text]}\` | ${cap(ground)} \`${hex[ground]}\` | ${r.toFixed(2)}:1 | ${verdict(r)} |`,
+  ),
+  "",
+  "## Photo ground",
+  "",
+  `\`--photo-ground\` is a gradient from ${top} to ${bottom}. \"Foto kommer\" (Ink text, Sand tulip icon) sits in the middle; nothing that carries meaning sits at the bottom.`,
+  "",
+  "| Text or part | Where | Ratio | Use |",
+  "|---|---|---|---|",
+  ...photoGround.flatMap(([where, h]) =>
+    ["ink", "sand"].map((text) => {
+      const r = ratio(hex[text], h);
+      return `| ${cap(text)} \`${hex[text]}\` | ${where} \`${h}\` | ${r.toFixed(2)}:1 | ${verdict(r)} |`;
+    }),
   ),
   "",
   "## Focus ring",

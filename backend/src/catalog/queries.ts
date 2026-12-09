@@ -26,7 +26,10 @@ export type OccasionSummary = {
   fromPriceOere: number;
   soldOut: boolean;
   placeholder: boolean;
+  /** The Mellem photo, else Lille, else Stor (photo-direction). */
   mainPhoto: { url: string; alt: string } | null;
+  /** The bouquet's own front-page photo, if it has one. */
+  heroPhoto: { url: string; alt: string } | null;
 };
 
 /** Visible, complete occasions in the owner's order. */
@@ -49,7 +52,7 @@ export async function listOccasions(db: Db): Promise<OccasionSummary[]> {
     .orderBy(asc(occasions.sortOrder), asc(occasions.name));
 
   const complete = rows.filter((r) => r.tierCount === TIERS_REQUIRED);
-  const mainPhotos = await firstMainPhotos(
+  const { main, hero } = await listPhotos(
     db,
     complete.map((r) => r.id),
   );
@@ -61,7 +64,8 @@ export async function listOccasions(db: Db): Promise<OccasionSummary[]> {
     fromPriceOere: r.fromPriceOere!,
     soldOut: r.soldOut,
     placeholder: r.placeholder,
-    mainPhoto: mainPhotos.get(r.id) ?? null,
+    mainPhoto: main.get(r.id) ?? null,
+    heroPhoto: hero.get(r.id) ?? null,
   }));
 }
 
@@ -81,29 +85,40 @@ export async function featuredSlug(
   return row && offered.some((o) => o.slug === row.slug) ? row.slug : null;
 }
 
-async function firstMainPhotos(db: Db, occasionIds: number[]) {
-  const result = new Map<number, { url: string; alt: string }>();
-  if (occasionIds.length === 0) return result;
+/** Which size's photo stands for the bouquet in lists: Mellem, the size
+ * the occasion page opens on (Felix, 9 Dec), then Lille, then Stor. */
+const LIST_PHOTO_ORDER: schema.Tier[] = ["mellem", "lille", "stor"];
+
+async function listPhotos(db: Db, occasionIds: number[]) {
+  type Photo = { url: string; alt: string };
+  const main = new Map<number, Photo>();
+  const hero = new Map<number, Photo>();
+  if (occasionIds.length === 0) return { main, hero };
   const photos = await db
     .select({
       occasionId: occasionPhotos.occasionId,
       url: occasionPhotos.url,
       alt: occasionPhotos.alt,
+      role: occasionPhotos.role,
+      tier: occasionPhotos.tier,
     })
     .from(occasionPhotos)
     .where(
       and(
         inArray(occasionPhotos.occasionId, occasionIds),
-        eq(occasionPhotos.role, "main"),
+        inArray(occasionPhotos.role, ["main", "hero"]),
       ),
-    )
-    .orderBy(asc(occasionPhotos.sortOrder), asc(occasionPhotos.id));
+    );
+  const rank = (tier: schema.Tier | null) =>
+    tier ? LIST_PHOTO_ORDER.indexOf(tier) : LIST_PHOTO_ORDER.length;
+  photos.sort((a, b) => rank(a.tier) - rank(b.tier));
   for (const p of photos) {
-    if (!result.has(p.occasionId)) {
-      result.set(p.occasionId, { url: p.url, alt: p.alt });
+    const into = p.role === "hero" ? hero : main;
+    if (!into.has(p.occasionId)) {
+      into.set(p.occasionId, { url: p.url, alt: p.alt });
     }
   }
-  return result;
+  return { main, hero };
 }
 
 export type OccasionDetail = {
@@ -119,7 +134,13 @@ export type OccasionDetail = {
     sizeText: string;
     placeholder: boolean;
   }[];
-  photos: { url: string; alt: string; role: "main" | "scale" | "detail" }[];
+  photos: {
+    url: string;
+    alt: string;
+    role: schema.PhotoRole;
+    /** The size a main photo shows; null for other roles. */
+    tier: schema.Tier | null;
+  }[];
 };
 
 /** One visible, complete occasion, or null (the route answers 404). */
@@ -146,17 +167,20 @@ export async function getOccasion(
     .orderBy(asc(occasionTiers.tier));
   if (tiers.length !== TIERS_REQUIRED) return null;
 
-  // Enum order puts main first, then scale, then detail.
+  // Enum order puts main first, then scale, detail and hero; main photos
+  // by size (lille, mellem, stor).
   const photos = await db
     .select({
       url: occasionPhotos.url,
       alt: occasionPhotos.alt,
       role: occasionPhotos.role,
+      tier: occasionPhotos.tier,
     })
     .from(occasionPhotos)
     .where(eq(occasionPhotos.occasionId, occasion.id))
     .orderBy(
       asc(occasionPhotos.role),
+      asc(occasionPhotos.tier),
       asc(occasionPhotos.sortOrder),
       asc(occasionPhotos.id),
     );

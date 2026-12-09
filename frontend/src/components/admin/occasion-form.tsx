@@ -1,9 +1,11 @@
 "use client";
 
 // B5 "Ret anledning" (Felix's frame; Polaris details page: fields grouped,
-// one save button). The photo is taken or chosen on the phone and shrunk
-// there before upload (DD-45); it is sent only when she saves, so "Gem" is
-// the one moment anything changes. The same form makes a new occasion
+// one save button). Four photo slots (photo-direction, Felix 9 Dec): Mellem,
+// Lille, Stor and Forside, each the photo row from the frame. A photo is
+// taken or chosen on the phone and shrunk there before upload (DD-45); it is
+// sent, and a removed one deleted, only when she saves, so "Gem" is the one
+// moment anything changes. The same form makes a new occasion
 // ("+ Ny anledning"), which starts hidden.
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -12,10 +14,13 @@ import { adminFetch, refreshShop } from "@/lib/admin-api";
 import {
   kronerInput,
   parseKroner,
+  PHOTO_SLOTS,
   shrinkPhoto,
+  SLOT_NAMES,
   TIER_NAMES,
   type AdminTier,
   type OccasionEdit,
+  type PhotoSlot,
 } from "@/lib/admin-occasions";
 import { Switch } from "./switch";
 import styles from "./admin.module.css";
@@ -23,6 +28,15 @@ import styles from "./admin.module.css";
 const TIERS: AdminTier[] = ["lille", "mellem", "stor"];
 
 type TierInput = { price: string; size: string };
+
+/** One slot while she edits: its alt text, a new photo waiting for "Gem",
+ * its local preview, and whether she tapped "Fjern". */
+type SlotInput = {
+  alt: string;
+  newPhoto: Blob | null;
+  preview: string | null;
+  remove: boolean;
+};
 
 export function OccasionForm({
   initial,
@@ -52,10 +66,21 @@ export function OccasionForm({
       }),
     ) as Record<AdminTier, TierInput>;
   });
-  const [photoAlt, setPhotoAlt] = useState(initial?.photo?.alt ?? "");
-  const [newPhoto, setNewPhoto] = useState<Blob | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [shrinking, setShrinking] = useState(false);
+  const [slots, setSlots] = useState<Record<PhotoSlot, SlotInput>>(
+    () =>
+      Object.fromEntries(
+        PHOTO_SLOTS.map((slot) => [
+          slot,
+          {
+            alt: initial?.photos[slot]?.alt ?? "",
+            newPhoto: null,
+            preview: null,
+            remove: false,
+          },
+        ]),
+      ) as Record<PhotoSlot, SlotInput>,
+  );
+  const [shrinking, setShrinking] = useState<PhotoSlot | null>(null);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(
     created
@@ -68,35 +93,59 @@ export function OccasionForm({
       : null,
   );
 
-  // The preview is a local link to the shrunk photo; freed when replaced.
+  // Previews are local links to the shrunk photos; freed when replaced.
+  const previews = PHOTO_SLOTS.map((slot) => slots[slot].preview).join(" ");
   useEffect(() => {
     return () => {
-      if (preview) URL.revokeObjectURL(preview);
+      for (const url of previews.split(" ")) {
+        if (url) URL.revokeObjectURL(url);
+      }
     };
-  }, [preview]);
+  }, [previews]);
 
-  const shownPhoto = preview ?? initial?.photo?.url ?? null;
-  const hasPhoto = shownPhoto !== null;
+  const setSlot = (slot: PhotoSlot, change: Partial<SlotInput>) =>
+    setSlots((all) => ({ ...all, [slot]: { ...all[slot], ...change } }));
 
-  async function choosePhoto(event: React.ChangeEvent<HTMLInputElement>) {
+  /** What the slot shows now: a new photo, her stored one, or nothing. */
+  const shownPhoto = (slot: PhotoSlot) =>
+    slots[slot].preview ??
+    (slots[slot].remove ? null : (initial?.photos[slot]?.url ?? null));
+
+  async function choosePhoto(
+    slot: PhotoSlot,
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
     setStatus(null);
-    setShrinking(true);
+    setShrinking(slot);
     try {
       const blob = await shrinkPhoto(file);
-      setNewPhoto(blob);
-      setPreview(URL.createObjectURL(blob));
-      if (!photoAlt) setPhotoAlt(name ? `Buket: ${name}` : "");
+      setSlot(slot, {
+        newPhoto: blob,
+        preview: URL.createObjectURL(blob),
+        remove: false,
+        alt:
+          slots[slot].alt ||
+          (name
+            ? slot === "forside"
+              ? `Buket: ${name}`
+              : `Buket: ${name}, ${TIER_NAMES[slot].toLowerCase()}`
+            : ""),
+      });
     } catch {
       setStatus({
         ok: false,
         text: "Billedet kunne ikke læses. Prøv et andet, eller tag det igen.",
       });
     } finally {
-      setShrinking(false);
+      setShrinking(null);
     }
+  }
+
+  function removePhoto(slot: PhotoSlot) {
+    setSlot(slot, { newPhoto: null, preview: null, remove: true, alt: "" });
   }
 
   async function save(event: React.FormEvent) {
@@ -129,7 +178,15 @@ export function OccasionForm({
         priceOere: prices[i]!,
         sizeText: tiers[t].size.trim(),
       })),
-      ...(initial?.photo && !newPhoto ? { photoAlt: photoAlt.trim() } : {}),
+      // Alt text of stored photos she keeps; a new photo brings its own.
+      photoAlts: Object.fromEntries(
+        PHOTO_SLOTS.filter(
+          (slot) =>
+            initial?.photos[slot] &&
+            !slots[slot].newPhoto &&
+            !slots[slot].remove,
+        ).map((slot) => [slot, slots[slot].alt.trim()]),
+      ),
     };
     const res = await adminFetch(
       initial ? `/vaerksted/occasions/${initial.id}` : "/vaerksted/occasions",
@@ -145,25 +202,36 @@ export function OccasionForm({
     }
     const id = initial?.id ?? ((await res.json()) as { id: number }).id;
 
-    if (newPhoto) {
-      const alt = photoAlt.trim() || `Buket: ${body.name}`;
-      const upload = await adminFetch(
-        `/vaerksted/occasions/${id}/photo?alt=${encodeURIComponent(alt)}`,
-        {
-          method: "POST",
-          body: newPhoto,
-          headers: { "content-type": "image/jpeg" },
-        },
-      ).catch(() => null);
-      if (!upload?.ok) {
+    for (const slot of PHOTO_SLOTS) {
+      const input = slots[slot];
+      let ok = true;
+      if (input.newPhoto) {
+        const alt = input.alt.trim() || `Buket: ${body.name}`;
+        const upload = await adminFetch(
+          `/vaerksted/occasions/${id}/photo?slot=${slot}&alt=${encodeURIComponent(alt)}`,
+          {
+            method: "POST",
+            body: input.newPhoto,
+            headers: { "content-type": "image/jpeg" },
+          },
+        ).catch(() => null);
+        ok = Boolean(upload?.ok);
+      } else if (input.remove && initial?.photos[slot]) {
+        const removed = await adminFetch(
+          `/vaerksted/occasions/${id}/photo/${slot}`,
+          { method: "DELETE" },
+        ).catch(() => null);
+        ok = Boolean(removed?.ok);
+      }
+      if (!ok) {
         setSaving(false);
         setStatus({
           ok: false,
-          text: "Teksterne er gemt, men billedet kom ikke med. Vælg det igen og tryk Gem.",
+          text: `Teksterne er gemt, men billedet til ${SLOT_NAMES[slot]} kom ikke med. Prøv igen og tryk Gem.`,
         });
         return;
       }
-      setNewPhoto(null);
+      if (input.newPhoto) setSlot(slot, { newPhoto: null });
     }
 
     await refreshShop(["catalogue"]);
@@ -175,6 +243,81 @@ export function OccasionForm({
     router.refresh();
     setStatus({ ok: true, text: "Gemt. Shoppen viser det nu." });
   }
+
+  const photoSlot = (slot: PhotoSlot) => {
+    const shown = shownPhoto(slot);
+    const stored = Boolean(initial?.photos[slot]) && !slots[slot].remove;
+    const busy = shrinking === slot;
+    return (
+      <div className={styles.stack} key={slot}>
+        <div className={styles.photoRow}>
+          {shown ? (
+            // A local preview (blob:) or her stored photo; next/image cannot
+            // show a blob, and this small thumbnail needs no optimising.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={shown}
+              alt={slots[slot].alt}
+              className={styles.thumb}
+              width={96}
+              height={120}
+            />
+          ) : (
+            <span className={styles.thumbEmpty}>
+              {slot === "mellem"
+                ? "Intet foto endnu."
+                : "Tom – Mellem-billedet bruges"}
+            </span>
+          )}
+          <span className={styles.stack}>
+            <span className={styles.label} id={`foto-${slot}`}>
+              {SLOT_NAMES[slot]}
+            </span>
+            <label className={styles.compact} aria-busy={busy}>
+              {busy
+                ? "Gør billedet klar …"
+                : shown
+                  ? "Skift foto"
+                  : "Tag eller vælg foto"}
+              <input
+                type="file"
+                accept="image/*"
+                className={styles.fileInput}
+                aria-describedby={`foto-${slot}`}
+                onChange={(event) => choosePhoto(slot, event)}
+                disabled={shrinking !== null || saving}
+              />
+            </label>
+            {(stored || slots[slot].newPhoto) && (
+              <button
+                type="button"
+                className={styles.compact}
+                onClick={() => removePhoto(slot)}
+                disabled={saving}
+              >
+                Fjern
+              </button>
+            )}
+          </span>
+        </div>
+        {shown && (
+          <div className={styles.field}>
+            <label htmlFor={`alt-${slot}`} className={styles.label}>
+              Hvad viser billedet?
+            </label>
+            <input
+              id={`alt-${slot}`}
+              className={styles.input}
+              value={slots[slot].alt}
+              maxLength={200}
+              onChange={(e) => setSlot(slot, { alt: e.target.value })}
+              aria-describedby="alt-hint"
+            />
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const tierField = (t: AdminTier) => (
     <div className={styles.tierRow} key={t}>
@@ -222,53 +365,18 @@ export function OccasionForm({
       <h1>{initial ? `Ret: ${initial.name}` : "Ny anledning"}</h1>
 
       <form className={styles.form} onSubmit={save}>
-        <div className={styles.photoRow}>
-          {hasPhoto ? (
-            // A local preview (blob:) or her stored photo; next/image cannot
-            // show a blob, and this small thumbnail needs no optimising.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={shownPhoto}
-              alt={photoAlt}
-              className={styles.thumb}
-              width={96}
-              height={120}
-            />
-          ) : (
-            <span className={styles.thumbEmpty}>
-              Intet foto endnu. Shoppen viser et eksempel.
-            </span>
-          )}
-          <label className={styles.compact} aria-busy={shrinking}>
-            {shrinking ? "Gør billedet klar …" : "Tag eller vælg foto"}
-            <input
-              type="file"
-              accept="image/*"
-              className={styles.fileInput}
-              onChange={choosePhoto}
-              disabled={shrinking || saving}
-            />
-          </label>
-        </div>
-        {hasPhoto && (
-          <div className={styles.field}>
-            <label htmlFor="alt" className={styles.label}>
-              Hvad viser billedet?
-            </label>
-            <input
-              id="alt"
-              className={styles.input}
-              value={photoAlt}
-              maxLength={200}
-              onChange={(e) => setPhotoAlt(e.target.value)}
-              aria-describedby="alt-hint"
-            />
-            <p id="alt-hint" className={styles.hint}>
-              Læses op for blinde og svagtseende, fx &quot;Buket med hvide roser
-              og eucalyptus&quot;.
-            </p>
-          </div>
-        )}
+        <fieldset className={styles.field}>
+          <legend className={styles.label}>Billeder</legend>
+          <p className={styles.hint}>
+            Mellem er billedet i oversigten. Mangler et billede, bruger shoppen
+            Mellem-billedet.
+          </p>
+          <div className={styles.stack}>{PHOTO_SLOTS.map(photoSlot)}</div>
+          <p id="alt-hint" className={styles.hint}>
+            &quot;Hvad viser billedet?&quot; læses op for blinde og svagtseende,
+            fx &quot;Buket med hvide roser og eucalyptus&quot;.
+          </p>
+        </fieldset>
 
         <div className={styles.field}>
           <label htmlFor="navn" className={styles.label}>
@@ -340,7 +448,7 @@ export function OccasionForm({
         <button
           type="submit"
           className={styles.primary}
-          disabled={saving || shrinking}
+          disabled={saving || shrinking !== null}
         >
           {saving ? "Gemmer …" : "Gem"}
         </button>

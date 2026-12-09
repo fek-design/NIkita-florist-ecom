@@ -13,3 +13,15 @@ Photos shown in place of the owner's own until content is produced (built last, 
 The originals in `ref/` are Felix's and not committed; the copies are resized for the web (largest side 1000–2000 px, JPEG).
 
 **From 4 Dec (DD-56):** `lille`, `mellem` and `stor` show only on local runs and previews. A production build never shows them (`standInFor` returns nothing when `NEXT_PUBLIC_VERCEL_ENV` is `production`); a bouquet without her photo shows "Foto kommer" there.
+
+## Draft photos in Figma (photo-direction, 8–9 Dec)
+
+Nikita's own first test photos, used only in Figma to judge the photo direction (DD-67). They are hers, not stock, but they are drafts: none is in the code or on any build, and none is final. The originals are Felix's raw files and are not committed.
+
+| Draft | Where in Figma | Used for | In the code? |
+|---|---|---|---|
+| Bouquet held in a hand, cut out (`cutout-crop`) | Hi-fi page, section "V0.6 · Udkast: egne baggrunde": the Fødselsdag card, S4, grounds 0–F, the template's example | Judging the cutout on a ground, and the template | No |
+| Bouquet in hand on the kraft backdrop (`hand-crop`) | Same section, frames V0.6b | The "no cutout" option (rejected) | No |
+| Shelf with the Christmas bouquet, graded preview (`shelf-graded`) | V0.6b front page, hero | The hero; Claude's preview grade (yellow muted to ochre), Felix makes the real edit from raw | No. Shown once on a local run on 9 Dec for the crop check, then removed; the [screenshots](implemented/2026-12-09-hero-photo-1280.png) are kept |
+| Nikita in her doorway holding a bouquet (`door-zoom`) | V0.6b, "Besøg Nikita" | "Besøg Nikita" (replaces `nikita.jpg` when final) | No |
+
