@@ -105,9 +105,8 @@
 }
 
 .panelHead h2 {
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
+  /* Section role (brand scale), like the checkout's sections. */
+  font-size: var(--text-xl);
 }
 
 .panelHead a {
@@ -137,7 +136,7 @@
 .sum {
   padding-top: var(--space-2);
   border-top: 1px solid var(--linen);
-  font-size: 1.125rem;
+  font-size: var(--text-lg); /* lead role (brand scale) */
   font-weight: var(--weight-semibold);
 }
 

@@ -171,6 +171,7 @@ Decision: Descriptions, hints, meta lines and helper text use Sand instead of In
 Rejected: removing the optional text (it answers real questions: size, fee, cut-off); a new grey outside the palette (brand rule: one palette).
 Applies from v3; built into the frontend from the start. Figma working page to follow.
 Test: in the owner's first test and the usability test, ask what people noticed first on the occasion page.
+*Note 9 Dec (DD-68):* the occasion cards had their prices as Sand supporting text, against this entry; now Ink (Felix).
 
 ### DD-25 The customer's email is checked three ways
 Date: 2026-11-25 · Principles: P4 (guest checkout), DD-18 (the pickup reminder goes by email) · Evidence grade: C
@@ -485,3 +486,14 @@ Decision (Felix, 8 Dec: "i think we do light csp"): every page gets `Content-Sec
 Rejected: **a strict policy with nonces** (a fresh random value on every answer, so only the shop's own inline scripts run). Next's guide says it makes every page render on demand and cannot be used with partial prerendering, which the shop relies on for fast pages; the cost is speed for every visitor, the gain is protection against a hole we have not got. **No policy**: costs nothing to add, and the headers are what a reviewer checks first. **`frame-ancestors 'none'`**: would break printing the slip, which loads in a hidden frame of the back office.
 Success: no page breaks under its own policy, checked by `e2e/security.spec.ts` (nine pages, fails on any violation the browser reports) and the phone-order test, which loads the slip in a frame. After launch: securityheaders.com gives the live address an A or better.
 Process note: [2026-12-08-light-csp](process/2026-12-08-light-csp.md).
+
+### DD-68 Brand guide 1.1: the guide follows the decisions, the site follows the guide
+Date: 2026-12-09 · Principles: P9 (contrast), P11 (one consistent brand), CLAUDE.md "One type scale, roles not sizes" · Evidence grade: A for the contrast fix (WCAG 2.1 1.4.3), C for the rest (consistency)
+Problem: an audit on 9 Dec (every visible text on ten storefront pages at 390 and 1280 px, plus the CSS) found the site and the brand guide apart in two ways. Some places broke the guide with no decision behind them (drift). Others followed later decisions of Felix's that the guide never caught up with, so the guide no longer described the shop.
+Decision (Felix, 9 Dec: "go ahead with the fixes and update the guide, prices ink"):
+- **Fixed in the site:** the "Ret" link on the Linen postcode box in checkout was Sand (3.8:1, fails AA), now Ink; the totals in cart and checkout from 18 px to the lead role (20 px); the basket badge from 11 px to 14 px in a 20 px circle; "Levering" (cart) and "Din ordre" (checkout) from 16 px Inter to the section role in Ancizar, like checkout's other sections; "Læs handelsbetingelserne" out of the 14 px small print onto its own line at body size; ten line heights onto the two tokens; the back office's four focus outlines to the two-tone `--focus-ring`; two raw px sizes to tokens.
+- **Prices in Ink on cards** (Felix): DD-24 already said prices stay Ink; the card had them as Sand supporting text.
+- **Guide 1.1:** Ink buttons (DD-24), secondary 1 px Ink border, cards without border, Ancizar Bold headings, the 40 px front-page heading not in use (DD-38), panels without an edge, totals in the lead role, prices Ink. Version 1.0 is kept in `ref/brand/versions/`.
+Rejected: changing the site back to guide 1.0 (Sand buttons, bordered cards): those were Felix's later choices, not drift.
+Still open for Felix: the front page's section headings ("Hvad betyder blomsterne for dig?", "Besøg Nikita") are 20 px on the phone, the lead size, not the 24 px section role; they follow the V0.4 frame. The brand board still shows 1.0.
+Test: the audit script re-run finds no contrast failure, no size off the scale and no heading outside Ancizar except the front page's h1 (DD-38). Process note: [2026-12-09-brand-adherence](process/2026-12-09-brand-adherence.md).

@@ -472,7 +472,9 @@ function Checkout({ cancelled }: { cancelled: boolean }) {
       )}
 
       <section className={styles.summary} aria-labelledby="din-ordre">
-        <h2 id="din-ordre">Din ordre</h2>
+        <h2 id="din-ordre" className={styles.heading}>
+          Din ordre
+        </h2>
         <ul>
           {cart.lines.map((l, i) => (
             <li key={i}>
@@ -506,8 +508,12 @@ function Checkout({ cancelled }: { cancelled: boolean }) {
       <div className={styles.cta}>
         <p className={styles.hint}>
           Friske blomster holder kort tid, så de er undtaget fra
-          fortrydelsesretten.{" "}
-          <Link href="/handelsbetingelser">Læs handelsbetingelserne</Link>.
+          fortrydelsesretten.
+        </p>
+        {/* Its own line at body size: 14 px is never for something to act
+            on (brand scale). */}
+        <p>
+          <Link href="/handelsbetingelser">Læs handelsbetingelserne</Link>
         </p>
         {general && (
           <p className={styles.error} role="alert">
