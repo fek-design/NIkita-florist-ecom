@@ -42,6 +42,7 @@ describe("GET /occasions", () => {
       soldOut: false,
       placeholder: true,
       mainPhoto: null,
+      heroPhoto: null,
     });
   });
 });

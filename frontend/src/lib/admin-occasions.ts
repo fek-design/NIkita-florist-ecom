@@ -29,7 +29,23 @@ export type OccasionEdit = {
   soldOut: boolean;
   isFuneral: boolean;
   tiers: { tier: AdminTier; priceOere: number; sizeText: string }[];
-  photo: { id: number; url: string; alt: string } | null;
+  /** Her four photo slots (photo-direction): a photo per size, and the
+   * bouquet's own front-page photo. */
+  photos: Record<PhotoSlot, StoredPhoto | null>;
+};
+
+export type StoredPhoto = { id: number; url: string; alt: string };
+
+/** In the order the form shows them: Mellem first, the one shown
+ * everywhere; the others fall back to it. */
+export const PHOTO_SLOTS = ["mellem", "lille", "stor", "forside"] as const;
+export type PhotoSlot = (typeof PHOTO_SLOTS)[number];
+
+export const SLOT_NAMES: Record<PhotoSlot, string> = {
+  mellem: "Mellem",
+  lille: "Lille",
+  stor: "Stor",
+  forside: "Forside",
 };
 
 export const TIER_NAMES: Record<AdminTier, string> = {

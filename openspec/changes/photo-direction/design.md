@@ -31,11 +31,13 @@ See proposal.md for the why. Current state:
 ## Decisions
 
 ### D1. A nullable `tier` column on `occasion_photos`, plus `hero` in the role enum
-A main photo has `tier` set; a hero photo has `tier` null. Two database checks and partial unique indexes enforce this:
-- `main` needs a tier, and `hero` must not have one;
-- one main photo per (occasion, tier), and one hero per occasion.
+A main photo has `tier` set; a hero photo has `tier` null. Two database rules enforce this:
+- a check: `main` needs a tier, and `hero` must not have one;
+- one unique rule over (occasion, role, tier), with empty sizes counted as equal (`NULLS NOT DISTINCT`). That gives one main photo per size and one hero per bouquet.
 
-The migration sets `tier = 'mellem'` on every existing main photo.
+The migration sets `tier = 'mellem'` on each occasion's first main photo. Any further main photo becomes `detail`; the back office keeps only one, so there are none in practice.
+
+*Changed during the build (9 Dec):* the plan was two partial unique indexes (`WHERE role = 'main'` and `WHERE role = 'hero'`). Postgres refused both. The new enum value `hero` cannot be used in the same transaction that adds it, and Drizzle runs all pending migrations in one transaction. Casting the role to text is not allowed in an index condition either. The plain unique rule needs no role value. Its side effect: at most one `scale` and one `detail` photo per bouquet. Both roles are unused, and DD-65 deferred showing several photos.
 
 *Alternatives considered:*
 - Roles `lille | mellem | stor | hero`: this mixes "what the photo is" with "which size", and breaks the existing `scale` and `detail` meaning.

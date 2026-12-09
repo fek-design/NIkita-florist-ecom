@@ -32,8 +32,14 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({
 /** Postgres orders enum values as declared, so lille < mellem < stor. */
 export const tier = pgEnum("tier", ["lille", "mellem", "stor"]);
 
-/** main: the product shot; scale: shows the size; detail: a close-up (P6). */
-export const photoRole = pgEnum("photo_role", ["main", "scale", "detail"]);
+/** main: the product shot, one per size; scale: shows the size; detail: a
+ * close-up (P6); hero: the bouquet's own front-page photo (photo-direction). */
+export const photoRole = pgEnum("photo_role", [
+  "main",
+  "scale",
+  "detail",
+  "hero",
+]);
 
 export const occasions = pgTable(
   "occasions",
@@ -76,18 +82,39 @@ export const occasionTiers = pgTable(
   ],
 );
 
-export const occasionPhotos = pgTable("occasion_photos", {
-  id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  occasionId: integer()
-    .notNull()
-    .references(() => occasions.id, { onDelete: "cascade" }),
-  url: text().notNull(),
-  alt: text().notNull(),
-  role: photoRole().notNull(),
-  sortOrder: integer().notNull().default(0),
-  /** Set when the photo was uploaded in the back office (DD-45). */
-  fileId: integer().references(() => photoFiles.id, { onDelete: "set null" }),
-});
+export const occasionPhotos = pgTable(
+  "occasion_photos",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    occasionId: integer()
+      .notNull()
+      .references(() => occasions.id, { onDelete: "cascade" }),
+    url: text().notNull(),
+    alt: text().notNull(),
+    role: photoRole().notNull(),
+    /** The size a main photo shows (photo-direction): one per size. */
+    tier: tier(),
+    sortOrder: integer().notNull().default(0),
+    /** Set when the photo was uploaded in the back office (DD-45). */
+    fileId: integer().references(() => photoFiles.id, {
+      onDelete: "set null",
+    }),
+  },
+  (t) => [
+    // A main photo belongs to a size; a hero photo to the whole bouquet.
+    // Compared as text: the migration that adds 'hero' runs in one
+    // transaction, and Postgres refuses a new enum value inside it.
+    check(
+      "occasion_photos_tier_role",
+      sql`(${t.role}::text <> 'main' or ${t.tier} is not null) and (${t.role}::text <> 'hero' or ${t.tier} is null)`,
+    ),
+    // One photo per role and size: one main per size, one hero per bouquet
+    // (and at most one scale and one detail, both unused today).
+    unique("occasion_photos_one_per_role_and_tier")
+      .on(t.occasionId, t.role, t.tier)
+      .nullsNotDistinct(),
+  ],
+);
 
 /** Uploaded photos, stored with the shop's data so they are backed up and
  * move with it (DD-45). At most 1 MB each; resized on the phone first. */
@@ -184,6 +211,7 @@ export const shopSettings = pgTable(
 
 export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 export type Tier = (typeof tier.enumValues)[number];
+export type PhotoRole = (typeof photoRole.enumValues)[number];
 
 // ---------------------------------------------------------------------------
 // Orders (change checkout-payment). Only the money is tracked: the owner's

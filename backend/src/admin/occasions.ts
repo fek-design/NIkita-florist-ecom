@@ -22,6 +22,25 @@ export const PHOTO_LIMIT = 1024 * 1024;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const TIERS: Tier[] = ["lille", "mellem", "stor"];
 
+/** Her four photo slots (photo-direction, Felix 9 Dec): a photo per size and
+ * the bouquet's own front-page photo. */
+export const SLOTS = ["mellem", "lille", "stor", "forside"] as const;
+export type Slot = (typeof SLOTS)[number];
+
+/** Which stored photo a slot is: a main photo of that size, or the hero. */
+function slotWhere(occasionId: number, slot: Slot) {
+  return slot === "forside"
+    ? and(
+        eq(occasionPhotos.occasionId, occasionId),
+        eq(occasionPhotos.role, "hero"),
+      )
+    : and(
+        eq(occasionPhotos.occasionId, occasionId),
+        eq(occasionPhotos.role, "main"),
+        eq(occasionPhotos.tier, slot),
+      );
+}
+
 /** Where the storefront reaches an uploaded photo (through the /api rewrite). */
 export const photoUrl = (fileId: number) => `/api/photos/${fileId}`;
 
@@ -31,8 +50,8 @@ type OccasionBody = {
   visible: boolean;
   isFuneral: boolean;
   tiers: { tier: Tier; priceOere: number; sizeText: string }[];
-  /** Alt text of the main photo, when there is one. */
-  photoAlt?: string;
+  /** Alt text per photo slot, for the slots that have a photo. */
+  photoAlts?: Partial<Record<Slot, string>>;
 };
 
 const occasionBody = {
@@ -60,7 +79,22 @@ const occasionBody = {
         },
       },
     },
-    photoAlt: { type: "string", maxLength: 200 },
+    photoAlts: {
+      type: "object",
+      additionalProperties: false,
+      properties: Object.fromEntries(
+        SLOTS.map((slot) => [slot, { type: "string", maxLength: 200 }]),
+      ),
+    },
+  },
+} as const;
+
+const slotParams = {
+  type: "object",
+  required: ["id", "slot"],
+  properties: {
+    id: { type: "integer", minimum: 1 },
+    slot: { type: "string", enum: SLOTS },
   },
 } as const;
 
@@ -108,9 +142,11 @@ export function registerOccasionAdminRoutes(
     (_request, body, done) => done(null, body),
   );
 
-  /** Main photo per occasion: the first by order, as the storefront picks. */
-  async function mainPhotos(ids: number[]) {
-    const result = new Map<number, { id: number; url: string; alt: string }>();
+  type StoredPhoto = { id: number; url: string; alt: string };
+
+  /** Every slot's photo per occasion. */
+  async function slotPhotos(ids: number[]) {
+    const result = new Map<number, Partial<Record<Slot, StoredPhoto>>>();
     if (ids.length === 0) return result;
     const rows = await db()
       .select({
@@ -118,22 +154,29 @@ export function registerOccasionAdminRoutes(
         occasionId: occasionPhotos.occasionId,
         url: occasionPhotos.url,
         alt: occasionPhotos.alt,
+        role: occasionPhotos.role,
+        tier: occasionPhotos.tier,
       })
       .from(occasionPhotos)
       .where(
         and(
           inArray(occasionPhotos.occasionId, ids),
-          eq(occasionPhotos.role, "main"),
+          inArray(occasionPhotos.role, ["main", "hero"]),
         ),
-      )
-      .orderBy(asc(occasionPhotos.sortOrder), asc(occasionPhotos.id));
+      );
     for (const r of rows) {
-      if (!result.has(r.occasionId)) {
-        result.set(r.occasionId, { id: r.id, url: r.url, alt: r.alt });
-      }
+      const slot: Slot = r.role === "hero" ? "forside" : r.tier!;
+      const slots = result.get(r.occasionId) ?? {};
+      slots[slot] = { id: r.id, url: r.url, alt: r.alt };
+      result.set(r.occasionId, slots);
     }
     return result;
   }
+
+  /** The photo that stands for the bouquet in lists, as the storefront
+   * picks it: Mellem, then Lille, then Stor. */
+  const listPhoto = (slots: Partial<Record<Slot, StoredPhoto>> = {}) =>
+    slots.mellem ?? slots.lille ?? slots.stor ?? null;
 
   // B4: every occasion in her order, hidden ones too, and the featured one.
   app.get(
@@ -154,7 +197,7 @@ export function registerOccasionAdminRoutes(
         .leftJoin(occasionTiers, eq(occasionTiers.occasionId, occasions.id))
         .groupBy(occasions.id)
         .orderBy(asc(occasions.sortOrder), asc(occasions.name));
-      const photos = await mainPhotos(rows.map((r) => r.id));
+      const photos = await slotPhotos(rows.map((r) => r.id));
       const [settings] = await db()
         .select({ featured: shopSettings.featuredOccasionId })
         .from(shopSettings);
@@ -162,7 +205,7 @@ export function registerOccasionAdminRoutes(
         featuredId: settings?.featured ?? null,
         occasions: rows.map((r) => ({
           ...r,
-          mainPhoto: photos.get(r.id) ?? null,
+          mainPhoto: listPhoto(photos.get(r.id)),
         })),
       });
     },
@@ -209,7 +252,7 @@ export function registerOccasionAdminRoutes(
     },
   );
 
-  // B5: one occasion with its three sizes and its main photo.
+  // B5: one occasion with its three sizes and its four photo slots.
   app.get<{ Params: { id: number } }>(
     "/vaerksted/occasions/:id",
     { preHandler: guard, schema: { params: idParams } },
@@ -229,7 +272,10 @@ export function registerOccasionAdminRoutes(
         .from(occasionTiers)
         .where(eq(occasionTiers.occasionId, id))
         .orderBy(asc(occasionTiers.tier));
-      const photo = (await mainPhotos([id])).get(id) ?? null;
+      const slots = (await slotPhotos([id])).get(id) ?? {};
+      const photos = Object.fromEntries(
+        SLOTS.map((slot) => [slot, slots[slot] ?? null]),
+      );
       return reply.header("Cache-Control", "no-store").send({
         id,
         slug: occasion.slug,
@@ -239,7 +285,7 @@ export function registerOccasionAdminRoutes(
         soldOut: occasion.isSoldOut,
         isFuneral: occasion.isFuneral,
         tiers,
-        photo,
+        photos,
       });
     },
   );
@@ -278,16 +324,11 @@ export function registerOccasionAdminRoutes(
             },
           });
       }
-      if (body.photoAlt !== undefined) {
+      for (const [slot, alt] of Object.entries(body.photoAlts ?? {})) {
         await tx
           .update(occasionPhotos)
-          .set({ alt: body.photoAlt.trim() })
-          .where(
-            and(
-              eq(occasionPhotos.occasionId, id),
-              eq(occasionPhotos.role, "main"),
-            ),
-          );
+          .set({ alt: alt.trim() })
+          .where(slotWhere(id, slot as Slot));
       }
     });
   }
@@ -378,8 +419,27 @@ export function registerOccasionAdminRoutes(
     },
   );
 
-  // A new main photo: replaces the one before (and its stored bytes).
-  app.post<{ Params: { id: number }; Querystring: { alt?: string } }>(
+  /** Removes a slot's photo and its stored bytes. */
+  /** The handle a transaction callback receives. */
+  type Tx = Parameters<Parameters<ReturnType<typeof db>["transaction"]>[0]>[0];
+
+  async function emptySlot(tx: Tx, id: number, slot: Slot) {
+    const old = await tx
+      .delete(occasionPhotos)
+      .where(slotWhere(id, slot))
+      .returning({ fileId: occasionPhotos.fileId });
+    const oldFiles = old.flatMap((o) => (o.fileId ? [o.fileId] : []));
+    if (oldFiles.length > 0) {
+      await tx.delete(photoFiles).where(inArray(photoFiles.id, oldFiles));
+    }
+    return old.length;
+  }
+
+  // A new photo for one slot: replaces that slot's photo (and its bytes).
+  app.post<{
+    Params: { id: number };
+    Querystring: { slot: Slot; alt?: string };
+  }>(
     "/vaerksted/occasions/:id/photo",
     {
       preHandler: guard,
@@ -388,7 +448,11 @@ export function registerOccasionAdminRoutes(
         params: idParams,
         querystring: {
           type: "object",
-          properties: { alt: { type: "string", maxLength: 200 } },
+          required: ["slot"],
+          properties: {
+            slot: { type: "string", enum: SLOTS },
+            alt: { type: "string", maxLength: 200 },
+          },
         },
       },
     },
@@ -407,22 +471,11 @@ export function registerOccasionAdminRoutes(
         .from(occasions)
         .where(eq(occasions.id, id));
       if (!occasion) return reply.code(404).send({ error: "not found" });
+      const { slot } = request.query;
       const alt = request.query.alt?.trim() || `Buket: ${occasion.name}`;
 
       const photo = await db().transaction(async (tx) => {
-        const old = await tx
-          .delete(occasionPhotos)
-          .where(
-            and(
-              eq(occasionPhotos.occasionId, id),
-              eq(occasionPhotos.role, "main"),
-            ),
-          )
-          .returning({ fileId: occasionPhotos.fileId });
-        const oldFiles = old.flatMap((o) => (o.fileId ? [o.fileId] : []));
-        if (oldFiles.length > 0) {
-          await tx.delete(photoFiles).where(inArray(photoFiles.id, oldFiles));
-        }
+        await emptySlot(tx, id, slot);
         const [file] = await tx
           .insert(photoFiles)
           .values({ data, byteSize: data.length, ...info })
@@ -433,7 +486,9 @@ export function registerOccasionAdminRoutes(
             occasionId: id,
             url: photoUrl(file!.id),
             alt,
-            role: "main",
+            ...(slot === "forside"
+              ? { role: "hero" as const }
+              : { role: "main" as const, tier: slot }),
             fileId: file!.id,
           })
           .returning({
@@ -444,6 +499,18 @@ export function registerOccasionAdminRoutes(
         return row!;
       });
       return reply.code(201).send(photo);
+    },
+  );
+
+  // "Fjern": empties one slot; the storefront falls back to Mellem.
+  app.delete<{ Params: { id: number; slot: Slot } }>(
+    "/vaerksted/occasions/:id/photo/:slot",
+    { preHandler: guard, schema: { params: slotParams } },
+    async (request, reply) => {
+      const { id, slot } = request.params;
+      const removed = await db().transaction((tx) => emptySlot(tx, id, slot));
+      if (removed === 0) return reply.code(404).send({ error: "no photo" });
+      return reply.code(204).send();
     },
   );
 

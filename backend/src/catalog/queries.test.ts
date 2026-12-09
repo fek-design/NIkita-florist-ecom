@@ -50,6 +50,7 @@ describe("listOccasions", () => {
       soldOut: false,
       placeholder: true,
       mainPhoto: null,
+      heroPhoto: null,
     });
   });
 
@@ -80,29 +81,63 @@ describe("listOccasions", () => {
     expect((await listOccasions(db)).map((o) => o.slug)).not.toContain("tak");
   });
 
-  it("uses the first main photo, ignoring other roles", async () => {
+  it("lists the Mellem photo and the hero photo, ignoring other roles", async () => {
     const id = await occasionId("fodselsdag");
     await db.insert(occasionPhotos).values([
       { occasionId: id, url: "/detail.jpg", alt: "Detalje", role: "detail" },
       {
         occasionId: id,
-        url: "/main-2.jpg",
-        alt: "Buket 2",
+        url: "/stor.jpg",
+        alt: "Stor",
         role: "main",
-        sortOrder: 2,
+        tier: "stor",
       },
       {
         occasionId: id,
-        url: "/main-1.jpg",
-        alt: "Buket 1",
+        url: "/lille.jpg",
+        alt: "Lille",
         role: "main",
-        sortOrder: 1,
+        tier: "lille",
+      },
+      {
+        occasionId: id,
+        url: "/mellem.jpg",
+        alt: "Mellem",
+        role: "main",
+        tier: "mellem",
+      },
+      { occasionId: id, url: "/hero.jpg", alt: "Forside", role: "hero" },
+    ]);
+    const birthday = (await listOccasions(db)).find(
+      (o) => o.slug === "fodselsdag",
+    );
+    expect(birthday?.mainPhoto).toEqual({ url: "/mellem.jpg", alt: "Mellem" });
+    expect(birthday?.heroPhoto).toEqual({ url: "/hero.jpg", alt: "Forside" });
+  });
+
+  it("falls back to Lille, then Stor, when there is no Mellem photo", async () => {
+    const id = await occasionId("fodselsdag");
+    await db.insert(occasionPhotos).values([
+      {
+        occasionId: id,
+        url: "/stor.jpg",
+        alt: "Stor",
+        role: "main",
+        tier: "stor",
+      },
+      {
+        occasionId: id,
+        url: "/lille.jpg",
+        alt: "Lille",
+        role: "main",
+        tier: "lille",
       },
     ]);
     const birthday = (await listOccasions(db)).find(
       (o) => o.slug === "fodselsdag",
     );
-    expect(birthday?.mainPhoto).toEqual({ url: "/main-1.jpg", alt: "Buket 1" });
+    expect(birthday?.mainPhoto?.url).toBe("/lille.jpg");
+    expect(birthday?.heroPhoto).toBeNull();
   });
 });
 
@@ -117,18 +152,32 @@ describe("getOccasion", () => {
     expect(occasion?.photos).toEqual([]);
   });
 
-  it("returns photos main first, then scale, then detail", async () => {
+  it("returns photos main first by size, each with its size", async () => {
     const id = await occasionId("fodselsdag");
     await db.insert(occasionPhotos).values([
+      { occasionId: id, url: "/h.jpg", alt: "Forside", role: "hero" },
       { occasionId: id, url: "/d.jpg", alt: "Detalje", role: "detail" },
-      { occasionId: id, url: "/s.jpg", alt: "I hånden", role: "scale" },
-      { occasionId: id, url: "/m.jpg", alt: "Buket", role: "main" },
+      {
+        occasionId: id,
+        url: "/m.jpg",
+        alt: "Mellem",
+        role: "main",
+        tier: "mellem",
+      },
+      {
+        occasionId: id,
+        url: "/l.jpg",
+        alt: "Lille",
+        role: "main",
+        tier: "lille",
+      },
     ]);
     const occasion = await getOccasion(db, "fodselsdag");
-    expect(occasion?.photos.map((p) => p.role)).toEqual([
-      "main",
-      "scale",
-      "detail",
+    expect(occasion?.photos.map((p) => [p.role, p.tier])).toEqual([
+      ["main", "lille"],
+      ["main", "mellem"],
+      ["detail", null],
+      ["hero", null],
     ]);
   });
 

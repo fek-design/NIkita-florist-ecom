@@ -2,13 +2,13 @@
 
 ## 1. Start
 
-- [ ] 1.1 Once Felix has merged storefront-polish and security-headers, merge the latest `DevEnv` into `feature/photo-direction`, and verify `npm run typecheck` and `npm test` pass before any change.
+- [x] 1.1 Once Felix has merged storefront-polish and security-headers, merge the latest `DevEnv` into `feature/photo-direction`, and verify `npm run typecheck` and `npm test` pass before any change.
 
 ## 2. Data and catalogue API
 
-- [ ] 2.1 Add `hero` to `photo_role` and a nullable `tier` to `occasion_photos`, with the checks and partial unique indexes from design D1. Generate the migration with `npm run db:generate -w backend`, including the backfill `tier = 'mellem'` for main photos. Verify with a schema-rules test: a second Mellem photo and a hero with a tier are both refused.
-- [ ] 2.2 Update the seed so placeholder photos carry a size, and verify `npm run db:seed -w backend` runs twice without duplicates.
-- [ ] 2.3 Catalogue queries and routes (design D3):
+- [x] 2.1 Add `hero` to `photo_role` and a nullable `tier` to `occasion_photos`, with the checks and partial unique indexes from design D1. Generate the migration with `npm run db:generate -w backend`, including the backfill `tier = 'mellem'` for main photos. Verify with a schema-rules test: a second Mellem photo and a hero with a tier are both refused.
+- [x] 2.2 Update the seed so placeholder photos carry a size, and verify `npm run db:seed -w backend` runs twice without duplicates. (The seed inserts no photos, so nothing to change; it still runs twice cleanly, 9 Dec.)
+- [x] 2.3 Catalogue queries and routes (design D3):
   - the list entry's `mainPhoto` is Mellem first, then Lille, then Stor;
   - the list entry has a new `heroPhoto`;
   - occasion photos carry `tier`.
@@ -17,8 +17,8 @@
 
 ## 3. Back office
 
-- [ ] 3.1 Make the upload slot-based (`?slot=lille|mellem|stor|forside`), add `DELETE …/photo/:slot`, and accept `photoAlts` on save (design D2). Verify with `admin/occasions.test.ts` cases: a slot replace deletes the old bytes, a delete empties only its slot, and a wrong slot is refused.
-- [ ] 3.2 Show four rows in the occasion form (Mellem, Lille, Stor, Forside), each with take or choose, a preview, alt text, and "Fjern". Empty rows say "Tom – Mellem-billedet bruges". Verify on a 390 px phone viewport in the running app: saving a Stor photo shows it on the storefront for Stor only.
+- [x] 3.1 Make the upload slot-based (`?slot=lille|mellem|stor|forside`), add `DELETE …/photo/:slot`, and accept `photoAlts` on save (design D2). Verify with `admin/occasions.test.ts` cases: a slot replace deletes the old bytes, a delete empties only its slot, and a wrong slot is refused.
+- [x] 3.2 Show four rows in the occasion form (Mellem, Lille, Stor, Forside), each with take or choose, a preview, alt text, and "Fjern". Empty rows say "Tom – Mellem-billedet bruges". Verify on a 390 px phone viewport in the running app: saving a Stor photo shows it on the storefront for Stor only.
 
 ## 4. Photo ground and "Foto kommer"
 
