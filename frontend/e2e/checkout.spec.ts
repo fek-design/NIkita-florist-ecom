@@ -172,7 +172,12 @@ test("a wish reaches the confirmation page", async ({ page }) => {
   await page.getByRole("button", { name: "Læg i kurven" }).click();
   await page.getByRole("link", { name: "Gå til kurven" }).click();
   await page.getByRole("link", { name: "Gå til betaling" }).click();
-  await expect(page.getByText("Ønske: Kun hvide")).toBeVisible();
+  // Wait for checkout itself: during the page change the cart, which shows
+  // the same line, can still be in the page (seen in WebKit and Firefox).
+  await expect(page).toHaveURL(/\/betaling$/);
+  await expect(
+    page.locator("form").getByText("Ønske: Kun hvide"),
+  ).toBeVisible();
   await fillForm(page);
   let token = "";
   await page.route("**/api/checkout", async (route) => {

@@ -74,8 +74,15 @@ test("outside the delivery area offers pickup instead", async ({ page }) => {
 
 test("keyboard only: occasion, size, delivery, day and cart, focus always visible", async ({
   page,
+  browserName,
 }) => {
-  await page.goto("/");
+  // Safari's Tab moves between form fields only, unless "Press Tab to
+  // highlight each item" is turned on; WebKit in Playwright behaves the same.
+  test.skip(browserName === "webkit", "Safari tabs to form fields only");
+  // Wait until the page is idle: this test is about the keyboard, and an
+  // Enter pressed while the dev server is still hydrating was sometimes
+  // lost (1 in 8 runs, 10 Dec).
+  await page.goto("/", { waitUntil: "networkidle" });
   // Tab until the first occasion card has focus, then open it.
   for (let i = 0; i < 30; i++) {
     await page.keyboard.press("Tab");
@@ -269,9 +276,13 @@ test("the photo follows the size without moving, and the cart keeps it", async (
   await page.goto("/anledning/bisaettelse");
   const frame = page.locator("article [data-state]").first();
   await expect(frame).toHaveAttribute("data-state", "loaded");
+  // Scroll first: on a shorter phone (iPhone 14) the click would scroll the
+  // page to reach Lille, and the frame would "move" only on screen.
+  const lilleRadio = page.getByRole("radio", { name: /Lille/ });
+  await lilleRadio.scrollIntoViewIfNeeded();
   const before = await frame.boundingBox();
 
-  await page.getByRole("radio", { name: /Lille/ }).click();
+  await lilleRadio.click();
   await expect(frame).toHaveAttribute("data-state", "loaded");
   expect(await frame.boundingBox()).toEqual(before);
   const lille = await photoUrl(frame);

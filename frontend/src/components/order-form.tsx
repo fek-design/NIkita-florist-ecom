@@ -128,6 +128,16 @@ export function OrderForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
   }, []);
 
+  // Text typed before the page has hydrated: Safari keeps it in the field
+  // but React never saw it, so the check never ran (found running the e2e
+  // suite in WebKit, hardening 10 Dec). Pick it up once, on arrival.
+  const postcodeField = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const typed = postcodeField.current?.value ?? "";
+    if (typed && typed !== postcode) void typePlace(typed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
+
   /** After a control replaces itself, focus goes to what replaced it (A5). */
   function focusSoon(id: string) {
     requestAnimationFrame(() => document.getElementById(id)?.focus());
@@ -438,6 +448,7 @@ export function OrderForm({
             <div className={styles.combo}>
               <input
                 id="postnummer"
+                ref={postcodeField}
                 role="combobox"
                 aria-autocomplete="list"
                 aria-expanded={places.length > 0}

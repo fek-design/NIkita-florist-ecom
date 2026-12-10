@@ -560,3 +560,13 @@ Decision (Felix, 10 Dec):
 Rejected: Nikita's photo as favicon (unreadable at 16 px; the guide keeps the leaf); centring the legal pages without Felix's call.
 Audit of the other pages at 1280 px: cart and checkout stretch to the full 1128 px grid, which DD-31 accepted on 27 Nov as Felix's live design; the order confirmation and the empty cart do the same. Raised with Felix, not changed. The back office is a centred phone column with a full-width tab bar.
 Test: re-measured at 768, 1024, 1280, 1512 and 1920 px; e2e passes. Laptop task in the usability test.
+
+### DD-72 Hardening 10 Dec: the footer starts below the fold; placeholder text at full Paper
+Date: 2026-12-10 · Principles: P9 (contrast), P11 (one brand); Core Web Vitals for the shift · Evidence grade: A (measured with Lighthouse and axe) · **Status: proposal for Felix**, reversible in one line
+Problem: Lighthouse on a phone measured layout shift 0.27 on the occasion page and 0.18 on checkout (Google's "poor" line is 0.25, "good" 0.1). Both shifts were the footer: the pages stream their content in after the first paint, and the footer, already on screen under a short skeleton, jumped down when the content arrived. Separately, the footer's "(følger)" placeholders were Paper at 85 % opacity on Sand: 4.17:1, under AA's 4.5:1.
+Decision:
+- **The content area is at least one screen tall** (`#indhold { min-height: calc(100svh - 72px) }`), so the footer starts below the fold and has nothing to jump from. Visible effect: on short pages (404, empty cart, order not found) the footer now sits at the bottom of the screen instead of right under the text. This is the common "footer at the bottom" pattern; it is a proposal because it changes how short pages look.
+- **Placeholders at full Paper**, still italic. Follows the brand rule "text on Sand is Paper"; no variant needed.
+Result: layout shift 0.000 on home, occasion, cart and checkout; Lighthouse accessibility 100 on all four; axe 0 violations on 11 pages at 390 and 1280 px.
+Rejected: a taller skeleton per page (has to be kept in step with each page's real height, and checkout has none because the cart lives in the browser); doing nothing (a poor shift score is a search-ranking signal, and a jumping footer is what a thumb hits by mistake).
+Test: Felix looks at a short page (empty cart) on the phone and decides; Lighthouse again on the Vercel preview.

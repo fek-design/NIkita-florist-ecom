@@ -11,6 +11,11 @@ import type { NextConfig } from "next";
 // "frame-ancestors 'self'" rather than 'none': the back office prints a slip
 // through a hidden iframe on its own address (print-button.tsx).
 const isDev = process.env.NODE_ENV === "development";
+// Served over https: on Vercel. A production build started locally
+// (`next start`) is plain http, and Safari applies upgrade-insecure-requests
+// even to localhost, so every script and font failed there (found running
+// the e2e suite in WebKit, hardening 10 Dec).
+const https = !!process.env.VERCEL;
 // Vercel's preview toolbar loads from vercel.live; production never does.
 const isPreview = process.env.VERCEL_ENV === "preview";
 const vercelLive = isPreview ? " https://vercel.live" : "";
@@ -28,7 +33,7 @@ const contentSecurityPolicy = [
   "form-action 'self'",
   "frame-ancestors 'self'",
   // Development runs on plain http, also from a phone on the home network.
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+  ...(https ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
 const securityHeaders = [
@@ -44,7 +49,7 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   },
-  ...(isDev
+  ...(!https
     ? []
     : [
         {

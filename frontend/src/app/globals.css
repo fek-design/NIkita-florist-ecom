@@ -52,6 +52,15 @@ img {
   box-shadow: var(--focus-ring);
 }
 
+/* The content fills at least the screen under the 72 px navbar, so the
+   footer starts below the fold. Pages stream their content in after the
+   first paint (Cache Components); without this the footer was on screen and
+   jumped down as the content arrived: layout shift 0.27 on the occasion
+   page, 0.18 on checkout (Lighthouse, 10 Dec, hardening; DD-72). */
+#indhold {
+  min-height: calc(100svh - 72px);
+}
+
 /* The content area takes focus after a page change (RouteFocus) only so the
    next Tab starts there; it is not a control, so it shows no ring. */
 main[tabindex="-1"]:focus {
