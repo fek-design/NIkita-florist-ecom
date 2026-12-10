@@ -326,3 +326,12 @@ test("Eget beløb: from Lille, starts at Mellem, and reaches the cart", async ({
   ).toBeVisible();
   await expect(page.getByText("505 kr.").first()).toBeVisible();
 });
+
+test("the photo says which size and price it shows", async ({ page }) => {
+  // Bisættelse in the seed: Lille 300, Mellem 400 kr.; no own photos, so
+  // the stand-in stands for Mellem whatever is chosen.
+  await page.goto("/anledning/bisaettelse");
+  await expect(page.getByText("Billedet viser Mellem · 400 kr.")).toBeVisible();
+  await page.getByRole("radio", { name: /Eget beløb/ }).click();
+  await expect(page.getByText("Billedet viser Mellem · 400 kr.")).toBeVisible();
+});

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { heroPhoto } from "./hero";
-import { NIKITA_PHOTO, standInFor } from "./stand-ins";
+import { HERO_PHOTO } from "./shop-photos";
+import { standInFor } from "./stand-ins";
 
 describe("heroPhoto (photo-direction D7)", () => {
   const main = { url: "/api/photos/7", alt: "Buket: Bisættelse, mellem" };
@@ -10,18 +11,12 @@ describe("heroPhoto (photo-direction D7)", () => {
     expect(heroPhoto({ mainPhoto: main, heroPhoto: hero })).toEqual(hero);
   });
 
-  it("falls back to its Mellem photo when it has no hero photo", () => {
-    expect(heroPhoto({ mainPhoto: main, heroPhoto: null })).toEqual(main);
+  it("shows the shop's hero photo, not the product cutout, without one", () => {
+    expect(heroPhoto({ mainPhoto: main, heroPhoto: null })).toEqual(HERO_PHOTO);
   });
 
-  it("falls back to Nikita when the featured bouquet has no photo", () => {
-    expect(heroPhoto({ mainPhoto: null, heroPhoto: null })).toEqual(
-      NIKITA_PHOTO,
-    );
-  });
-
-  it("falls back to Nikita when nothing is featured", () => {
-    expect(heroPhoto(null)).toEqual(NIKITA_PHOTO);
+  it("shows the shop's hero photo when nothing is featured", () => {
+    expect(heroPhoto(null)).toEqual(HERO_PHOTO);
   });
 });
 

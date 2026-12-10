@@ -38,7 +38,7 @@ export function floristData(
     name: shop.name,
     url: `${base}/`,
     logo: `${base}/brand/logo-full-sand-160w@3x.png`,
-    image: `${base}/stand-ins/nikita.jpg`,
+    image: `${base}/photos/nikita.jpg`,
     telephone: shop.phone,
     email: shop.email,
     address: {

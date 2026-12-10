@@ -590,3 +590,23 @@ Still open: Felix's frame.
 Shown: [shop](design/proposals/2026-12-10-custom-amount-shop.png), [shop, too low](design/proposals/2026-12-10-custom-amount-shop-too-low.png), [till](design/proposals/2026-12-10-custom-amount-till.png).
 Test: e2e in the shop (425 kr. to the cart, 250 refused) and on the till (1 refused, 425 registered); usability task "you want to spend about 450 kr. on a birthday bouquet".
 Change: `openspec/changes/custom-amount`. Process note: [2026-12-10-custom-amount](process/2026-12-10-custom-amount.md).
+
+### DD-74 The shop's own photos: the shelf bouquet as hero, a warmer Nikita, one product photo
+Date: 2026-12-10 · Principles: P6 (the photos are the product), P8 (trust is local and real), P11 (a brand from the shop) · Evidence grade: C (Felix's call) · Felix's direction, built as he said
+Problem: the hero showed the photo of Nikita (or a bouquet's product cutout), "Besøg Nikita" showed the same photo, and the local catalogue still had a stock picture uploaded as a test photo.
+Decision (Felix, 10 Dec: "replace the hero with the new hero image we made, and apply a filter to the old nikita picture we use right now and apply it in the about me, also scrap all placeholder images, and only use the one i took for products"):
+- **Hero:** the graded shelf photo with the Christmas bouquet (photo-direction's `shelf-graded`), unless Nikita adds a hero photo to "Månedens buket". A product cutout is no longer used as the hero: it is made for a card, on the photo ground, not for a wide picture. Desktop crop 16:10 keeps the bouquet (focal point 50 % 62 %).
+- **"Besøg Nikita":** the same photo of Nikita, with a warm white balance and then the hero's grade, so the two photos on the page share one light. The grade alone barely changed it (it works on yellows and reds; her photo is grey winter light). [Before, after, hero](design/proposals/2026-12-10-nikita-grade-before-after-hero.jpg).
+- **Products:** only Felix's cutout (`buket.jpg`) on every card and occasion page; the stock test upload is deleted.
+Rejected: the grade without the white balance (no visible change); a product cutout as hero (the old fallback; a card photo stretched to a hero).
+Shown: [front page 390](design/proposals/2026-12-10-own-photos-390.png), [1280](design/proposals/2026-12-10-own-photos-1280.png).
+Test: the usability test's first impression of the front page; Lighthouse LCP on the preview (the hero file is 480 KB; next/image serves it smaller).
+Process note: [2026-12-10-own-photos](process/2026-12-10-own-photos.md).
+
+### DD-75 The product photo says which size and price it shows
+Date: 2026-12-10 · Principles: P3 (no surprise: the picture is not mistaken for the size chosen), P6 (the photo is the product) · Evidence grade: C (Felix's call) · Look: proposal
+Problem: the occasion page shows the chosen size's photo, but falls back to Mellem's when a size has none, and "Eget beløb" always shows Mellem's. A buyer who picks Lille, or types 300 kr., could think the picture is what they get.
+Decision (Felix, 10 Dec: "we add a small disclaimer text inside the product image where it will say what price point it reflects"): a line inside the photo, bottom left: **"Billedet viser Mellem · 400 kr."**, naming the size the shown photo actually belongs to and that size's price. It follows the choice: with its own Stor photo, choosing Stor says "Billedet viser Stor · 550 kr.". Meta role in the type scale, Ink on Paper at 90 % (well over AA), 8 px from the edges; the look is a proposal for Felix. Only on the occasion page, where sizes are chosen; not on cards (they show the "fra" price already) or the cart.
+Rejected: the line under the photo (it reads as a caption for the whole page, and moves the heading); no line (the problem above).
+Shown: [390](design/proposals/2026-12-10-photo-caption-390.png), [1280](design/proposals/2026-12-10-photo-caption-1280.png).
+Test: e2e (Mellem shown for "Eget beløb"); usability test: after choosing Lille, "what will you receive?"

@@ -49,3 +49,18 @@
 .icon {
   color: var(--sand);
 }
+
+/* Which size the photo shows (Felix, 10 Dec: "a small disclaimer text inside
+   the product image"). Meta role (brand scale), Ink on Paper, bottom left
+   inside the frame; the look is a proposal. */
+.caption {
+  position: absolute;
+  bottom: var(--space-1);
+  left: var(--space-1);
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgb(247 244 239 / 90%);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}

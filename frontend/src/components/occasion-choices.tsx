@@ -10,7 +10,9 @@ import { useState, type ReactNode } from "react";
 import { OrderForm } from "@/components/order-form";
 import { Photo } from "@/components/photo";
 import type { DeliveryRules, LineSize, OccasionDetail } from "@/lib/catalog";
-import { photoFor } from "@/lib/photo-for";
+import { kroner } from "@/lib/format";
+import { photoFor, photoTierFor } from "@/lib/photo-for";
+import { SIZE_NAME } from "@/lib/sizes";
 import type { Shop } from "@/lib/shop";
 
 export function OccasionChoices({
@@ -32,6 +34,14 @@ export function OccasionChoices({
   children: ReactNode;
 }) {
   const [tier, setTier] = useState<LineSize>("mellem");
+  // The caption in the photo says which size and price the picture shows,
+  // so "Eget beløb" or a size without its own photo is not misread.
+  const shown = photoTierFor(occasion.photos, tier);
+  const shownPrice = occasion.tiers.find((t) => t.tier === shown)?.priceOere;
+  const caption =
+    shownPrice !== undefined
+      ? `Billedet viser ${SIZE_NAME[shown]} · ${kroner(shownPrice)}`
+      : undefined;
   return (
     <>
       <div className={photoClassName}>
@@ -40,6 +50,7 @@ export function OccasionChoices({
           ratio={4 / 5}
           sizes="(min-width: 1024px) 648px, 100vw"
           priority
+          caption={caption}
         />
       </div>
       <div className={choicesClassName}>
