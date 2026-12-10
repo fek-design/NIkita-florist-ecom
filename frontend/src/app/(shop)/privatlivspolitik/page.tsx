@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage, type LegalSection } from "@/components/legal-page";
-import { LEGAL_DATE } from "@/lib/key-terms";
+import { PRIVACY_DATE } from "@/lib/key-terms";
 import { phoneHref, shopAddress } from "@/lib/shop";
 import { getShop } from "@/lib/shop-server";
 
@@ -54,6 +54,10 @@ export default async function PrivacyPage() {
               ser og gemmer aldrig dit kortnummer.
             </li>
             <li>De e-mails, vi sender dig om bestillingen.</li>
+            <li>
+              Din IP-adresse, når du går til betaling: så vi kan bremse misbrug.
+              Den slettes efter et døgn.
+            </li>
           </ul>
           <p>
             Vi sender ikke nyhedsbreve og deler ikke dine oplysninger til
@@ -69,7 +73,9 @@ export default async function PrivacyPage() {
         <p>
           Vi behandler oplysningerne for at opfylde aftalen med dig
           (databeskyttelsesforordningens artikel 6, stk. 1, litra b) og for at
-          overholde bogføringsloven (artikel 6, stk. 1, litra c).
+          overholde bogføringsloven (artikel 6, stk. 1, litra c). IP-adressen
+          gemmer vi af hensyn til butikkens sikkerhed (artikel 6, stk. 1, litra
+          f).
         </p>
       ),
     },
@@ -87,11 +93,16 @@ export default async function PrivacyPage() {
             <li>Neon: opbevarer databasen på servere i Frankfurt, Tyskland.</li>
             <li>Stripe: håndterer betalingen.</li>
             <li>Vores e-mailudbyder: sender ordrebekræftelser.</li>
+            <li>
+              GitHub: opbevarer krypterede sikkerhedskopier af databasen i 14
+              dage. Uden nøglen kan ingen læse dem, heller ikke GitHub.
+            </li>
           </ul>
           <p>
-            Vercel, Neon og Stripe er amerikanske virksomheder. Overførsel til
-            USA sker efter EU&apos;s og USA&apos;s aftale om databeskyttelse
-            (EU-U.S. Data Privacy Framework) eller EU&apos;s standardkontrakter.
+            Vercel, Neon, Stripe og GitHub er amerikanske virksomheder.
+            Overførsel til USA sker efter EU&apos;s og USA&apos;s aftale om
+            databeskyttelse (EU-U.S. Data Privacy Framework) eller EU&apos;s
+            standardkontrakter.
           </p>
         </>
       ),
@@ -100,11 +111,17 @@ export default async function PrivacyPage() {
       id: "opbevaring",
       title: "Hvor længe",
       body: (
-        <p>
-          Oplysninger om din bestilling gemmes i 5 år efter udgangen af det
-          regnskabsår, du købte i, fordi bogføringsloven kræver det. Derefter
-          slettes de.
-        </p>
+        <>
+          <p>
+            Oplysninger om din bestilling gemmes i 5 år efter udgangen af det
+            regnskabsår, du købte i, fordi bogføringsloven kræver det. Derefter
+            slettes de.
+          </p>
+          <p>
+            En bestilling, der aldrig bliver betalt, slettes efter 30 dage.
+            Sikkerhedskopier slettes efter 14 dage.
+          </p>
+        </>
       ),
     },
     {
@@ -158,7 +175,7 @@ export default async function PrivacyPage() {
   return (
     <LegalPage
       title="Privatlivspolitik"
-      validFrom={LEGAL_DATE}
+      validFrom={PRIVACY_DATE}
       summary={[
         "Vi gemmer kun det, vi skal bruge for at levere din bestilling.",
         "Ingen sporing og ingen cookies at acceptere.",
