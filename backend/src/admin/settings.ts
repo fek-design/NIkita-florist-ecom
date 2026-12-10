@@ -166,7 +166,7 @@ export function registerSettingsRoutes(
     };
   }
 
-  app.get("/vaerksted/settings", { preHandler: guard }, async (_r, reply) => {
+  app.get("/vaerksted/settings", { onRequest: guard }, async (_r, reply) => {
     const settings = await read(danishDate(now()));
     if (!settings) return reply.code(503).send({ error: "settings missing" });
     return reply.header("Cache-Control", "no-store").send(settings);
@@ -174,7 +174,7 @@ export function registerSettingsRoutes(
 
   app.put<{ Body: Settings }>(
     "/vaerksted/settings",
-    { preHandler: guard, schema: { body: settingsSchema } },
+    { onRequest: guard, schema: { body: settingsSchema } },
     async (request, reply) => {
       const at = now();
       const today = danishDate(at);

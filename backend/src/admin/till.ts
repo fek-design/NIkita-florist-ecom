@@ -47,7 +47,7 @@ export function registerTillRoutes(
   // and the card price, so the screen shows what the order will cost.
   app.get(
     "/vaerksted/till",
-    { preHandler: requireOwner(options) },
+    { onRequest: requireOwner(options) },
     async (_request, reply) => {
       const rows = await db()
         .select({
@@ -97,7 +97,7 @@ export function registerTillRoutes(
   app.post<{ Body: TillBody }>(
     "/vaerksted/orders",
     {
-      preHandler: requireOwner(options),
+      onRequest: requireOwner(options),
       schema: {
         body: {
           type: "object",

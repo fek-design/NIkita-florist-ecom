@@ -137,7 +137,7 @@ export function registerCloudPrntRoutes(
     return reply.code(200).send();
   }
 
-  app.post("/cloudprnt", { preHandler: guard }, async (_request, reply) => {
+  app.post("/cloudprnt", { onRequest: guard }, async (_request, reply) => {
     const at = now();
     await db().update(shopSettings).set({ printerSeenAt: at });
     const job = await waitingJob(at);
@@ -154,7 +154,7 @@ export function registerCloudPrntRoutes(
 
   app.get<{ Querystring: Record<string, string> }>(
     "/cloudprnt",
-    { preHandler: guard },
+    { onRequest: guard },
     async (request, reply) => {
       if ("delete" in request.query) return confirm(request.query, reply);
       const at = now();
@@ -195,7 +195,7 @@ export function registerCloudPrntRoutes(
 
   app.delete<{ Querystring: Record<string, string> }>(
     "/cloudprnt",
-    { preHandler: guard },
+    { onRequest: guard },
     async (request, reply) => confirm(request.query, reply),
   );
 }

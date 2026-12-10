@@ -93,7 +93,7 @@ export function registerAdminOrderRoutes(
   const db = () => options.getDatabase();
   const guard = requireOwner(options);
 
-  app.get("/vaerksted/days", { preHandler: guard }, async (_request, reply) => {
+  app.get("/vaerksted/days", { onRequest: guard }, async (_request, reply) => {
     const today = danishDate(now());
     const last = addDays(today, DAYS_AHEAD);
     const [settings] = await db()
@@ -155,7 +155,7 @@ export function registerAdminOrderRoutes(
   app.get<{ Params: { id: string } }>(
     "/vaerksted/orders/:id",
     {
-      preHandler: guard,
+      onRequest: guard,
       schema: {
         params: {
           type: "object",
@@ -222,7 +222,7 @@ export function registerAdminOrderRoutes(
   app.get<{ Params: { id: string } }>(
     "/vaerksted/orders/:id/slip",
     {
-      preHandler: guard,
+      onRequest: guard,
       schema: {
         params: {
           type: "object",
@@ -245,7 +245,7 @@ export function registerAdminOrderRoutes(
   app.get<{ Params: { date: string } }>(
     "/vaerksted/days/:date/slips",
     {
-      preHandler: guard,
+      onRequest: guard,
       schema: {
         params: {
           type: "object",
@@ -293,7 +293,7 @@ export function registerAdminOrderRoutes(
   app.post<{ Params: { id: string } }>(
     "/vaerksted/orders/:id/print",
     {
-      preHandler: guard,
+      onRequest: guard,
       schema: {
         params: {
           type: "object",
@@ -316,7 +316,7 @@ export function registerAdminOrderRoutes(
   app.post<{ Params: { date: string } }>(
     "/vaerksted/days/:date/print",
     {
-      preHandler: guard,
+      onRequest: guard,
       schema: {
         params: {
           type: "object",
