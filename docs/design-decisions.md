@@ -512,7 +512,7 @@ Rejected:
 Contrast: Ink on the ground passes everywhere (9.7:1 top, 7.2:1 bottom); Sand passes at the top and middle (3.8 and 3.3:1, the 3:1 rule for interface parts) but not at the bottom (2.8:1), so the icon stays centred ([contrast table](../ref/brand/contrast.md)).
 Success: in the usability test, people estimate the size of Lille and Stor from the photos within one size (P6's own check); nobody waits for a photo that is not coming (DD-26's test); the six occasions read as one collection in a side-by-side screenshot.
 Test: the three checks above, plus the question whether the kraft ground looks professional next to the Paper page.
-Open (raised with Felix, 9 Dec): the hero keeps DD-56's centred cover crop. On the phone the 4:5 shelf photo shows whole; at 1280 px the band is about 3.5:1 (1280 × 364), and only the middle strip of the bouquet remains. Options: a hero photo shot or cropped wide for desktop, a taller desktop band, or a crop anchored higher. Felix decides. Screenshots: [1280](design/implemented/2026-12-09-hero-photo-1280.png), [390](design/implemented/2026-12-09-hero-photo-390.png).
+Open (raised with Felix, 9 Dec): the hero keeps DD-56's centred cover crop. On the phone the 4:5 shelf photo shows whole; at 1280 px the band is about 3.5:1 (1280 × 364), and only the middle strip of the bouquet remains. Options: a hero photo shot or cropped wide for desktop, a taller desktop band, or a crop anchored higher. Felix decides. Screenshots: [1280](design/implemented/2026-12-09-hero-photo-1280.png), [390](design/implemented/2026-12-09-hero-photo-390.png). *Settled 10 Dec by DD-69.*
 Change: [photo-direction](../openspec/changes/photo-direction/proposal.md). Process note: [2026-12-09-photo-direction](process/2026-12-09-photo-direction.md). Figma: page 110:87, section "V0.6 · Udkast: egne baggrunde" (grounds 0–F, the template, "Foto kommer" A/B/C).
 
 ### DD-68 Brand guide 1.1: the guide follows the decisions, the site follows the guide
@@ -525,3 +525,14 @@ Decision (Felix, 9 Dec: "go ahead with the fixes and update the guide, prices in
 Rejected: changing the site back to guide 1.0 (Sand buttons, bordered cards): those were Felix's later choices, not drift.
 Still open for Felix: the front page's section headings ("Hvad betyder blomsterne for dig?", "Besøg Nikita") are 20 px on the phone, the lead size, not the 24 px section role; they follow the V0.4 frame. The brand board still shows 1.0.
 Test: the audit script re-run finds no contrast failure, no size off the scale and no heading outside Ancizar except the front page's h1 (DD-38). Process note: [2026-12-09-brand-adherence](process/2026-12-09-brand-adherence.md).
+
+### DD-69 Desktop: the hero splits, a square photo beside Månedens buket (change of mind from DD-64)
+Date: 2026-12-10 · Principles: P6 (the photo is the product: show the whole bouquet), DD-64 (the same 7/5 split as the occasion page), DD-38 (the recommendation under, now beside, its own photo) · Evidence grade: C (the common split hero; Felix's Figma frame)
+Problem: the desktop hero was a band about 3.5:1 (1280 × 364), cropped from the middle of the 4:5 Forside photo, so only a strip of the bouquet showed (DD-67's open question, checked 9 Dec). Even a landscape photo lost the top and bottom of the bouquet.
+Decision (Felix, 9–10 Dec): from 1024 px the hero and Månedens buket share one grid: the photo in 7 of 12 columns, Månedens buket (label, name, "Se fra", the shop line) in 5, centred against it. The photo is square, cropped from the middle of the same 4:5 Forside photo, so the whole photo, the name and the button fit a 1280 × 800 screen. Below 1024 px nothing changes (phone 4:5, tablet band).
+Changed during the design: the first frame used the full 4:5 photo (648 × 810); Felix found too much empty space beside it, and its bottom fell under the fold. Square fixed both.
+Rejected: a second, wide Forside photo for desktop (a fifth photo slot for her); a shooting rule only (the bouquet smaller on the phone); a taller band (reverses Felix's 27 Nov call). This revisits the "photo 7 + recommendation 5" hero rejected with DD-29 on 27 Nov and left out of DD-64.
+Rule for the photo: a Forside photo has the bouquet in the middle, because the desktop takes its square middle (brand guide, imagery).
+Test: the laptop task in the usability test: "Find this month's bouquet and its price."
+Frames: Figma page 110:87, "S1 Forside desktop 1280 v0.6 FORSLAG / delt hero". Screenshots: [1280](design/implemented/2026-12-10-hero-split-1280.png), [1024](design/implemented/2026-12-10-hero-split-1024.png), [390, unchanged](design/implemented/2026-12-10-hero-split-390.png).
+

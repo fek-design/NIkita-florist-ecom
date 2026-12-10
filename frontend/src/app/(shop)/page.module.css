@@ -205,4 +205,30 @@
   .grid {
     grid-template-columns: repeat(4, 1fr);
   }
+
+  /* The split hero (DD-69, Felix, 10 Dec; frame "S1 Forside desktop 1280
+     v0.6"): the band cut the bouquet at about 3.5:1 (DD-67), so the photo
+     takes 7 of 12 columns as a square, cropped from the middle of the 4:5
+     Forside photo, and Månedens buket sits beside it, centred. Square, not
+     4:5, so the photo and the button fit a 1280 x 800 screen and the text
+     column is not lost in empty space. */
+  .top {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: var(--grid-gutter);
+    align-items: center;
+    padding: var(--space-3) var(--page-inline) var(--space-8);
+  }
+
+  .hero {
+    container-type: inline-size;
+  }
+
+  .hero > * {
+    height: 100cqw;
+  }
+
+  .featured {
+    padding: 0;
+  }
 }
