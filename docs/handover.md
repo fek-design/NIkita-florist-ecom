@@ -4,6 +4,8 @@ Everything is built under Felix's name. When the owner takes over, each row belo
 
 Status: *planned* (not created yet) · *in use* (exists, in Felix's name) · *handed over*
 
+For her: [owner-manual.md](owner-manual.md) (Danish, how to use the back office). For whoever runs it: [runbook.md](runbook.md). Personal data and her duties as data controller: [gdpr.md](gdpr.md).
+
 ## Accounts
 
 | Service | What it is used for | Owner now | What to do at hand-over | Status |
@@ -53,7 +55,7 @@ Two ways to go live: keep Vercel and Neon and move them to her accounts (the nor
 | `Cache-Control: s-maxage` on catalogue routes | Lets Vercel's edge cache public answers for 60 s | Nothing | Other CDNs read the same header; without a CDN it does nothing |
 | GitHub Actions | CI, later the scheduled jobs and backups | Repository transferred with its workflows; secrets re-entered | Same |
 
-Not done yet, planned for week 6: a rehearsal of the transfer (moving one project to a second Vercel account and pointing the frontend at it) and the step-by-step runbook.
+Not done yet, planned for week 6: a rehearsal of the transfer (moving one project to a second Vercel account and pointing the frontend at it). The runbook exists since 10 Dec: [runbook.md](runbook.md) (deploy, roll back, symptoms, backup and restore).
 
 ## Brand assets
 
