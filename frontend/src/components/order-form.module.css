@@ -112,9 +112,9 @@
 }
 
 .amount {
+  /* No "kr." after the field (Felix, 10 Dec: "a given", and it looked
+     out of place on its own). */
   display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .amount .input {
