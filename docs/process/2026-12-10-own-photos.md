@@ -29,3 +29,7 @@ Typecheck, lint, 68 unit tests (hero: hero photo first, then the shop's, never t
 - A production build still hides `buket.jpg` ("Foto kommer"), because one bouquet stands for six occasions. Felix decides whether it should show there before launch.
 - If a stock photo was ever uploaded on the deployed preview's database, it has to be deleted there in the back office as well (only the local one was checked).
 - Felix's own edit of the shelf photo from raw can replace `photos/hero.jpg` without code changes.
+
+## Added the same evening: the caption in the product photo (DD-75)
+
+Felix: "we add a small disclaimer text inside the product image where it will say what price point it reflects." `photoTierFor` finds the size the shown photo belongs to (the chosen one, else the fallback's, Mellem for the stand-in), and `Photo` takes an optional caption, drawn bottom left on Paper. Checked with four unit tests and an e2e test; screenshots at [390](../design/proposals/2026-12-10-photo-caption-390.png) and [1280](../design/proposals/2026-12-10-photo-caption-1280.png).

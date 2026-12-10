@@ -602,3 +602,11 @@ Rejected: the grade without the white balance (no visible change); a product cut
 Shown: [front page 390](design/proposals/2026-12-10-own-photos-390.png), [1280](design/proposals/2026-12-10-own-photos-1280.png).
 Test: the usability test's first impression of the front page; Lighthouse LCP on the preview (the hero file is 480 KB; next/image serves it smaller).
 Process note: [2026-12-10-own-photos](process/2026-12-10-own-photos.md).
+
+### DD-75 The product photo says which size and price it shows
+Date: 2026-12-10 · Principles: P3 (no surprise: the picture is not mistaken for the size chosen), P6 (the photo is the product) · Evidence grade: C (Felix's call) · Look: proposal
+Problem: the occasion page shows the chosen size's photo, but falls back to Mellem's when a size has none, and "Eget beløb" always shows Mellem's. A buyer who picks Lille, or types 300 kr., could think the picture is what they get.
+Decision (Felix, 10 Dec: "we add a small disclaimer text inside the product image where it will say what price point it reflects"): a line inside the photo, bottom left: **"Billedet viser Mellem · 400 kr."**, naming the size the shown photo actually belongs to and that size's price. It follows the choice: with its own Stor photo, choosing Stor says "Billedet viser Stor · 550 kr.". Meta role in the type scale, Ink on Paper at 90 % (well over AA), 8 px from the edges; the look is a proposal for Felix. Only on the occasion page, where sizes are chosen; not on cards (they show the "fra" price already) or the cart.
+Rejected: the line under the photo (it reads as a caption for the whole page, and moves the heading); no line (the problem above).
+Shown: [390](design/proposals/2026-12-10-photo-caption-390.png), [1280](design/proposals/2026-12-10-photo-caption-1280.png).
+Test: e2e (Mellem shown for "Eget beløb"); usability test: after choosing Lille, "what will you receive?"

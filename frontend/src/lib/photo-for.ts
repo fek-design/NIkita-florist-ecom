@@ -15,3 +15,15 @@ export function photoFor(
   const photo = main(tier) ?? main("mellem") ?? main("lille") ?? main("stor");
   return photo ? { url: photo.url, alt: photo.alt } : null;
 }
+
+/**
+ * Which size the shown photo is of, for the caption in the photo (Felix,
+ * 10 Dec): the chosen size's when it has one, else the size the fallback
+ * photo belongs to; Mellem when no own photo shows (the stand-in, cards).
+ */
+export function photoTierFor(photos: OccasionPhoto[], size: LineSize): Tier {
+  const tier: Tier = size === "eget" ? "mellem" : size;
+  const has = (t: Tier) =>
+    photos.some((p) => p.role === "main" && p.tier === t);
+  return ([tier, "mellem", "lille", "stor"] as Tier[]).find(has) ?? "mellem";
+}
