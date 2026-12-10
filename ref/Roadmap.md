@@ -178,6 +178,8 @@ The highest-risk week. Start with payment integration on day one.
 
 ### Week 5: Hardening (7–13 Dec)
 
+**Status 10 Dec** ([process note](../docs/process/2026-12-10-hardening.md), dated results there): OWASP review of the admin routes done (guard moved before body parsing, every route tested for 401); headers checked; checkout rate-limited (login already was; there is no contact endpoint); history scanned (one reviewed false positive), scan in CI; backup workflow built and a restore rehearsed locally; Lighthouse accessibility 100 and layout shift 0 on home, product, cart, checkout; axe 0 violations on 11 pages; WebKit and Firefox pass the e2e suite (one Safari bug found and fixed). Waiting on Felix: backup secrets and a real restore, webhook IP check to `enforce` after production logs, LCP on the live preview, two-factor on Stripe.
+
 **Security**
 
 - Review against OWASP Top 10: access control on admin routes, injection, input validation, session handling
