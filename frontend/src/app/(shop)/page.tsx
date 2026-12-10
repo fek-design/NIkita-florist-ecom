@@ -9,7 +9,7 @@ import { openingHoursInWords } from "@/lib/opening-hours";
 import { phoneHref, shopAddress } from "@/lib/shop";
 import { getShop } from "@/lib/shop-server";
 import { heroPhoto } from "@/lib/hero";
-import { NIKITA_PHOTO } from "@/lib/stand-ins";
+import { NIKITA_PHOTO } from "@/lib/shop-photos";
 import { JsonLd } from "@/components/json-ld";
 import { floristData } from "@/lib/structured-data";
 import { siteUrl } from "@/env";
@@ -48,7 +48,7 @@ export default async function Home() {
           5 columns like the occasion page (DD-69, Felix, 10 Dec). */}
       <div className={styles.top}>
         <div className={styles.hero}>
-          {/* Månedens buket's own photo, or Nikita (hero-from-featured). */}
+          {/* Månedens buket's hero photo, or the shop's own (own-photos). */}
           <Photo
             photo={heroPhoto(featured)}
             ratio={4 / 5}

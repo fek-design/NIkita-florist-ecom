@@ -10,8 +10,8 @@
 //   placeholders now"). It is one bouquet standing in for every occasion,
 //   so a production build still never shows it: there a bouquet without
 //   its own photo says "Foto kommer".
-// The photo of Nikita is not a stand-in: it is the owner and her own shop,
-//   cleared for launch (Felix, 2 Dec), so it is always allowed.
+// The shop's own photos (the hero, Nikita) are not stand-ins: they live in
+//   shop-photos.ts.
 
 type StandIn = {
   url: string;
@@ -37,11 +37,3 @@ export function standInFor(
 ): StandIn | null {
   return environment === "production" ? null : BOUQUET;
 }
-
-/** The owner in front of her shop: "Besøg Nikita" and the hero's fallback. */
-export const NIKITA_PHOTO: StandIn = {
-  url: "/stand-ins/nikita.jpg",
-  alt: "Nikita foran butikken med en kurv fuld af blomster",
-  // Her face sits in the upper fifth: the desktop hero's 16:10 crop keeps it.
-  position: "50% 20%",
-};
