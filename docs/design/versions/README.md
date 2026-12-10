@@ -13,5 +13,5 @@ Each version is the whole hi-fi set as it stood before it was changed: a Figma p
 | Page name above | Page name from 10 Dec |
 |---|---|
 | "v2 · 23. nov. (ejeren arbejder på papir)" | "05 · Frozen: v2 · 23. nov. (ejeren arbejder på papir)" |
-| "Hi-fi (arbejde → v3)" | "04 · Hi-fi V0.1 → V0.6 · 23 Nov–10 Dec (arbejde → v3)" |
+| "Hi-fi (arbejde → v3)" | "04 · Hi-fi V0.1 → V0.2 · 23 Nov (v1, v2)", and from the same afternoon "06 · Hi-fi V0.3 → V0.6 · 26 Nov–10 Dec (v3)" (the page was split in two) |
 | "v1 · 23. nov. (…)" | no longer a page of its own; the same set is section V0.1 on page 04 |

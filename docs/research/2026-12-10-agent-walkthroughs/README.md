@@ -49,6 +49,18 @@ Severity on Nielsen's scale (4 = catastrophe, 3 = major, 2 = minor). This is a m
 | A6 | Opening hours only on the front page, not in the footer | Lars, Sofie, Anders | 2 | Opening hours as a footer row |
 | A7 | Stand-in photos: the funeral bouquet is a pink party bouquet identical to "Bare fordi", not marked "Eksempel" | Hanne, Anders | 3 before launch | The owner's photos (photo day); until then mark every stand-in |
 
+## Status after Felix's review (10 Dec)
+
+| # | Status |
+|---|---|
+| A1 | Not a problem in the preview: the Stripe account is Felix's test sandbox, so his handle shows. Set the shop's public business name when the owner's own Stripe account goes live |
+| A2 | Fixed: full days are struck out in the calendar ([DD-70](../../design-decisions.md)) |
+| A3 | Fixed: "Ret" opens the line filled in and saves over it (DD-70) |
+| A4 | Cause found: MobilePay is switched off in the test sandbox's payment-method settings (read through the Stripe API on 10 Dec: `mobilepay: off`). The checkout code leaves the methods to the dashboard (D-017), so it is a dashboard switch, not code. Turn it on in the sandbox to test, and in the owner's live account at launch |
+| A5 | Deferred to after launch (Felix): the area is set once the owner knows from a few months of orders how far she can realistically deliver |
+| A6 | Felix: makes sense. Footer is his design, so it waits for his placement |
+| A7 | Unchanged: stand-ins never show in production; the owner's photos replace them before launch |
+
 ## Problems seen by one persona, worth checking
 
 - **Focus** (Sofie, 3): after following a link inside a page, nothing has focus. The focus ring is nearly invisible on the dark buttons. In choice groups, arrow keys do nothing.
