@@ -59,7 +59,28 @@ const securityHeaders = [
       ]),
 ];
 
+// Crawlers that read the HTML without running JavaScript get the metadata
+// (title, description) in <head> instead of streamed into the body. Next's
+// own default list (shared/lib/router/utils/html-bots, Next 16), plus the AI
+// crawlers that answer questions about shops (GEO, hardening 10 Dec):
+// measured before, GPTBot, ClaudeBot and PerplexityBot got no description in
+// <head> on the occasion pages. Setting this replaces the default, so the
+// default is repeated here.
+const htmlLimitedBots = new RegExp(
+  [
+    "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider",
+    "yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver",
+    "Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot",
+    "LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight",
+    "GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|Claude-User|Claude-SearchBot",
+    "anthropic-ai|PerplexityBot|Perplexity-User|CCBot|Amazonbot|meta-externalagent",
+    "MistralAI-User|DuckAssistBot",
+  ].join("|"),
+  "i",
+);
+
 const nextConfig: NextConfig = {
+  htmlLimitedBots,
   cacheComponents: true,
   // Development only: lets a phone on the same home network open the dev
   // server by the computer's address (usability tests, roadmap week 5).

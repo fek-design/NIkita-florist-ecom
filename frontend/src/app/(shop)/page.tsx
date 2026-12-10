@@ -10,12 +10,16 @@ import { phoneHref, shopAddress } from "@/lib/shop";
 import { getShop } from "@/lib/shop-server";
 import { heroPhoto } from "@/lib/hero";
 import { NIKITA_PHOTO } from "@/lib/stand-ins";
+import { JsonLd } from "@/components/json-ld";
+import { floristData } from "@/lib/structured-data";
+import { siteUrl } from "@/env";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Nikita Nielsen · Blomster fra Tuse",
   description:
     "Håndbundne buketter fra Nikitas værksted i Tuse. Levering i Holbæk og omegn, eller hent selv i butikken.",
+  alternates: { canonical: "/" },
 };
 
 /**
@@ -37,6 +41,9 @@ export default async function Home() {
 
   return (
     <>
+      {/* The shop for search engines and AI answers: name, address, phone,
+          hours, the same as on the page (local SEO, GEO). */}
+      <JsonLd data={floristData(shop, rules, siteUrl())} />
       {/* From 1024 px the photo and Månedens buket sit side by side, 7 and
           5 columns like the occasion page (DD-69, Felix, 10 Dec). */}
       <div className={styles.top}>

@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Privatlivspolitik · Nikita Nielsen",
   description:
     "Hvilke oplysninger vi gemmer, når du bestiller blomster, hvorfor, hvor længe, og hvordan du får indsigt eller sletning. Ingen sporing og ingen cookies at acceptere.",
+  alternates: { canonical: "/privatlivspolitik" },
 };
 
 /**

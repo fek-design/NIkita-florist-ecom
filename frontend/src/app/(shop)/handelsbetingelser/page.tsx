@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   title: "Handelsbetingelser · Nikita Nielsen",
   description:
     "Priser, betaling, levering, fortrydelsesret og reklamation, når du køber blomster hos Nikita Nielsen i Tuse.",
+  alternates: { canonical: "/handelsbetingelser" },
 };
 
 /** What a value reads when the shop has not supplied it yet (spec shop-details). */
