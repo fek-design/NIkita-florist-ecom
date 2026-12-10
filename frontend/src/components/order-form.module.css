@@ -104,6 +104,23 @@
   font-size: var(--text-base);
 }
 
+/* "Eget beløb" (custom-amount, a proposal until Felix's frame): the fourth
+   choice spans the row under the three sizes, and its field is as narrow as
+   the postcode field, with "kr." after it. */
+.choiceWide {
+  grid-column: 1 / -1;
+}
+
+.amount {
+  /* No "kr." after the field (Felix, 10 Dec: "a given", and it looked
+     out of place on its own). */
+  display: flex;
+}
+
+.amount .input {
+  max-width: 160px;
+}
+
 /* A class, not the id: CSS Modules rename ids, so the id rule never applied. */
 .postcode {
   max-width: 160px;

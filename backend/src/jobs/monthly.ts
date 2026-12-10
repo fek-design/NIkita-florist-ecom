@@ -59,7 +59,17 @@ export async function monthFigures(db: Db, month: string) {
     .where(inMonth)
     .groupBy(orderLines.occasionName)
     .orderBy(desc(sql`sum(${orderLines.quantity})`), orderLines.occasionName);
-  return { ...totals!, top };
+  // Custom-amount bouquets as their own row: the change's success measure
+  // (custom-amount proposal: how many people use it, and for how much).
+  const [custom] = await db
+    .select({
+      sold: sql<number>`coalesce(sum(${orderLines.quantity}), 0)::int`,
+      revenue: sql<number>`coalesce(sum(${orderLines.quantity} * ${orderLines.unitPriceOere}), 0)::int`,
+    })
+    .from(orderLines)
+    .innerJoin(orders, eq(orders.id, orderLines.orderId))
+    .where(and(inMonth, eq(orderLines.tier, "eget")));
+  return { ...totals!, top, custom: custom! };
 }
 
 export async function monthlyReportEmail(db: Db, month: string) {
@@ -81,6 +91,10 @@ export async function monthlyReportEmail(db: Db, month: string) {
     ...(now.inShop > 0 ? [`${now.inShop} solgt i butikken`] : []),
   ].join(", ");
   const top = now.top.map((t) => `${t.name} ${t.sold}`).join(" · ");
+  const custom =
+    now.custom.sold > 0
+      ? `Eget beløb: ${now.custom.sold} ${now.custom.sold === 1 ? "buket" : "buketter"} for ${formatKroner(now.custom.revenue)}`
+      : "";
   const footer = "Bogføringen sker som nu i dit regnskabsprogram.";
 
   const text = [
@@ -91,6 +105,7 @@ export async function monthlyReportEmail(db: Db, month: string) {
     compare,
     split,
     ...(top ? ["", "Mest solgt", top] : []),
+    ...(custom ? ["", custom] : []),
     "",
     footer,
   ].join("\n");
@@ -101,6 +116,7 @@ export async function monthlyReportEmail(db: Db, month: string) {
 <p style="margin:0 0 16px;font-size:20px;font-weight:600">${e(lead)}</p>
 <p style="margin:0 0 16px">${e(compare)}<br>${e(split)}</p>
 ${top ? `<p style="margin:0 0 16px">Mest solgt<br>${e(top)}</p>` : ""}
+${custom ? `<p style="margin:0 0 16px">${e(custom)}</p>` : ""}
 <p style="margin:0;font-size:14px">${e(footer)}</p>
 </div></body></html>`;
   return { subject, html, text };

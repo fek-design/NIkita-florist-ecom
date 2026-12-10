@@ -120,10 +120,11 @@ Rule for the dashboard: no delayed methods (bank debits, invoices, pay-later tha
 Rejected: listing `allowed_payment_method_types` in code (MobilePay and card only), used in the 25 Nov payment test.
 
 ### D-018 Stripe webhook: caller address checked as a second layer
-Date: 2026-11-25 · Status: locked (report now, enforce in week 5)
+Date: 2026-11-25 · Status: locked (report now, enforce once production logs show no false alarms)
 Decision: Besides the signature, the webhook checks whether the caller is one of Stripe's published webhook addresses (`stripe.com/files/ips/ips_webhooks.json`, fetched and cached for a day, the last good list kept if a fetch fails). `STRIPE_WEBHOOK_IP_CHECK=report` logs unknown callers and lets them through; in the hardening week, once the logs show no false alarms, it is set to `enforce`, which refuses them. Signature failures are logged too. Felix, option b: "we can't skip security".
 Why: defence in depth, as stripe-best-practices advises. The signature alone already stops forged events; the address check only matters if the signing secret leaks.
 Guard: if Stripe's list cannot be fetched, events still go through (logged as an error). Refusing them would lose real payments, and the signature still protects. Locally, `stripe listen` calls from localhost and is let through outside Vercel only.
+Update 10 Dec (hardening): not switched yet. The condition above has not been met: `STRIPE_WEBHOOK_SECRET` is not set on Vercel, so the webhook has never run in production and there are no logs to judge by. Making `enforce` the code default now would be option c, rejected below. Felix's step: set the webhook up on Vercel, pay once in test mode, read the logs, then set `enforce`.
 Rejected: skipping it (option a); enforcing from day one (option c: a stale or unfetched list could refuse genuine payments before we have seen it work); a list copied into the code (goes out of date silently).
 
 ---

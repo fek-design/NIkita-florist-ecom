@@ -8,6 +8,12 @@ import type { Db } from "../catalog/queries.js";
 import { isAvailableDate, loadDateRules } from "../catalog/dates.js";
 import { occasions, orders } from "../db/schema.js";
 import type { PaymentProvider } from "../payments/provider.js";
+import {
+  callerIp,
+  isLoopback,
+  withinLimit,
+  type Limit,
+} from "../lib/rate-limit.js";
 import { placeOrder } from "./capacity.js";
 import { getPickupSlots } from "./pickup-slots.js";
 import {
@@ -20,7 +26,9 @@ export type CheckoutBody = {
   items: {
     /** The occasion's public name in addresses; internal ids stay internal. */
     slug: string;
-    tier: "lille" | "mellem" | "stor";
+    tier: "lille" | "mellem" | "stor" | "eget";
+    /** Only with "eget" (custom-amount): the buyer's amount in øre. */
+    amountOere?: number;
     quantity: number;
     cardMessage?: string;
     wish?: string;
@@ -67,7 +75,8 @@ const bodySchema = {
             pattern: "^[a-z0-9]+(-[a-z0-9]+)*$",
             maxLength: 80,
           },
-          tier: { enum: ["lille", "mellem", "stor"] },
+          tier: { enum: ["lille", "mellem", "stor", "eget"] },
+          amountOere: { type: "integer" },
           quantity: { type: "integer" },
           cardMessage: { type: "string", maxLength: 400 },
           wish: { type: "string", maxLength: 400 },
@@ -130,7 +139,16 @@ export type CheckoutRouteOptions = {
   provider: PaymentProvider | null;
   /** The shop's own address, for Stripe's return links. */
   frontendUrl: string;
+  /** Checkout starts per address; each start creates a Stripe session. */
+  limit?: Limit;
 };
+
+/**
+ * 20 starts per address per 10 minutes: far above a real customer who
+ * corrects a form a few times, low enough that a script cannot fill the
+ * day's capacity with held orders or flood Stripe (hardening, 10 Dec).
+ */
+export const CHECKOUT_LIMIT: Limit = { max: 20, windowMs: 10 * 60_000 };
 
 export function registerCheckoutRoutes(
   app: FastifyInstance,
@@ -149,6 +167,19 @@ export function registerCheckoutRoutes(
       const body = request.body;
       const at = now();
       const db = getDatabase();
+      const ip = callerIp(request.headers, request.ip);
+      if (
+        !isLoopback(ip) &&
+        !(await withinLimit(
+          db,
+          `checkout:${ip}`,
+          options.limit ?? CHECKOUT_LIMIT,
+          at,
+        ))
+      ) {
+        request.log.warn({ ip }, "checkout: rate limit");
+        return reply.code(429).send({ error: "too many tries" });
+      }
 
       const problems: CheckoutProblem[] = checkForm(body);
       // Slugs to internal ids; an unknown slug becomes id 0, which pricing
@@ -166,6 +197,7 @@ export function registerCheckoutRoutes(
         items: body.items.map((item) => ({
           occasionId: idBySlug.get(item.slug) ?? 0,
           tier: item.tier,
+          amountOere: item.amountOere,
           quantity: item.quantity,
           cardMessage: item.cardMessage,
           wish: item.wish,

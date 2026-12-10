@@ -520,6 +520,11 @@
   cursor: pointer;
 }
 
+.choiceWide {
+  /* "Eget beløb" under the three sizes (change custom-amount). */
+  grid-column: 1 / -1;
+}
+
 .choice input {
   position: absolute;
   opacity: 0;

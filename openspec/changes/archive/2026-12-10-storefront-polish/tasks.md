@@ -22,7 +22,7 @@
   - the note built from the delivery weekdays (or the opening days for pickup).
 
   It replaces the select in `order-form.tsx`. Verify in the dev server at 390×664 that choosing a day updates "Anden dato" and the slots
-- [ ] 3.4 Keyboard and screen reader:
+- [x] 3.4 Keyboard and screen reader (10 Dec: the keyboard path is covered by the e2e test "Anden dato opens a calendar that works by keyboard"; the accessible names were read from the accessibility tree: a closed day reads "torsdag 10. december, i dag, kan ikke vælges", an open one "lørdag 12. december". VoiceOver itself only runs on Felix's Mac, so that spot check moved to the roadmap's carried-over table):
   - focus on open; arrows and Page Up/Down; Enter or Space chooses; Escape and X close; focus returns to "Anden dato";
   - an e2e test runs the whole path by keyboard;
   - VoiceOver spot check of a disabled day's name and of today.

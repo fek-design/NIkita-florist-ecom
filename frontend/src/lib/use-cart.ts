@@ -11,14 +11,11 @@ import {
   subscribeToCart,
   type Cart,
 } from "@/lib/cart-store";
-import type { OccasionDetail, Tier } from "@/lib/catalog";
+import type { OccasionDetail } from "@/lib/catalog";
+import { SIZE_NAME } from "@/lib/sizes";
 import { kroner } from "@/lib/format";
 
-export const TIER_NAME: Record<Tier, string> = {
-  lille: "Lille",
-  mellem: "Mellem",
-  stor: "Stor",
-};
+export const TIER_NAME = SIZE_NAME;
 
 export function useCart(): Cart {
   return useSyncExternalStore(subscribeToCart, getCart, getServerCart);
@@ -49,6 +46,30 @@ export function useRefreshedPrices(cart: Cart): string[] {
       const changes: string[] = [];
       const lines = cart.lines.flatMap((line) => {
         const occasion = bySlug.get(line.slug);
+        if (line.tier === "eget") {
+          // The buyer's amount is kept; only the minimum can have moved.
+          const lille = occasion?.tiers.find((t) => t.tier === "lille");
+          if (!occasion || occasion.soldOut || !lille) {
+            changes.push(
+              `${line.name} · ${TIER_NAME.eget} kan ikke bestilles lige nu og er taget ud af kurven.`,
+            );
+            return [];
+          }
+          if (line.unitPriceOere < lille.priceOere) {
+            if (line.belowMinimumOere !== lille.priceOere) {
+              changes.push(
+                `${line.name} · ${TIER_NAME.eget}: det laveste beløb er nu ${kroner(lille.priceOere)}. Ret beløbet for at bestille den.`,
+              );
+            }
+            return [{ ...line, belowMinimumOere: lille.priceOere }];
+          }
+          if (line.belowMinimumOere) {
+            // The minimum came down again: the line counts again.
+            changes.push("");
+            return [{ ...line, belowMinimumOere: undefined }];
+          }
+          return [line];
+        }
         const price = occasion?.tiers.find((t) => t.tier === line.tier);
         if (!occasion || occasion.soldOut || !price) {
           changes.push(
@@ -66,7 +87,7 @@ export function useRefreshedPrices(cart: Cart): string[] {
       });
       if (changes.length > 0) {
         replaceLines(lines);
-        setNotes(changes);
+        setNotes(changes.filter(Boolean));
       }
     });
     return () => {

@@ -1,0 +1,84 @@
+name: Nightly backup
+
+# D-012: Neon's free plan keeps only 6 hours of restore history, so a dump of
+# the production database is taken every night, encrypted with age before it
+# leaves the runner (GitHub never holds readable customer data), and kept as
+# a workflow artifact for 14 days. Restore: docs/runbook.md, "Backup and
+# restore".
+#
+# Repository secrets (Settings -> Secrets and variables -> Actions):
+#   BACKUP_DATABASE_URL    Neon's UNPOOLED connection string for production
+#                          (pg_dump cannot run through the pooler)
+#   BACKUP_AGE_RECIPIENT   the public half of the backup key (age1...);
+#                          the private half never goes into GitHub
+#
+# 01:15 UTC is 02:15 in Danish winter time: no orders are being placed.
+
+on:
+  schedule:
+    - cron: "15 1 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: nightly-backup
+  cancel-in-progress: false
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check the secrets
+        id: check
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+        run: |
+          if [ -z "$BACKUP_DATABASE_URL" ] || [ -z "$BACKUP_AGE_RECIPIENT" ]; then
+            echo "::warning::BACKUP_DATABASE_URL or BACKUP_AGE_RECIPIENT is not set; no backup was taken."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install pg_dump 17 and age
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17 age
+
+      - name: Dump and encrypt
+        if: steps.check.outputs.ready == 'true'
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+        run: |
+          set -euo pipefail
+          name="florist-$(date -u +%Y-%m-%dT%H%MZ).dump.age"
+          # Custom format: compressed, and pg_restore can pick tables from it.
+          # Piped straight into age, so no readable copy touches the disk.
+          /usr/lib/postgresql/17/bin/pg_dump --format=custom --no-owner --no-privileges \
+            "$BACKUP_DATABASE_URL" \
+            | age --encrypt --recipient "$BACKUP_AGE_RECIPIENT" > "$name"
+          size=$(stat -c %s "$name")
+          # An empty or tiny file means the dump failed in a way pipefail missed.
+          if [ "$size" -lt 1024 ]; then
+            echo "::error::Backup is only $size bytes"; exit 1
+          fi
+          echo "file=$name" >> "$GITHUB_ENV"
+          echo "Backup $name: $size bytes"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          name: ${{ env.file }}
+          path: ${{ env.file }}
+          retention-days: 14
+          if-no-files-found: error

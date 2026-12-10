@@ -33,6 +33,15 @@ The front page SHALL follow Felix's design (DD-01), in this order: hero photo, o
 - **WHEN** an occasion has photos for all three sizes
 - **THEN** its card shows the Mellem photo
 
+#### Scenario: Featured bouquet first under the hero
+- **WHEN** a visitor opens the front page at 390 px wide
+- **THEN** the first text under the hero is "Månedens buket", then the bouquet's name and its button, then the shop sentence
+
+#### Scenario: Visiting the shop
+- **WHEN** a visitor reaches "Besøg Nikita"
+- **THEN** the address, the phone number and the opening hours each stand on their own row with an icon, the address opens the map and the phone row calls the shop, and the opening hours are read from the shop's settings
+
+
 ### Requirement: Images load without jumps
 Every photo SHALL have its dimensions reserved and the photo ground (the warm gradient token) behind it, so nothing on the page moves when it arrives (P7). A soft wave SHALL run over the ground only while a photo is loading, and SHALL stop when it has loaded, and never run for visitors who ask for reduced motion. Photos below the first screen SHALL load only as the visitor scrolls towards them; the hero photo SHALL load first.
 

@@ -72,6 +72,16 @@ describe("placeOrder", () => {
     expect((await placeOrder(db, webPickup(15), [line], NOW)).ok).toBe(true);
   });
 
+  it("counts an Eget beløb bouquet like any other (change custom-amount)", async () => {
+    const custom: PricedLine = { ...line, tier: "eget", unitPriceOere: 42500 };
+    const result = await placeOrder(db, webPickup(14), [custom], NOW);
+    expect(result.ok).toBe(true);
+    expect(await placeOrder(db, webPickup(14), [line], NOW)).toEqual({
+      ok: false,
+      reason: "slot_full",
+    });
+  });
+
   // Spec orders "Daily limits by kind of delivery" (DD-43), with the limits
   // of this test: 2 ordinary deliveries, 3 funeral deliveries.
   describe("limits by kind", () => {

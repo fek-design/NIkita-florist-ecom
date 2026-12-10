@@ -536,3 +536,57 @@ Rule for the photo: a Forside photo has the bouquet in the middle, because the d
 Test: the laptop task in the usability test: "Find this month's bouquet and its price."
 Frames: Figma page 110:87, "S1 Forside desktop 1280 v0.6 FORSLAG / delt hero". Screenshots: [1280](design/implemented/2026-12-10-hero-split-1280.png), [1024](design/implemented/2026-12-10-hero-split-1024.png), [390, unchanged](design/implemented/2026-12-10-hero-split-390.png).
 
+
+### DD-70 Fixes from the agent walkthroughs: full days struck out, "Ret" edits the line, focus follows the user
+Date: 2026-12-10 · Principles: P3 (no surprise at the end: the day is checked before checkout), P9 (focus visible on every ground, WCAG 2.4.7 and 2.4.11), DD-24 (Ink buttons) · Evidence grade: A for focus (WCAG 2.1, 2.2), B for the calendar (Baymard: unavailable dates shown as unavailable in the date picker), C for the "Ret" label
+Problem: five agent walkthroughs on 10 Dec ([report](research/2026-12-10-agent-walkthroughs/README.md)) hit technical bumps, the "quantity test" kind (Felix, 10 Dec): Saturday was offered in the calendar and refused only at checkout (A2); "Ret" in the cart opened an empty occasion page and adding again made a second line (A3); the focus ring was invisible on the Ink "Gå til betaling" button, because its outer ring was Ink on Ink; after a page change, a screen reader stayed at the old position; opening the card field left focus on the button.
+Decision (Felix, 10 Dec: "you can also make the immediate fixes"):
+- **Full days are struck out** in the calendar and the quick choices, the same way as closed days, from a new `GET /delivery/full-days`. Funeral orders count against their own limit. The checkout error now points back to the cart.
+- **"Ret" opens the line filled in** (size, card, wish, delivery, day); the button reads **"Gem ændringen"** and replaces the line instead of adding one. *Proposal for Felix:* the label wording (Danish verb + object, like "Læg i kurven"; Baymard: an edit should say it saves, not adds).
+- **Focus ring swapped:** a Paper gap inside an Ink outer ring, so it shows on Ink buttons as well as on Paper and Linen. Brand guide 1.2; 1.1 is kept in `ref/brand/versions/`.
+- **Focus follows the user:** after a page change, focus moves to the main content (NN/g, WAI single-page-app pattern); "Tilføj et kort" and "Tilføj et ønske" move focus into the field they open, and "Fjern" moves it back.
+Not fixed in code (left for Felix or settings): Stripe's business name (A1, dashboard setting), MobilePay (A4), listing the delivery area (A5), opening hours in the footer (A6, Felix's footer), arrow keys in choice groups.
+Test: Playwright run of each case (full day struck, edit saves one line, focus on `#indhold`, ring visible on the Ink button); the usability test's task with a card and an edit from the cart.
+Process note: [2026-12-10-walkthrough-fixes](process/2026-12-10-walkthrough-fixes.md).
+
+### DD-71 Review 10 Dec: legal and help pages fixed on wide screens, hero 16:10, favicon on Sand, the owner's draft photo as stand-in
+Date: 2026-12-10 · Principles: P1 (mobile first, not mobile only), P6 (the photo is the product), P9 (contrast), P11 (one brand) · Evidence grade: A for the layout bug (measured), C for the rest (Felix's calls)
+Problem: Felix found the legal and help pages "broken on desktop". Measured: their reading width shrank as the window grew (576 px of text at 1024, 488 at 1280, 256 at 1512, none at 1920), because the cap sat on the page including its padding, and the padding grows with the window. The favicon's fine Sand lines vanished on a light browser tab. The site still showed three stock pictures that look like a competitor's.
+Decision (Felix, 10 Dec):
+- **Legal and help pages:** the page spans the grid like every other page; only the text keeps the reading width (`--measure`, 576 px). The left edge lines up with the navbar at every width. Bug fix, no new layout. (Whether to use the empty right half, for example the contents beside the text, is open.)
+- **Desktop hero 16:10** instead of square (DD-69): "closer to 16:10", so the photo reads like a screen. The Nikita fallback photo keeps her face in the crop (focal point 50 % 20 %).
+- **Favicon:** the same leaf, Paper on a Sand circle (a colour swap, allowed by the logo rules). Felix: "we don't change the favicon to something new, it will be the leaf like the brand guide states". Brand guide 1.3.
+- **Stand-ins:** the three stock pictures are deleted; Nikita's own draft cutout (photo-direction) stands in for every occasion. Still never on a production build, because it is one bouquet for six occasions.
+Rejected: Nikita's photo as favicon (unreadable at 16 px; the guide keeps the leaf); centring the legal pages without Felix's call.
+Audit of the other pages at 1280 px: cart and checkout stretch to the full 1128 px grid, which DD-31 accepted on 27 Nov as Felix's live design; the order confirmation and the empty cart do the same. Raised with Felix, not changed. The back office is a centred phone column with a full-width tab bar.
+Test: re-measured at 768, 1024, 1280, 1512 and 1920 px; e2e passes. Laptop task in the usability test.
+
+### DD-72 Hardening 10 Dec: the footer starts below the fold; placeholder text at full Paper
+Date: 2026-12-10 · Principles: P9 (contrast), P11 (one brand); Core Web Vitals for the shift · Evidence grade: A (measured with Lighthouse and axe) · **Status: proposal for Felix**, reversible in one line
+Problem: Lighthouse on a phone measured layout shift 0.27 on the occasion page and 0.18 on checkout (Google's "poor" line is 0.25, "good" 0.1). Both shifts were the footer: the pages stream their content in after the first paint, and the footer, already on screen under a short skeleton, jumped down when the content arrived. Separately, the footer's "(følger)" placeholders were Paper at 85 % opacity on Sand: 4.17:1, under AA's 4.5:1.
+Decision:
+- **The content area is at least one screen tall** (`#indhold { min-height: calc(100svh - 72px) }`), so the footer starts below the fold and has nothing to jump from. Visible effect: on short pages (404, empty cart, order not found) the footer now sits at the bottom of the screen instead of right under the text. This is the common "footer at the bottom" pattern; it is a proposal because it changes how short pages look.
+- **Placeholders at full Paper**, still italic. Follows the brand rule "text on Sand is Paper"; no variant needed.
+Result: layout shift 0.000 on home, occasion, cart and checkout; Lighthouse accessibility 100 on all four; axe 0 violations on 11 pages at 390 and 1280 px.
+Rejected: a taller skeleton per page (has to be kept in step with each page's real height, and checkout has none because the cart lives in the browser); doing nothing (a poor shift score is a search-ranking signal, and a jumping footer is what a thumb hits by mistake).
+Test: Felix looks at a short page (empty cart) on the phone and decides; Lighthouse again on the Vercel preview.
+
+### DD-73 Custom amount: "Eget beløb" in the shop and on the till
+Date: 2026-12-10 · Principles: P3 (no surprise costs: the amount is on the button and the summary before paying), P6 (the photo follows the size), P9 (errors in words, next to the field); the need itself is Felix's research, not a principle · Evidence grade: B for the need (Felix's finding of 11 Nov: the customer names an occasion and a budget), C for the look · **Status: built as a proposal until Felix's Figma frame (task 1.1)**
+Problem: the shop and the till offer only Lille, Mellem and Stor. A customer who wants to spend 425 kr., or 800 kr. on a funeral, picks a size that does not match, or rings Nikita. The lo-fi back office had "Kunden må skrive eget beløb" with a minimum, but it was never built.
+Decision (Felix, 10 Dec: "the custom amount will be pos and shop, the minimum takes reference to the occasions lille price, the default so medium"; no special capacity rule: "peoples own logic equals out since they have to pay and cant just reserve"):
+- **A fourth choice, "Eget beløb", under the three sizes**, full width, with "Fra 300 kr." (the occasion's Lille price) where the sizes show their price. One radio group, so keyboard and screen readers work as before.
+- **A field "Beløb i kroner"**, numeric keyboard, prefilled with Mellem's price, "Mindst 300 kr." under it in the meta role. Whole kroner only; the ceiling is 5.000 kr. (proposal).
+- **Out of range:** "Skriv et helt beløb fra 300 kr. til 5.000 kr." in the error colour once the field is left, and the add button (or "Registrér salg" / "Videre" on the till) stays disabled. The server checks the same bounds, whatever the browser sends.
+- **Everywhere else** the line reads "Eget beløb" with its amount: the size line under the button, the cart, checkout, Stripe, the emails, the slip ("FØDSELSDAG · EGET BELØB 425 KR."), the morning sheet, the back office ("buket til 425 kr.") and the monthly email (its own row).
+- **Photo:** Mellem's, since that is where the amount starts.
+- **If Nikita raises Lille above a saved amount**, the cart line is marked, left out of the total and cannot be paid until it is changed. It is never repriced silently.
+Rejected: a free amount without a minimum (Nikita cannot make a bouquet for 50 kr.; the lo-fi had a minimum); a slider (imprecise on a phone, and the buyer thinks in a number); hiding the field behind a link "Har du et bestemt beløb?" (kept as Felix's variant if the usability test shows four choices slow people down); a capacity rule for large amounts (Felix: payment up front evens it out).
+Settled by Felix, 10 Dec, after seeing it: **5.000 kr. stays** as the ceiling; the label stays **"Eget beløb"**; **Nikita can switch it off**. And "it doesn't make sense that it says custom amount, then the input field, and then under the field it says kr. again", so:
+- **The line under the field is gone.** The minimum already stands on the choice ("Fra 300 kr."); under the field only an error shows, when there is one. The shop's label is shortened to **"Beløb"**, because the field itself ends in "kr.". The till keeps "Beløb i kroner" (its field has no unit after it).
+- **The switch** "Eget beløb i shoppen" is on the back office's Levering page, next to the card price, and is on by default. Off: the shop does not show the fourth choice, and checkout refuses an "eget" line already in a cart ("Eget beløb kan ikke vælges lige nu. Vælg Lille, Mellem eller Stor i kurven, og prøv igen."). **The till always offers it**, as the lo-fi wording "Kunden må skrive eget beløb" is about the customer; placement on the Levering page is a proposal. [Screenshot](design/proposals/2026-12-10-custom-amount-switch.png).
+- **No "kr." after the field either** (Felix, 10 Dec, second look: "it's a given it's kr. and it looks out of place on its own"). The label is "Beløb"; the error and the line under the button say the amount in kroner.
+Still open: Felix's frame.
+Shown: [shop](design/proposals/2026-12-10-custom-amount-shop.png), [shop, too low](design/proposals/2026-12-10-custom-amount-shop-too-low.png), [till](design/proposals/2026-12-10-custom-amount-till.png).
+Test: e2e in the shop (425 kr. to the cart, 250 refused) and on the till (1 refused, 425 registered); usability task "you want to spend about 450 kr. on a birthday bouquet".
+Change: `openspec/changes/custom-amount`. Process note: [2026-12-10-custom-amount](process/2026-12-10-custom-amount.md).

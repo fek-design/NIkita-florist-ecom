@@ -541,7 +541,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
   // Adding a passkey needs a session (after the first sign-in by code).
   app.post(
     "/vaerksted/auth/passkey/register/options",
-    { preHandler: guard },
+    { onRequest: guard },
     async (_request, reply) => {
       const [account] = await db().select().from(owner);
       const existing = await db().select().from(passkeys);
@@ -566,7 +566,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
 
   app.post<{ Body: { response: RegistrationResponseJSON; name?: string } }>(
     "/vaerksted/auth/passkey/register/verify",
-    { preHandler: guard },
+    { onRequest: guard },
     async (request, reply) => {
       const at = now();
       const response = request.body?.response;
@@ -611,7 +611,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
   // shop-details: the login email is guarded).
   app.post(
     "/vaerksted/auth/passkey/confirm/options",
-    { preHandler: guard },
+    { onRequest: guard },
     async (_request, reply) => {
       const keys = await db().select().from(passkeys);
       const opts = await generateAuthenticationOptions({
@@ -629,7 +629,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
 
   app.post<{ Body: AuthenticationResponseJSON }>(
     "/vaerksted/auth/passkey/confirm/verify",
-    { preHandler: guard },
+    { onRequest: guard },
     async (request, reply) => {
       const at = now();
       const response = request.body;
@@ -681,7 +681,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
 
   app.get(
     "/vaerksted/auth/me",
-    { preHandler: guard },
+    { onRequest: guard },
     async (_request, reply) => {
       const [account] = await db()
         .select({ email: owner.loginEmail })
@@ -695,7 +695,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthOptions) {
 
   app.post(
     "/vaerksted/auth/sign-out",
-    { preHandler: guard },
+    { onRequest: guard },
     async (request, reply) => {
       await db()
         .delete(sessions)

@@ -32,6 +32,18 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({
 /** Postgres orders enum values as declared, so lille < mellem < stor. */
 export const tier = pgEnum("tier", ["lille", "mellem", "stor"]);
 
+/**
+ * An order line's size: one of the tiers, or "eget", an amount the buyer
+ * chose (change custom-amount). Only order lines use it; an occasion never
+ * has an "eget" price row.
+ */
+export const lineSize = pgEnum("line_size", [
+  "lille",
+  "mellem",
+  "stor",
+  "eget",
+]);
+
 /** main: the product shot, one per size; scale: shows the size; detail: a
  * close-up (P6); hero: the bouquet's own front-page photo (photo-direction). */
 export const photoRole = pgEnum("photo_role", [
@@ -184,6 +196,9 @@ export const shopSettings = pgTable(
     /** Last poll from the Star printer: "connected" means within 5 minutes. */
     printerSeenAt: timestamp({ withTimezone: true }),
     pickupEnabled: boolean().notNull().default(true),
+    /** "Kunden må skrive eget beløb" in the webshop (change custom-amount);
+     * the till always offers it. */
+    customAmountEnabled: boolean().notNull().default(true),
     /** Price of a card with a bouquet (the owner, 27 Nov: 20 kr.). */
     cardPriceOere: integer().notNull().default(2000),
     /** Shown only, e.g. {"mon": ["10:00", "17:30"]}; days left out are closed. */
@@ -211,6 +226,7 @@ export const shopSettings = pgTable(
 
 export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 export type Tier = (typeof tier.enumValues)[number];
+export type LineSize = (typeof lineSize.enumValues)[number];
 export type PhotoRole = (typeof photoRole.enumValues)[number];
 
 // ---------------------------------------------------------------------------
@@ -344,7 +360,8 @@ export const orderLines = pgTable(
       .references(() => occasions.id, { onDelete: "restrict" }),
     /** The name at the time of ordering, so old orders read correctly. */
     occasionName: text().notNull(),
-    tier: tier().notNull(),
+    /** Lille, Mellem, Stor, or "eget" with the buyer's own amount as the price. */
+    tier: lineSize().notNull(),
     quantity: smallint().notNull(),
     unitPriceOere: integer().notNull(),
     cardMessage: text().notNull().default(""),
@@ -461,6 +478,21 @@ export const loginCodes = pgTable("login_codes", {
   usedAt: timestamp({ withTimezone: true }),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Hits per key per window, for rate limits on public routes (hardening,
+ * 10 Dec). In the database, not in memory, because the backend runs as
+ * Vercel functions: each instance would otherwise count on its own.
+ */
+export const rateLimitHits = pgTable(
+  "rate_limit_hits",
+  {
+    key: text().notNull(),
+    windowStart: timestamp({ withTimezone: true }).notNull(),
+    count: integer().notNull().default(1),
+  },
+  (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
+);
 
 /** WebAuthn challenges between "options" and "verify", short-lived. */
 export const authChallenges = pgTable("auth_challenges", {

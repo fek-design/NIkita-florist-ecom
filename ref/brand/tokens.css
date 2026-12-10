@@ -63,9 +63,11 @@
      of "Foto kommer" sit in the middle (see contrast.md). */
   --photo-ground: linear-gradient(180deg, #e3d3bd, #cbb597);
 
-  /* Focus: a two-tone ring that stands out on every ground. Ink ring
-     inside, Paper halo outside. Use: box-shadow: var(--focus-ring); */
-  --focus-ring: 0 0 0 2px var(--ink), 0 0 0 4px var(--paper);
+  /* Focus: a two-tone ring that stands out on every ground. Paper gap
+     inside, Ink ring outside, so one tone always shows: the Ink ring on
+     Paper and Linen, the Paper gap on Ink buttons and the Sand footer
+     (brand guide 1.2). Use: box-shadow: var(--focus-ring); */
+  --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink);
 
   /* Type. Headings and logo: Ancizar Serif. Body and interface: Inter,
      self-hosted so every visitor sees the same face (Felix, 17 Nov 2026:

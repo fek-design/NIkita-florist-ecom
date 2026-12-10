@@ -11,11 +11,12 @@ import { useEffect, useState } from "react";
 import { CheckIcon } from "@/components/icons";
 import { adminFetch } from "@/lib/admin-api";
 import { TIER, type TillData } from "@/lib/admin-orders";
+import type { LineSize } from "@/lib/catalog";
 import { addDays, shortDate } from "@/lib/dates";
 import { kroner } from "@/lib/format";
+import { customAmount, DEFAULT_MAX_CUSTOM_OERE } from "@/lib/sizes";
 import styles from "./admin.module.css";
 
-type Tier = "lille" | "mellem" | "stor";
 type Slot = { hour: number; label: string; available: boolean };
 
 function Choice({
@@ -24,6 +25,7 @@ function Choice({
   checked,
   onChange,
   disabled,
+  wide,
   children,
 }: {
   name: string;
@@ -31,10 +33,14 @@ function Choice({
   checked: boolean;
   onChange: () => void;
   disabled?: boolean;
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <label className={styles.choice} data-disabled={disabled || undefined}>
+    <label
+      className={wide ? `${styles.choice} ${styles.choiceWide}` : styles.choice}
+      data-disabled={disabled || undefined}
+    >
       <input
         type="radio"
         name={name}
@@ -53,7 +59,11 @@ export function Till({ data, today }: { data: TillData; today: string }) {
   const router = useRouter();
   const [type, setType] = useState<"phone" | "shop">("phone");
   const [occasionId, setOccasionId] = useState<number | null>(null);
-  const [tier, setTier] = useState<Tier | null>(null);
+  const [tier, setTier] = useState<LineSize | null>(null);
+  // "Eget beløb" (change custom-amount): whole kroner, from the occasion's
+  // Lille price; the field starts at Mellem's.
+  const [typed, setTyped] = useState("");
+  const [typedTouched, setTypedTouched] = useState(false);
   const [withCard, setWithCard] = useState(false);
   const [card, setCard] = useState("");
   const [wish, setWish] = useState("");
@@ -75,7 +85,28 @@ export function Till({ data, today }: { data: TillData; today: string }) {
   );
 
   const occasion = data.occasions.find((o) => o.id === occasionId) ?? null;
-  const price = occasion?.tiers.find((t) => t.tier === tier)?.priceOere ?? 0;
+  const tierPrice = (t: string) =>
+    occasion?.tiers.find((x) => x.tier === t)?.priceOere;
+  const minCustom = tierPrice("lille") ?? 0;
+  const maxCustom = data.maxCustomAmountOere ?? DEFAULT_MAX_CUSTOM_OERE;
+  const custom =
+    tier === "eget" ? customAmount(typed, minCustom, maxCustom) : null;
+  const customOk = tier !== "eget" || !!custom?.ok;
+  const customError =
+    tier === "eget" && typedTouched && !custom?.ok
+      ? `Skriv et helt beløb fra ${kroner(minCustom)} til ${kroner(maxCustom)}`
+      : null;
+  const price =
+    tier === "eget"
+      ? custom?.ok
+        ? custom.oere
+        : 0
+      : (tierPrice(tier ?? "") ?? 0);
+  // "lille buket" or "eget beløb", as on the slip.
+  const what = (t: LineSize) =>
+    t === "eget" ? "eget beløb" : `${TIER[t].toLowerCase()} buket`;
+  const amountPart = tier === "eget" ? { amountOere: price } : {};
+  const ready = !!occasion && !!tier && customOk;
   const cardPrice =
     type === "phone" && withCard && card.trim() ? data.cardPriceOere : 0;
   const total = price + cardPrice;
@@ -120,16 +151,26 @@ export function Till({ data, today }: { data: TillData; today: string }) {
   }
 
   async function registerSale() {
-    if (!occasion || !tier) return;
-    const res = await send({ type: "shop", occasionId: occasion.id, tier });
+    if (!occasion || !tier || !ready) {
+      setTypedTouched(true);
+      return;
+    }
+    const res = await send({
+      type: "shop",
+      occasionId: occasion.id,
+      tier,
+      ...amountPart,
+    });
     if (res?.ok) {
       setMessage({
         ok: true,
-        text: `Salg registreret: ${occasion.name}, ${TIER[tier].toLowerCase()} buket · ${kroner(price)}`,
+        text: `Salg registreret: ${occasion.name}, ${what(tier)} · ${kroner(price)}`,
       });
       // Ready for the next customer.
       setOccasionId(null);
       setTier(null);
+      setTyped("");
+      setTypedTouched(false);
     } else {
       setMessage({ ok: false, text: "Salget blev ikke gemt. Prøv igen." });
     }
@@ -145,6 +186,7 @@ export function Till({ data, today }: { data: TillData; today: string }) {
       type: "phone",
       occasionId: occasion.id,
       tier,
+      ...amountPart,
       cardMessage: withCard ? card : "",
       wish,
       date,
@@ -205,7 +247,7 @@ export function Till({ data, today }: { data: TillData; today: string }) {
         <dl className={styles.facts}>
           <dt>Buket</dt>
           <dd>
-            {occasion.name}, {TIER[tier].toLowerCase()} buket · {kroner(total)}
+            {occasion.name}, {what(tier)} · {kroner(total)}
           </dd>
           {withCard && card.trim() && (
             <>
@@ -421,8 +463,49 @@ export function Till({ data, today }: { data: TillData; today: string }) {
                 </Choice>
               );
             })}
+            <Choice
+              name="tier"
+              value="eget"
+              checked={tier === "eget"}
+              onChange={() => {
+                setTier("eget");
+                const mellem = tierPrice("mellem");
+                if (!typed && mellem) setTyped(String(mellem / 100));
+              }}
+              disabled={!!occasion && !tierPrice("lille")}
+              wide
+            >
+              {TIER.eget}
+              {occasion && tierPrice("lille") && (
+                <small>Fra {kroner(minCustom)}</small>
+              )}
+            </Choice>
           </div>
         </fieldset>
+        {tier === "eget" && (
+          <div className={styles.field}>
+            <label htmlFor="eget-beloeb" className={styles.label}>
+              Beløb i kroner
+            </label>
+            <input
+              id="eget-beloeb"
+              className={styles.input}
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={7}
+              value={typed}
+              aria-invalid={!!customError}
+              aria-describedby={customError ? "eget-beloeb-fejl" : undefined}
+              onChange={(e) => setTyped(e.target.value)}
+              onBlur={() => setTypedTouched(true)}
+            />
+            {customError && (
+              <p id="eget-beloeb-fejl" className={styles.error}>
+                {customError}
+              </p>
+            )}
+          </div>
+        )}
         {type === "phone" && (
           <>
             {withCard ? (
@@ -467,10 +550,10 @@ export function Till({ data, today }: { data: TillData; today: string }) {
           <button
             type="button"
             className={styles.primary}
-            disabled={!occasion || !tier || busy}
+            disabled={!ready || busy}
             onClick={registerSale}
           >
-            {occasion && tier
+            {ready && price
               ? `Registrér salg · ${kroner(price)}`
               : "Registrér salg"}
           </button>
@@ -478,7 +561,7 @@ export function Till({ data, today }: { data: TillData; today: string }) {
           <button
             type="button"
             className={styles.primary}
-            disabled={!occasion || !tier}
+            disabled={!ready}
             onClick={() => {
               setMessage(null);
               setStep(2);

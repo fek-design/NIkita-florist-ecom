@@ -1,0 +1,64 @@
+# Runbook
+
+What to do when something needs doing or goes wrong in the running shop. For who owns which account and secret, see [handover.md](handover.md); for why things are built this way, [decisions.md](decisions.md).
+
+## Where things run
+
+| Piece | Where | Address |
+|---|---|---|
+| Shop (Next.js) | Vercel project "frontend", functions in Frankfurt | `main` → production; `DevEnv` → staging; every branch → a preview |
+| API (Fastify) | Vercel project "backend", Frankfurt | Reached by browsers only through the shop's `/api/*` rewrite |
+| Database | Neon, Frankfurt | `DATABASE_URL` in the backend project |
+| Scheduled jobs | GitHub Actions, `.github/workflows/jobs.yml` | Every 15 min (expire unpaid orders, retry emails) and about 06:30 (morning: reminders, morning sheet, sold out cleared, monthly sales, retention) |
+| Backups | GitHub Actions, `.github/workflows/backup.yml` | Nightly, 14 days |
+| Email | SMTP (D-011) | `SMTP_*` in the backend project |
+
+Health check: `GET <shop>/api/health` answers 200 when the API and the database are up. The shop's `/status` page shows the same for a person.
+
+## Deploy
+
+1. Work is merged into `DevEnv` through a pull request with green CI; Vercel deploys staging by itself.
+2. Check staging: front page, an occasion, the cart, a test payment (test mode), the back office.
+3. Release: merge `DevEnv` into `main` and tag it (`v1.0`, `v1.1`, …). Vercel deploys production.
+
+**Migrations run on every backend deploy** (`npm run build:vercel` → `backend/src/db/deploy.ts`). A migration that fails stops the deploy, and the previous version stays live. Migrations only add; a column is never dropped in the same release that stops using it.
+
+## Roll back
+
+- **Code:** Vercel → the project → Deployments → the last good one → "Promote to Production" (instant). Do it for the frontend and backend separately if both changed. Then revert the merge in git, so the next deploy does not bring the fault back.
+- **Database:** migrations are not rolled back. If data was damaged, restore (below). For "this morning", use Neon's own restore first.
+
+## When something is wrong
+
+| Symptom | Look first | Usually |
+|---|---|---|
+| Every page or API call answers a bare 500 | Vercel → backend → Logs | A missing environment variable: the backend refuses to start without `DATABASE_URL` and `JOB_SECRET` (D-008), and on Vercel a start-up crash shows only as a generic 500. Compare the project's variables with [handover.md](handover.md) |
+| The shop shows "Foto kommer" and no prices | `/api/health` | The backend or the database is down, or `BACKEND_URL` in the frontend points to the wrong place |
+| Paid orders stay "pending" | Stripe → Developers → Webhooks → the endpoint's recent deliveries | `STRIPE_WEBHOOK_SECRET` does not match the endpoint's signing secret; or the IP check refuses Stripe (`STRIPE_WEBHOOK_IP_CHECK`, see D-018). Fix, then "Resend" the failed events in Stripe |
+| No order emails | Actions → "Scheduled jobs" runs; the `email_outbox` table (`status = 'failed'`, `last_error`) | SMTP password changed or revoked. Failed emails are retried for 48 hours, five tries |
+| No reminders, sold out not cleared in the morning | Actions → "Scheduled jobs" | `JOB_SECRET` or `JOBS_URL` missing or different from the backend's |
+| Checkout answers "Betalingen kan ikke startes lige nu" for everyone | Backend logs for `checkout: rate limit` | If all customers share one address there (see [process/2026-12-10-hardening.md](process/2026-12-10-hardening.md) §1), raise `CHECKOUT_LIMIT` or key on another header |
+| The owner cannot sign in | — | Codes go to the login email; a forgotten password is reset with `npm run owner:create -w backend` against the production database (DD-55) |
+
+## Backup and restore
+
+**What runs.** Every night at 01:15 UTC, `.github/workflows/backup.yml` dumps the production database with `pg_dump` (custom format), encrypts it with `age` to the public key in `BACKUP_AGE_RECIPIENT`, and keeps it as a workflow artifact for 14 days (D-012). Nothing readable leaves the runner. If either secret is missing, the run warns and takes no backup, so check the Actions tab for a green run with an artifact.
+
+**Check it works.** Actions → "Nightly backup" → the latest run should be green and list one artifact named `florist-<date>.dump.age`. "Run workflow" starts one by hand.
+
+**Restore** (needs the private key, which only the key holder has):
+
+1. Download the artifact from the run and unzip it (GitHub wraps artifacts in a zip).
+2. Install the tools: `brew install age libpq` (macOS) or `apt install age postgresql-client-17`.
+3. Restore into a **new** database first, never straight over production:
+   ```sh
+   createdb "$TARGET_URL"   # or create an empty Neon branch and use its URL
+   age --decrypt -i backup-key.txt florist-<date>.dump.age \
+     | pg_restore --no-owner --no-privileges -d "$TARGET_URL"
+   ```
+4. Check it: count the rows in `orders`, `order_lines` and `occasions`, and open the latest order you expect to see.
+5. Only then point the backend at it (change `DATABASE_URL` in the Vercel backend project and redeploy), or copy the rows you need back.
+
+**Rehearsed** on 10 Dec 2026 against the local database: the same dump command, encrypted with a throwaway key, decrypted and restored into a fresh database. Row counts matched exactly (7 occasions, 142 orders, 143 order lines, 1 photo, 19 migrations). See [process/2026-12-10-hardening.md](process/2026-12-10-hardening.md). A rehearsal against a real production backup is still to do once the secrets are set.
+
+**Neon's own restore** covers the last 6 hours on the free plan (Neon console → Branches → Restore). Use it for "something went wrong this morning"; use the nightly backup for anything older.

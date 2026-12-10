@@ -11,6 +11,11 @@ import type { NextConfig } from "next";
 // "frame-ancestors 'self'" rather than 'none': the back office prints a slip
 // through a hidden iframe on its own address (print-button.tsx).
 const isDev = process.env.NODE_ENV === "development";
+// Served over https: on Vercel. A production build started locally
+// (`next start`) is plain http, and Safari applies upgrade-insecure-requests
+// even to localhost, so every script and font failed there (found running
+// the e2e suite in WebKit, hardening 10 Dec).
+const https = !!process.env.VERCEL;
 // Vercel's preview toolbar loads from vercel.live; production never does.
 const isPreview = process.env.VERCEL_ENV === "preview";
 const vercelLive = isPreview ? " https://vercel.live" : "";
@@ -28,7 +33,7 @@ const contentSecurityPolicy = [
   "form-action 'self'",
   "frame-ancestors 'self'",
   // Development runs on plain http, also from a phone on the home network.
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+  ...(https ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
 const securityHeaders = [
@@ -44,7 +49,7 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   },
-  ...(isDev
+  ...(!https
     ? []
     : [
         {
@@ -54,7 +59,28 @@ const securityHeaders = [
       ]),
 ];
 
+// Crawlers that read the HTML without running JavaScript get the metadata
+// (title, description) in <head> instead of streamed into the body. Next's
+// own default list (shared/lib/router/utils/html-bots, Next 16), plus the AI
+// crawlers that answer questions about shops (GEO, hardening 10 Dec):
+// measured before, GPTBot, ClaudeBot and PerplexityBot got no description in
+// <head> on the occasion pages. Setting this replaces the default, so the
+// default is repeated here.
+const htmlLimitedBots = new RegExp(
+  [
+    "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider",
+    "yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver",
+    "Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot",
+    "LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight",
+    "GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|Claude-User|Claude-SearchBot",
+    "anthropic-ai|PerplexityBot|Perplexity-User|CCBot|Amazonbot|meta-externalagent",
+    "MistralAI-User|DuckAssistBot",
+  ].join("|"),
+  "i",
+);
+
 const nextConfig: NextConfig = {
+  htmlLimitedBots,
   cacheComponents: true,
   // Development only: lets a phone on the same home network open the dev
   // server by the computer's address (usability tests, roadmap week 5).

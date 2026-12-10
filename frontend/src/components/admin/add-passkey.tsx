@@ -2,7 +2,7 @@
 
 // After a sign-in by code on a device without a passkey: offer Face ID for
 // next time (DD-20), one tap; "Ikke nu" hides it for this visit.
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   browserSupportsWebAuthn,
   startRegistration,
@@ -10,11 +10,24 @@ import {
 import { adminFetch } from "@/lib/admin-api";
 import styles from "./admin.module.css";
 
+// WebAuthn exists only in the browser, so the server renders nothing and the
+// browser adds the panel after hydration; reading it during render made the
+// two disagree (hydration error on I dag, found 10 Dec).
+const noSubscribe = () => () => {};
+function useWebAuthn() {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => browserSupportsWebAuthn(),
+    () => false,
+  );
+}
+
 export function AddPasskey() {
+  const supported = useWebAuthn();
   const [hidden, setHidden] = useState(false);
   const [done, setDone] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  if (hidden || !browserSupportsWebAuthn()) return null;
+  if (hidden || !supported) return null;
 
   // Once added, the panel stays with the confirmation; a page refresh here
   // would remove it at once (found in the browser check, 30 Nov).

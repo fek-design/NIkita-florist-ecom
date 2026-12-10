@@ -1,5 +1,6 @@
 // Read-only queries for the storefront. Each takes the database as an
 // argument, so tests can pass the test database.
+import { MAX_CUSTOM_AMOUNT_OERE } from "../orders/pricing.js";
 import { and, asc, count, eq, gte, inArray, min } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "../db/schema.js";
@@ -141,6 +142,8 @@ export type OccasionDetail = {
     /** The size a main photo shows; null for other roles. */
     tier: schema.Tier | null;
   }[];
+  /** "Eget beløb" (custom-amount): at least Lille's price, at most this. */
+  maxCustomAmountOere: number;
 };
 
 /** One visible, complete occasion, or null (the route answers 404). */
@@ -194,6 +197,7 @@ export async function getOccasion(
     placeholder: occasion.isPlaceholder,
     tiers,
     photos,
+    maxCustomAmountOere: MAX_CUSTOM_AMOUNT_OERE,
   };
 }
 
@@ -205,6 +209,8 @@ export type DeliveryRules = {
   deliveryWeekdays: number[];
   closedDates: { date: string; reason: string }[];
   pickupEnabled: boolean;
+  /** "Eget beløb" offered in the webshop (change custom-amount). */
+  customAmountEnabled: boolean;
   /** Price of a card per bouquet, shown before adding (P3). */
   cardPriceOere: number;
   openingHours: Partial<Record<schema.Weekday, [string, string]>>;
@@ -232,6 +238,7 @@ export async function getDeliveryRules(
     deliveryWeekdays: [...settings.deliveryWeekdays].sort((a, b) => a - b),
     closedDates: closed,
     pickupEnabled: settings.pickupEnabled,
+    customAmountEnabled: settings.customAmountEnabled,
     cardPriceOere: settings.cardPriceOere,
     openingHours: settings.openingHours,
     placeholder: settings.isPlaceholder,

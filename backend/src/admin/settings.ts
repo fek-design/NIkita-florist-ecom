@@ -23,6 +23,8 @@ const DATE = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$";
 export type Settings = {
   deliveryFeeOere: number;
   cardPriceOere: number;
+  /** "Kunden må skrive eget beløb" (change custom-amount). */
+  customAmountEnabled: boolean;
   sameDayCutoff: string;
   nextDayCutoff: string | null;
   deliveryWeekdays: number[];
@@ -48,6 +50,7 @@ const settingsSchema = {
   required: [
     "deliveryFeeOere",
     "cardPriceOere",
+    "customAmountEnabled",
     "sameDayCutoff",
     "nextDayCutoff",
     "deliveryWeekdays",
@@ -61,6 +64,7 @@ const settingsSchema = {
   properties: {
     deliveryFeeOere: { type: "integer", minimum: 0, maximum: 1_000_000 },
     cardPriceOere: { type: "integer", minimum: 0, maximum: 100_000 },
+    customAmountEnabled: { type: "boolean" },
     sameDayCutoff: { type: "string", pattern: TIME },
     nextDayCutoff: {
       anyOf: [{ type: "null" }, { type: "string", pattern: TIME }],
@@ -154,6 +158,7 @@ export function registerSettingsRoutes(
     return {
       deliveryFeeOere: s.deliveryFeeOere,
       cardPriceOere: s.cardPriceOere,
+      customAmountEnabled: s.customAmountEnabled,
       sameDayCutoff: hoursAndMinutes(s.sameDayCutoff),
       nextDayCutoff: s.nextDayCutoff ? hoursAndMinutes(s.nextDayCutoff) : null,
       deliveryWeekdays: [...s.deliveryWeekdays].sort((a, b) => a - b),
@@ -166,7 +171,7 @@ export function registerSettingsRoutes(
     };
   }
 
-  app.get("/vaerksted/settings", { preHandler: guard }, async (_r, reply) => {
+  app.get("/vaerksted/settings", { onRequest: guard }, async (_r, reply) => {
     const settings = await read(danishDate(now()));
     if (!settings) return reply.code(503).send({ error: "settings missing" });
     return reply.header("Cache-Control", "no-store").send(settings);
@@ -174,7 +179,7 @@ export function registerSettingsRoutes(
 
   app.put<{ Body: Settings }>(
     "/vaerksted/settings",
-    { preHandler: guard, schema: { body: settingsSchema } },
+    { onRequest: guard, schema: { body: settingsSchema } },
     async (request, reply) => {
       const at = now();
       const today = danishDate(at);
@@ -188,6 +193,7 @@ export function registerSettingsRoutes(
           .set({
             deliveryFeeOere: body.deliveryFeeOere,
             cardPriceOere: body.cardPriceOere,
+            customAmountEnabled: body.customAmountEnabled,
             sameDayCutoff: body.sameDayCutoff,
             nextDayCutoff: body.nextDayCutoff,
             deliveryWeekdays: body.deliveryWeekdays,

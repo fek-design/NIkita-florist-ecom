@@ -8,7 +8,13 @@ import { connectTestDatabase } from "../test/test-database.js";
 import { resetCatalog } from "../test/reset.js";
 import { ownerCookie } from "../test/owner-session.js";
 import { seed } from "../db/seed.js";
-import { occasions, orders, printJobs, shopSettings } from "../db/schema.js";
+import {
+  occasions,
+  orderLines,
+  orders,
+  printJobs,
+  shopSettings,
+} from "../db/schema.js";
 import type { Mail } from "../email/order-emails.js";
 
 const { client, db } = connectTestDatabase();
@@ -89,6 +95,33 @@ describe("a phone order", () => {
     expect(mails[0]!.text).toContain("BETALES VED AFHENTNING");
     expect(mails[0]!.text).toContain("KORT: Tillykke");
     expect(await db.select().from(printJobs)).toHaveLength(1);
+  });
+
+  it("takes a custom amount, and the slip says what to make it for", async () => {
+    // Fødselsdag's Lille is 250 kr. as seeded; the card is added on top.
+    const res = await phone({ tier: "eget", amountOere: 42500 });
+    expect(res.statusCode).toBe(201);
+    const [line] = await db
+      .select()
+      .from(orderLines)
+      .where(eq(orderLines.orderId, res.json().id));
+    expect(line).toMatchObject({ tier: "eget", unitPriceOere: 42500 });
+    expect(mails[0]!.text).toContain("FØDSELSDAG · EGET BELØB 425 KR.");
+    expect(await db.select().from(printJobs)).toHaveLength(1);
+  });
+
+  it("refuses a custom amount below Lille's price, like the shop", async () => {
+    const res = await phone({ tier: "eget", amountOere: 10000 });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().problems).toEqual([
+      { code: "custom_amount_out_of_range", line: 1 },
+    ]);
+  });
+
+  it("keeps the custom amount when the webshop's switch is off", async () => {
+    await db.update(shopSettings).set({ customAmountEnabled: false });
+    const res = await phone({ tier: "eget", amountOere: 42500 });
+    expect(res.statusCode).toBe(201);
   });
 
   it("can be marked as already paid (MobilePay)", async () => {

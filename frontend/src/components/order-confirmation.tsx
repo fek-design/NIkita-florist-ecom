@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CheckIcon } from "@/components/icons";
 import { clearCart, getCart } from "@/lib/cart-store";
+import type { LineSize } from "@/lib/catalog";
 import { longDate } from "@/lib/dates";
 import { kroner } from "@/lib/format";
 import { phoneHref, type Shop } from "@/lib/shop";
@@ -30,7 +31,7 @@ type Order = {
   notHome: "door" | "neighbour" | "call_buyer" | null;
   lines: {
     name: string;
-    tier: "lille" | "mellem" | "stor";
+    tier: LineSize;
     quantity: number;
     unitPriceOere: number;
     cardMessage: string;
@@ -140,7 +141,7 @@ export function OrderConfirmation({
   const bouquets = order.lines
     .map(
       (l) =>
-        `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.name} · ${TIER_NAME[l.tier]}`,
+        `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.name} · ${TIER_NAME[l.tier]}${l.tier === "eget" ? ` ${kroner(l.unitPriceOere)}` : ""}`,
     )
     .join(", ");
   const day = longDate(order.date);

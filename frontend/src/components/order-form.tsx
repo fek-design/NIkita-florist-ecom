@@ -7,6 +7,7 @@
 // shown here are for reading only; checkout recalculates everything on the
 // server.
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { DateCalendar } from "@/components/date-calendar";
 import { CheckIcon } from "@/components/icons";
@@ -16,10 +17,16 @@ import {
   addToCart,
   cartTotals,
   getCart,
+  replaceFirstLine,
   type CartDelivery,
   type CartLine,
 } from "@/lib/cart-store";
-import type { DeliveryRules, OccasionDetail, Tier } from "@/lib/catalog";
+import type { DeliveryRules, LineSize, OccasionDetail } from "@/lib/catalog";
+import {
+  customAmount,
+  DEFAULT_MAX_CUSTOM_OERE,
+  SIZE_NAME as TIER_NAME,
+} from "@/lib/sizes";
 import {
   addDays,
   danishToday,
@@ -31,11 +38,6 @@ import { kroner } from "@/lib/format";
 import { DELIVERY_AREA, type Shop } from "@/lib/shop";
 import styles from "./order-form.module.css";
 
-const TIER_NAME: Record<Tier, string> = {
-  lille: "Lille",
-  mellem: "Mellem",
-  stor: "Stor",
-};
 const MAX_CARD = 200;
 const MAX_WISH = 200;
 
@@ -61,8 +63,8 @@ export function OrderForm({
   rules: DeliveryRules | null;
   shop: Shop;
   /** The selected size, held by OccasionChoices so the photo follows it. */
-  tier: Tier;
-  onTierChange: (tier: Tier) => void;
+  tier: LineSize;
+  onTierChange: (tier: LineSize) => void;
 }) {
   const [fulfilment, setFulfilment] = useState<"delivery" | "pickup">(
     "delivery",
@@ -70,6 +72,7 @@ export function OrderForm({
   const [postcode, setPostcode] = useState("");
   const [check, setCheck] = useState<Postcode>({ state: "idle" });
   const [dates, setDates] = useState<string[] | null>(null);
+  const [fullDays, setFullDays] = useState<string[]>([]);
   const [date, setDate] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [slotsFor, setSlotsFor] = useState<{
@@ -92,7 +95,77 @@ export function OrderForm({
     null,
   );
 
-  const price = occasion.tiers.find((t) => t.tier === tier);
+  const router = useRouter();
+  // "Ret" from the cart opens this page with ?ret=1: the form starts from the
+  // cart's first bouquet and delivery, and saving replaces them (A3).
+  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("ret")) return;
+    const cart = getCart();
+    const line = cart.lines[0];
+    const d = cart.delivery;
+    if (!line || !d || line.slug !== occasion.slug) return;
+    /* eslint-disable react-hooks/set-state-in-effect -- one-time restore from the cart in the browser */
+    setEditing(true);
+    setTier(line.tier);
+    if (line.tier === "eget") setTyped(String(line.unitPriceOere / 100));
+    if (line.cardMessage) {
+      setCard(line.cardMessage);
+      setShowCard(true);
+    }
+    if (line.wish) {
+      setWish(line.wish);
+      setShowWish(true);
+    }
+    setFulfilment(d.fulfilment);
+    setDate(d.date);
+    if (d.fulfilment === "pickup") {
+      setSlot(d.pickupSlotHour);
+    } else {
+      setPostcode(d.postcode);
+      void lookUp(d.postcode);
+    }
+    /* eslint-enable react-hooks/set-state-in-effect */
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
+
+  // Text typed before the page has hydrated: Safari keeps it in the field
+  // but React never saw it, so the check never ran (found running the e2e
+  // suite in WebKit, hardening 10 Dec). Pick it up once, on arrival.
+  const postcodeField = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const typed = postcodeField.current?.value ?? "";
+    if (typed && typed !== postcode) void typePlace(typed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
+
+  /** After a control replaces itself, focus goes to what replaced it (A5). */
+  function focusSoon(id: string) {
+    requestAnimationFrame(() => document.getElementById(id)?.focus());
+  }
+
+  // "Eget beløb" (change custom-amount; UI a proposal until Felix's frame):
+  // at least Lille's price, at most the ceiling, whole kroner, starting at
+  // Mellem's price. The server checks the same bounds.
+  const lille = occasion.tiers.find((t) => t.tier === "lille");
+  const mellem = occasion.tiers.find((t) => t.tier === "mellem");
+  const minCustom = lille?.priceOere ?? 0;
+  const maxCustom = occasion.maxCustomAmountOere ?? DEFAULT_MAX_CUSTOM_OERE;
+  const [typed, setTyped] = useState(() =>
+    String((mellem?.priceOere ?? minCustom) / 100),
+  );
+  const [typedTouched, setTypedTouched] = useState(false);
+  const custom = customAmount(typed, minCustom, maxCustom);
+  const customError =
+    tier === "eget" && typedTouched && !custom?.ok
+      ? `Skriv et helt beløb fra ${kroner(minCustom)} til ${kroner(maxCustom)}`
+      : null;
+  const price =
+    tier === "eget"
+      ? custom?.ok
+        ? { priceOere: custom.oere, sizeText: "", placeholder: false }
+        : undefined
+      : occasion.tiers.find((t) => t.tier === tier);
 
   // Dates the shop can take, from the shared date rules on the server.
   useEffect(() => {
@@ -101,6 +174,25 @@ export function OrderForm({
       .then((body: { dates: string[] }) => setDates(body.dates))
       .catch(() => setDates([]));
   }, []);
+
+  // Delivery days already full for this order's bouquets, so the calendar
+  // never offers a day that checkout would refuse (agent walkthroughs
+  // 10 Dec, A2). A funeral bouquet anywhere in the order uses the funeral
+  // limit, so the cart's bouquets are sent too.
+  useEffect(() => {
+    if (fulfilment !== "delivery") return;
+    const slugs = [
+      ...new Set([occasion.slug, ...getCart().lines.map((l) => l.slug)]),
+    ].join(",");
+    let current = true;
+    fetch(`/api/delivery/full-days?slugs=${encodeURIComponent(slugs)}`)
+      .then((r) => (r.ok ? r.json() : { dates: [] }))
+      .then((body: { dates: string[] }) => current && setFullDays(body.dates))
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [fulfilment, occasion.slug]);
 
   // Pickup slots for the chosen day. They are kept with the day they belong
   // to, so a slower answer for an earlier day is never shown for a later one.
@@ -205,12 +297,21 @@ export function OrderForm({
     }
   }
 
+  // The days that can be chosen now: for delivery, without the full ones.
+  const open =
+    dates && fulfilment === "delivery"
+      ? dates.filter((d) => !fullDays.includes(d))
+      : dates;
+  if (date !== null && fulfilment === "delivery" && fullDays.includes(date)) {
+    setDate(null);
+  }
+
   const today = danishToday();
   const tomorrow = addDays(today, 1);
   const quick = [
     { date: today, label: "I dag" },
     { date: tomorrow, label: "I morgen" },
-  ].filter((q) => dates?.includes(q.date));
+  ].filter((q) => open?.includes(q.date));
   const otherChosen = date !== null && !quick.some((q) => q.date === date);
 
   // The calendar's note says which days can be chosen, from the settings
@@ -265,6 +366,11 @@ export function OrderForm({
       photo: photoFor(occasion.photos, tier) ?? undefined,
     };
     const d = delivery();
+    if (editing) {
+      replaceFirstLine(line, d);
+      router.push("/kurv");
+      return;
+    }
     if (addToCart(line, d) === "conflict") {
       pending.current = { line, delivery: d };
       confirmDialog.current?.showModal();
@@ -302,12 +408,62 @@ export function OrderForm({
               <span className={styles.choiceSub}>{kroner(t.priceOere)}</span>
             </button>
           ))}
+          {/* The fourth choice, in the same group so arrow keys and screen
+              readers treat it like the others (custom-amount D5). */}
+          {lille && rules?.customAmountEnabled !== false && (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={tier === "eget"}
+              className={`${styles.choice} ${styles.choiceWide}`}
+              onClick={() => {
+                setTier("eget");
+                focusSoon("eget-beloeb");
+              }}
+            >
+              <span className={styles.choiceMain}>
+                {TIER_NAME.eget}
+                {tier === "eget" && <CheckIcon size={18} />}
+              </span>
+              <span className={styles.choiceSub}>Fra {kroner(minCustom)}</span>
+            </button>
+          )}
         </div>
-        {price && (
-          <p className="muted">
-            {price.sizeText}
-            {price.placeholder && <em> · Eksempel</em>}
-          </p>
+        {tier === "eget" ? (
+          <div className={styles.field}>
+            <label htmlFor="eget-beloeb" className={styles.label}>
+              Beløb
+            </label>
+            <div className={styles.amount}>
+              <input
+                id="eget-beloeb"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={7}
+                value={typed}
+                aria-invalid={!!customError}
+                aria-describedby={customError ? "eget-beloeb-fejl" : undefined}
+                className={styles.input}
+                onChange={(e) => setTyped(e.target.value)}
+                onBlur={() => setTypedTouched(true)}
+              />
+            </div>
+            {/* The minimum is on the choice above ("Fra 300 kr."), so the
+                line under the field only speaks up when something is wrong
+                (Felix, 10 Dec: "kr." said twice). */}
+            {customError && (
+              <p id="eget-beloeb-fejl" className={styles.error}>
+                {customError}
+              </p>
+            )}
+          </div>
+        ) : (
+          price && (
+            <p className="muted">
+              {price.sizeText}
+              {price.placeholder && <em> · Eksempel</em>}
+            </p>
+          )
         )}
       </fieldset>
 
@@ -364,6 +520,7 @@ export function OrderForm({
             <div className={styles.combo}>
               <input
                 id="postnummer"
+                ref={postcodeField}
                 role="combobox"
                 aria-autocomplete="list"
                 aria-expanded={places.length > 0}
@@ -488,7 +645,7 @@ export function OrderForm({
               </div>
               {showAll && (
                 <DateCalendar
-                  dates={dates}
+                  dates={open!}
                   today={today}
                   selected={date}
                   note={calendarNote}
@@ -585,16 +742,23 @@ export function OrderForm({
             <button
               type="button"
               className={styles.more}
-              onClick={() => setShowCard(false)}
+              onClick={() => {
+                setShowCard(false);
+                focusSoon("tilfoej-kort");
+              }}
             >
               Fjern kortet
             </button>
           </div>
         ) : (
           <button
+            id="tilfoej-kort"
             type="button"
             className={styles.more}
-            onClick={() => setShowCard(true)}
+            onClick={() => {
+              setShowCard(true);
+              focusSoon("kort");
+            }}
           >
             + Tilføj et kort ({kroner(cardPrice)})
           </button>
@@ -622,16 +786,23 @@ export function OrderForm({
             <button
               type="button"
               className={styles.more}
-              onClick={() => setShowWish(false)}
+              onClick={() => {
+                setShowWish(false);
+                focusSoon("tilfoej-oenske");
+              }}
             >
               Fjern ønsket
             </button>
           </div>
         ) : (
           <button
+            id="tilfoej-oenske"
             type="button"
             className={styles.more}
-            onClick={() => setShowWish(true)}
+            onClick={() => {
+              setShowWish(true);
+              focusSoon("oenske");
+            }}
           >
             + Ønsker til buketten
           </button>
@@ -656,7 +827,7 @@ export function OrderForm({
           disabled={!ready}
           onClick={add}
         >
-          Læg i kurven
+          {editing ? "Gem ændringen" : "Læg i kurven"}
         </button>
         {!ready && (
           <p className="muted" aria-live="polite">

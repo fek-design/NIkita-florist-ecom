@@ -4,6 +4,8 @@ import { getDeliveryRules } from "@/lib/catalog";
 import { weekdaysInWords } from "@/lib/dates";
 import { kroner } from "@/lib/format";
 import { helpQuestions } from "@/lib/help";
+import { JsonLd } from "@/components/json-ld";
+import { faqData } from "@/lib/structured-data";
 import { openingHoursInWords } from "@/lib/opening-hours";
 import { DELIVERY_AREA, phoneHref, shopAddress } from "@/lib/shop";
 import { getShop } from "@/lib/shop-server";
@@ -13,6 +15,7 @@ export const metadata: Metadata = {
   title: "Hjælp · Nikita Nielsen",
   description:
     "Svar på det, kunder spørger mest om: levering, priser, betaling, fortrydelse og reklamation hos Nikita Nielsen i Tuse.",
+  alternates: { canonical: "/hjaelp" },
 };
 
 const PENDING = "(følger)";
@@ -33,6 +36,7 @@ export default async function HelpPage() {
   });
   return (
     <div className={styles.page}>
+      <JsonLd data={faqData(questions)} />
       <h1>Hjælp</h1>
       <HelpList
         questions={questions}

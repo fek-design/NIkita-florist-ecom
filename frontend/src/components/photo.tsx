@@ -23,7 +23,7 @@ export function Photo({
   priority = false,
   pending = false,
 }: {
-  photo: { url: string; alt: string } | null;
+  photo: { url: string; alt: string; position?: string } | null;
   /** Width / height, e.g. 4 / 5. */
   ratio: number;
   sizes: string;
@@ -48,6 +48,9 @@ export function Photo({
           sizes={sizes}
           priority={priority}
           className={styles.image}
+          style={
+            photo.position ? { objectPosition: photo.position } : undefined
+          }
           onLoad={() => setLoadedUrl(photo.url)}
           onError={() => setLoadedUrl(photo.url)}
         />

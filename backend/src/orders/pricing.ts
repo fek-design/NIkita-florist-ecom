@@ -1,6 +1,9 @@
 // Prices for an order, calculated only on the server (spec orders: "Prices
 // come from the server"). The browser sends what it wants, never what it
-// costs; any amount it sends is ignored because the request type has none.
+// costs. The one exception is a bounded one (change custom-amount): for
+// "Eget beløb" the buyer names the amount, and it is accepted only in whole
+// kroner, at least the occasion's Lille price and at most the ceiling. For
+// Lille, Mellem and Stor any amount sent is ignored.
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "../catalog/queries.js";
 import {
@@ -8,6 +11,7 @@ import {
   occasions,
   occasionTiers,
   shopSettings,
+  type LineSize,
   type Tier,
 } from "../db/schema.js";
 
@@ -15,10 +19,28 @@ export const MAX_QUANTITY = 10;
 export const MAX_LINES = 20;
 export const MAX_CARD_MESSAGE = 200;
 export const MAX_WISH = 200;
+/**
+ * The highest "Eget beløb": guards against an extra zero, and keeps an
+ * unusual order a phone call (custom-amount design 3; Felix may change it).
+ */
+export const MAX_CUSTOM_AMOUNT_OERE = 500_000;
+
+/** Whether a custom amount is allowed for an occasion whose Lille costs `lille`. */
+export function customAmountOk(amountOere: unknown, lille: number): boolean {
+  return (
+    typeof amountOere === "number" &&
+    Number.isInteger(amountOere) &&
+    amountOere % 100 === 0 &&
+    amountOere >= lille &&
+    amountOere <= MAX_CUSTOM_AMOUNT_OERE
+  );
+}
 
 export type OrderItemRequest = {
   occasionId: number;
-  tier: Tier;
+  tier: LineSize;
+  /** Only for "eget": the amount the buyer chose, in øre. */
+  amountOere?: number;
   quantity: number;
   cardMessage?: string;
   /** Wishes for the bouquet (occasion-page-choices); not priced. */
@@ -48,13 +70,15 @@ export type PricingCatalog = {
   /** Postcodes in the delivery zone (only those asked about are needed). */
   zone: Set<string>;
   pickupEnabled: boolean;
+  /** "Eget beløb" allowed; the till sets it true whatever the shop says. */
+  customAmountEnabled: boolean;
 };
 
 export type PricedLine = {
   lineNo: number;
   occasionId: number;
   occasionName: string;
-  tier: Tier;
+  tier: LineSize;
   quantity: number;
   unitPriceOere: number;
   cardMessage: string;
@@ -71,6 +95,8 @@ export type PricingProblem =
   | { code: "unknown_occasion"; line: number }
   | { code: "sold_out"; line: number }
   | { code: "unknown_tier"; line: number }
+  | { code: "custom_amount_out_of_range"; line: number }
+  | { code: "custom_amount_off"; line: number }
   | { code: "card_message_too_long"; line: number }
   | { code: "wish_too_long"; line: number }
   | { code: "postcode_missing" }
@@ -124,7 +150,25 @@ export function priceOrder(
       problems.push({ code: "sold_out", line });
       return;
     }
-    const price = occasion.prices[item.tier];
+    let price: number | undefined;
+    if (item.tier === "eget") {
+      if (!catalog.customAmountEnabled) {
+        problems.push({ code: "custom_amount_off", line });
+        return;
+      }
+      const lille = occasion.prices.lille;
+      if (lille === undefined) {
+        problems.push({ code: "unknown_tier", line });
+        return;
+      }
+      if (!customAmountOk(item.amountOere, lille)) {
+        problems.push({ code: "custom_amount_out_of_range", line });
+        return;
+      }
+      price = item.amountOere;
+    } else {
+      price = occasion.prices[item.tier as Tier];
+    }
     if (price === undefined) {
       problems.push({ code: "unknown_tier", line });
       return;
@@ -182,6 +226,7 @@ export async function loadPricingCatalog(
       fee: shopSettings.deliveryFeeOere,
       card: shopSettings.cardPriceOere,
       pickup: shopSettings.pickupEnabled,
+      customAmount: shopSettings.customAmountEnabled,
     })
     .from(shopSettings);
   if (!settings) return null;
@@ -233,5 +278,6 @@ export async function loadPricingCatalog(
     cardPriceOere: settings.card,
     zone,
     pickupEnabled: settings.pickup,
+    customAmountEnabled: settings.customAmount,
   };
 }

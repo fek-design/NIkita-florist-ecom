@@ -9,7 +9,7 @@
 import { useState, type ReactNode } from "react";
 import { OrderForm } from "@/components/order-form";
 import { Photo } from "@/components/photo";
-import type { DeliveryRules, OccasionDetail, Tier } from "@/lib/catalog";
+import type { DeliveryRules, LineSize, OccasionDetail } from "@/lib/catalog";
 import { photoFor } from "@/lib/photo-for";
 import type { Shop } from "@/lib/shop";
 
@@ -31,7 +31,7 @@ export function OccasionChoices({
   choicesClassName: string;
   children: ReactNode;
 }) {
-  const [tier, setTier] = useState<Tier>("mellem");
+  const [tier, setTier] = useState<LineSize>("mellem");
   return (
     <>
       <div className={photoClassName}>

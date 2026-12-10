@@ -26,12 +26,12 @@ describe("heroPhoto (photo-direction D7)", () => {
 });
 
 describe("standInFor", () => {
-  it("gives a stock stand-in locally and on previews", () => {
+  it("gives the stand-in bouquet locally and on previews", () => {
     expect(standInFor("tak", undefined)?.url).toMatch(/^\/stand-ins\//);
     expect(standInFor("tak", "preview")?.url).toMatch(/^\/stand-ins\//);
   });
 
-  it("never gives a stock stand-in in production", () => {
+  it("never gives a stand-in in production", () => {
     expect(standInFor("tak", "production")).toBeNull();
     expect(standInFor("jul-og-advent", "production")).toBeNull();
   });

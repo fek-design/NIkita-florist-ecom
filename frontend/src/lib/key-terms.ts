@@ -12,3 +12,7 @@ export const KEY_TERMS = {
 
 /** The date the current terms and privacy policy apply from. */
 export const LEGAL_DATE = "5. december 2026";
+
+/** The privacy policy's own date: 10 Dec added IP addresses, unpaid
+ *  checkouts and backups (hardening). Earlier versions are in git. */
+export const PRIVACY_DATE = "10. december 2026";
