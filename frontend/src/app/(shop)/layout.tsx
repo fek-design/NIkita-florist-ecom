@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { RouteFocus } from "@/components/route-focus";
 import { SiteHeader } from "@/components/site-header";
@@ -13,7 +14,11 @@ export default function ShopLayout({ children }: LayoutProps<"/">) {
       <main id="indhold" tabIndex={-1}>
         {children}
       </main>
-      <RouteFocus />
+      {/* usePathname suspends on pages whose slug is only known at request
+          time (cacheComponents); it renders nothing, so no fallback. */}
+      <Suspense>
+        <RouteFocus />
+      </Suspense>
       <SiteFooter />
     </>
   );
