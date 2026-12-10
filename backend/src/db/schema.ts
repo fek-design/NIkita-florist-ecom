@@ -32,6 +32,18 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({
 /** Postgres orders enum values as declared, so lille < mellem < stor. */
 export const tier = pgEnum("tier", ["lille", "mellem", "stor"]);
 
+/**
+ * An order line's size: one of the tiers, or "eget", an amount the buyer
+ * chose (change custom-amount). Only order lines use it; an occasion never
+ * has an "eget" price row.
+ */
+export const lineSize = pgEnum("line_size", [
+  "lille",
+  "mellem",
+  "stor",
+  "eget",
+]);
+
 /** main: the product shot, one per size; scale: shows the size; detail: a
  * close-up (P6); hero: the bouquet's own front-page photo (photo-direction). */
 export const photoRole = pgEnum("photo_role", [
@@ -211,6 +223,7 @@ export const shopSettings = pgTable(
 
 export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 export type Tier = (typeof tier.enumValues)[number];
+export type LineSize = (typeof lineSize.enumValues)[number];
 export type PhotoRole = (typeof photoRole.enumValues)[number];
 
 // ---------------------------------------------------------------------------
@@ -344,7 +357,8 @@ export const orderLines = pgTable(
       .references(() => occasions.id, { onDelete: "restrict" }),
     /** The name at the time of ordering, so old orders read correctly. */
     occasionName: text().notNull(),
-    tier: tier().notNull(),
+    /** Lille, Mellem, Stor, or "eget" with the buyer's own amount as the price. */
+    tier: lineSize().notNull(),
     quantity: smallint().notNull(),
     unitPriceOere: integer().notNull(),
     cardMessage: text().notNull().default(""),

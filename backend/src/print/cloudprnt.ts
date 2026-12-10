@@ -13,6 +13,7 @@ import { loadOrders, slipContent } from "../email/order-emails.js";
 import { sameHash, sha256 } from "../admin/secrets.js";
 import { morningImage, slipImage } from "./slip-image.js";
 import { ordersOn } from "../admin/orders.js";
+import { sizeText } from "../lib/sizes.js";
 import { danishLongDate } from "../email/order-emails.js";
 
 /** A job handed out but not confirmed within this is offered again. */
@@ -200,7 +201,6 @@ export function registerCloudPrntRoutes(
   );
 }
 
-const TIER_NAME = { lille: "Lille", mellem: "Mellem", stor: "Stor" } as const;
 
 /** P2's short words for "if nobody is home". */
 function notHomeShort(order: {
@@ -225,7 +225,7 @@ export async function morningSheet(
     d.lines
       .map(
         (l) =>
-          `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.name} · ${TIER_NAME[l.tier]}`,
+          `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.name} · ${sizeText(l.tier, l.unitPriceOere)}`,
       )
       .join(", ");
   const deliveries = day

@@ -11,13 +11,13 @@ import {
   orders,
 } from "../db/schema.js";
 import { KEY_TERMS } from "../legal/key-terms.js";
+import { SIZE_NAME, sizeText } from "../lib/sizes.js";
 import { formatKroner } from "../lib/money.js";
 import { getShopDetails, shopAddress } from "../shop/details.js";
 
 export type Mail = { to: string; subject: string; html: string; text: string };
 export type Mailer = { send: (mail: Mail) => Promise<void> };
 
-const TIER = { lille: "Lille", mellem: "Mellem", stor: "Stor" } as const;
 const NOT_HOME = {
   door: "Stil den ved døren",
   neighbour: "Aflever hos en nabo",
@@ -99,7 +99,7 @@ export function confirmationEmail(
   ].join(" · ");
   const subject = `Tak for din bestilling, ordre ${order.number}`;
   const lineText = lines.flatMap((l) => [
-    `${l.quantity} × ${l.occasionName} · ${TIER[l.tier]}: ${formatKroner(l.unitPriceOere * l.quantity)}`,
+    `${l.quantity} × ${l.occasionName} · ${SIZE_NAME[l.tier]}: ${formatKroner(l.unitPriceOere * l.quantity)}`,
     ...(l.cardPriceOere > 0
       ? [`Kort: ${formatKroner(l.cardPriceOere * l.quantity)}`]
       : []),
@@ -175,7 +175,7 @@ export function pickupReminderEmail(data: OrderForEmail): Mail {
   const first = order.buyerName.trim().split(/\s+/)[0] ?? "";
   const names = lines.map(
     (l) =>
-      `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.occasionName} · ${TIER[l.tier]}`,
+      `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.occasionName} · ${SIZE_NAME[l.tier]}`,
   );
   const several = names.length > 1 || (lines[0]?.quantity ?? 1) > 1;
   const what = several
@@ -229,7 +229,7 @@ export function slipContent(data: OrderForEmail) {
         ? `SENEST KL. ${order.latestTime.slice(0, 5)}`
         : "I LØBET AF DAGEN";
   const bouquets = lines.map((l) => ({
-    name: `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.occasionName} · ${TIER[l.tier]}`.toUpperCase(),
+    name: `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.occasionName} · ${sizeText(l.tier, l.unitPriceOere)}`.toUpperCase(),
     wish: l.wish,
     card: l.cardMessage,
   }));

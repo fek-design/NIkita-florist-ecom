@@ -51,6 +51,7 @@ export async function ordersOn(db: Db, from: string, to: string) {
             orderId: orderLines.orderId,
             name: orderLines.occasionName,
             tier: orderLines.tier,
+            unitPriceOere: orderLines.unitPriceOere,
             quantity: orderLines.quantity,
             cardMessage: orderLines.cardMessage,
             wish: orderLines.wish,

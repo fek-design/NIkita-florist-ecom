@@ -26,7 +26,9 @@ export type CheckoutBody = {
   items: {
     /** The occasion's public name in addresses; internal ids stay internal. */
     slug: string;
-    tier: "lille" | "mellem" | "stor";
+    tier: "lille" | "mellem" | "stor" | "eget";
+    /** Only with "eget" (custom-amount): the buyer's amount in øre. */
+    amountOere?: number;
     quantity: number;
     cardMessage?: string;
     wish?: string;
@@ -73,7 +75,8 @@ const bodySchema = {
             pattern: "^[a-z0-9]+(-[a-z0-9]+)*$",
             maxLength: 80,
           },
-          tier: { enum: ["lille", "mellem", "stor"] },
+          tier: { enum: ["lille", "mellem", "stor", "eget"] },
+          amountOere: { type: "integer" },
           quantity: { type: "integer" },
           cardMessage: { type: "string", maxLength: 400 },
           wish: { type: "string", maxLength: 400 },
@@ -194,6 +197,7 @@ export function registerCheckoutRoutes(
         items: body.items.map((item) => ({
           occasionId: idBySlug.get(item.slug) ?? 0,
           tier: item.tier,
+          amountOere: item.amountOere,
           quantity: item.quantity,
           cardMessage: item.cardMessage,
           wish: item.wish,

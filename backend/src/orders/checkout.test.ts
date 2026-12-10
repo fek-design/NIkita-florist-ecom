@@ -113,6 +113,39 @@ describe("POST /checkout", () => {
     });
   });
 
+  it("takes a custom amount within bounds", async () => {
+    const res = await post(
+      delivery({
+        items: [
+          { slug: "bisaettelse", tier: "eget", amountOere: 42500, quantity: 1 },
+        ],
+      }),
+    );
+    expect(res.statusCode).toBe(201);
+    const [line] = await db.select().from(orderLines);
+    expect(line).toMatchObject({ tier: "eget", unitPriceOere: 42500 });
+    const [order] = await db.select().from(orders);
+    expect(order!.totalOere).toBe(50500);
+    // Stripe's line reads "Bisættelse · Eget beløb" (SIZE_NAME, sizes.test).
+    expect(sessions[0]!.lines[0]).toMatchObject({
+      tier: "eget",
+      unitPriceOere: 42500,
+    });
+  });
+
+  it("refuses a custom amount below Lille's price", async () => {
+    const res = await post(
+      delivery({
+        items: [
+          { slug: "bisaettelse", tier: "eget", amountOere: 25000, quantity: 1 },
+        ],
+      }),
+    );
+    expect(res.statusCode).toBe(422);
+    expect(codes(res)).toContain("custom_amount_out_of_range");
+    expect(await db.select().from(orders)).toEqual([]);
+  });
+
   it("ignores amounts sent by the browser", async () => {
     // Unknown fields are dropped before the handler sees them; the price
     // comes from the catalogue only.

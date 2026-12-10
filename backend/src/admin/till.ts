@@ -9,18 +9,25 @@ import {
   occasionTiers,
   occasions,
   shopSettings,
+  type LineSize,
   type Tier,
 } from "../db/schema.js";
 import { danishDate, danishHour } from "../lib/danish-time.js";
 import { placeOrder } from "../orders/capacity.js";
 import { getPickupSlots } from "../orders/pickup-slots.js";
-import { loadPricingCatalog, priceOrder } from "../orders/pricing.js";
+import {
+  loadPricingCatalog,
+  MAX_CUSTOM_AMOUNT_OERE,
+  priceOrder,
+} from "../orders/pricing.js";
 import { requireOwner, type AuthOptions } from "./auth.js";
 
 type TillBody = {
   type: "shop" | "phone";
   occasionId: number;
-  tier: Tier;
+  tier: LineSize;
+  /** Only with "eget" (custom-amount): the amount in øre. */
+  amountOere?: number;
   quantity?: number;
   cardMessage?: string;
   wish?: string;
@@ -90,6 +97,7 @@ export function registerTillRoutes(
       return reply.header("Cache-Control", "no-store").send({
         occasions: [...byId.values()],
         cardPriceOere: settings?.card ?? 0,
+        maxCustomAmountOere: MAX_CUSTOM_AMOUNT_OERE,
       });
     },
   );
@@ -106,7 +114,8 @@ export function registerTillRoutes(
           properties: {
             type: { enum: ["shop", "phone"] },
             occasionId: { type: "integer", minimum: 1 },
-            tier: { enum: ["lille", "mellem", "stor"] },
+            tier: { enum: ["lille", "mellem", "stor", "eget"] },
+            amountOere: { type: "integer" },
             quantity: { type: "integer", minimum: 1, maximum: 10 },
             cardMessage: { type: "string", maxLength: 400 },
             wish: { type: "string", maxLength: 400 },
@@ -126,6 +135,7 @@ export function registerTillRoutes(
       const item = {
         occasionId: body.occasionId,
         tier: body.tier,
+        amountOere: body.amountOere,
         quantity: body.quantity ?? 1,
         // A counter sale has no card or wish to make: it is handed over.
         cardMessage: phone ? (body.cardMessage ?? "").trim() : "",
