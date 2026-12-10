@@ -123,6 +123,7 @@ const deliveryRules = {
     "deliveryWeekdays",
     "closedDates",
     "pickupEnabled",
+    "customAmountEnabled",
     "cardPriceOere",
     "openingHours",
     "placeholder",
@@ -141,6 +142,7 @@ const deliveryRules = {
       },
     },
     pickupEnabled: { type: "boolean" },
+    customAmountEnabled: { type: "boolean" },
     cardPriceOere: { type: "integer" },
     openingHours: {
       type: "object",

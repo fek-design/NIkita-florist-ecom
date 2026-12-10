@@ -64,7 +64,12 @@ Deviations from the decisions above, and why:
 - **The till has no "kr." suffix** on the field: the till's inputs have none elsewhere, and the hint "Mindst 250 kr." says the unit.
 - **The order confirmation page** shows "Eget beløb 425 kr.", because "Eget beløb" alone does not say what was bought.
 
+- **Felix, 10 Dec (after the build):** ceiling 5.000 kr. kept; label "Eget beløb" kept; a switch "Eget beløb i shoppen" on the Levering page (`shop_settings.custom_amount_enabled`, migration 0021, on by default), for the webshop only: checkout refuses `eget` with `custom_amount_off` when it is off, the till ignores it. The hint "Mindst X" under the field is removed (the choice says "Fra X"); the shop's label is "Beløb".
+
 ## Open Questions
+
+(Answered 10 Dec, see "As built": the ceiling, the switch, the label. Felix's frame is still open.)
+
 
 - The ceiling: 5.000 kr., or another value?
 - Should Nikita be able to turn the custom amount off, shop-wide or per occasion? The lo-fi had a shop-wide switch. Default: always on.

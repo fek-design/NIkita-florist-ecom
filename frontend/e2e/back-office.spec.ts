@@ -187,6 +187,30 @@ test.describe("signed in", () => {
     ).toBeVisible();
   });
 
+  test("Eget beløb can be switched off for the webshop", async ({ page }) => {
+    const toggle = async (on: boolean) => {
+      await page.goto("/vaerksted/levering");
+      const sw = page.getByRole("switch", { name: "Eget beløb i shoppen" });
+      if ((await sw.getAttribute("aria-checked")) !== String(on)) {
+        await sw.click();
+      }
+      await page.getByRole("button", { name: "Gem" }).click();
+      await expect(page.getByText(/^Gemt/)).toBeVisible();
+    };
+    try {
+      await toggle(false);
+      await page.goto("/anledning/bisaettelse");
+      await expect(page.getByRole("radio", { name: /Mellem/ })).toBeVisible();
+      await expect(page.getByRole("radio", { name: /Eget beløb/ })).toHaveCount(
+        0,
+      );
+    } finally {
+      await toggle(true);
+    }
+    await page.goto("/anledning/bisaettelse");
+    await expect(page.getByRole("radio", { name: /Eget beløb/ })).toBeVisible();
+  });
+
   test("sold out with one tap reaches the occasion page", async ({ page }) => {
     await page.goto("/vaerksted/anledninger");
     const toggle = page.getByRole("switch", { name: "Tak udsolgt" });

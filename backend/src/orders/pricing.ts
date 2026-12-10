@@ -70,6 +70,8 @@ export type PricingCatalog = {
   /** Postcodes in the delivery zone (only those asked about are needed). */
   zone: Set<string>;
   pickupEnabled: boolean;
+  /** "Eget beløb" allowed; the till sets it true whatever the shop says. */
+  customAmountEnabled: boolean;
 };
 
 export type PricedLine = {
@@ -94,6 +96,7 @@ export type PricingProblem =
   | { code: "sold_out"; line: number }
   | { code: "unknown_tier"; line: number }
   | { code: "custom_amount_out_of_range"; line: number }
+  | { code: "custom_amount_off"; line: number }
   | { code: "card_message_too_long"; line: number }
   | { code: "wish_too_long"; line: number }
   | { code: "postcode_missing" }
@@ -149,6 +152,10 @@ export function priceOrder(
     }
     let price: number | undefined;
     if (item.tier === "eget") {
+      if (!catalog.customAmountEnabled) {
+        problems.push({ code: "custom_amount_off", line });
+        return;
+      }
       const lille = occasion.prices.lille;
       if (lille === undefined) {
         problems.push({ code: "unknown_tier", line });
@@ -219,6 +226,7 @@ export async function loadPricingCatalog(
       fee: shopSettings.deliveryFeeOere,
       card: shopSettings.cardPriceOere,
       pickup: shopSettings.pickupEnabled,
+      customAmount: shopSettings.customAmountEnabled,
     })
     .from(shopSettings);
   if (!settings) return null;
@@ -270,5 +278,6 @@ export async function loadPricingCatalog(
     cardPriceOere: settings.card,
     zone,
     pickupEnabled: settings.pickup,
+    customAmountEnabled: settings.customAmount,
   };
 }

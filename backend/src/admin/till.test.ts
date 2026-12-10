@@ -118,6 +118,12 @@ describe("a phone order", () => {
     ]);
   });
 
+  it("keeps the custom amount when the webshop's switch is off", async () => {
+    await db.update(shopSettings).set({ customAmountEnabled: false });
+    const res = await phone({ tier: "eget", amountOere: 42500 });
+    expect(res.statusCode).toBe(201);
+  });
+
   it("can be marked as already paid (MobilePay)", async () => {
     const res = await phone({ paid: true });
     const [order] = await db

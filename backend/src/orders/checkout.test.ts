@@ -146,6 +146,20 @@ describe("POST /checkout", () => {
     expect(await db.select().from(orders)).toEqual([]);
   });
 
+  it("refuses a custom amount when Nikita has switched it off", async () => {
+    await db.update(shopSettings).set({ customAmountEnabled: false });
+    const res = await post(
+      delivery({
+        items: [
+          { slug: "bisaettelse", tier: "eget", amountOere: 42500, quantity: 1 },
+        ],
+      }),
+    );
+    expect(res.statusCode).toBe(422);
+    expect(codes(res)).toContain("custom_amount_off");
+    expect(await db.select().from(orders)).toEqual([]);
+  });
+
   it("ignores amounts sent by the browser", async () => {
     // Unknown fields are dropped before the handler sees them; the price
     // comes from the catalogue only.

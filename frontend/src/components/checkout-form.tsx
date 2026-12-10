@@ -263,6 +263,10 @@ function Checkout({ cancelled }: { cancelled: boolean }) {
       setGeneral(
         "Dagen kan desværre ikke længere vælges. Vælg en anden dag i kurven.",
       );
+    } else if (codes.includes("custom_amount_off")) {
+      setGeneral(
+        "Eget beløb kan ikke vælges lige nu. Vælg Lille, Mellem eller Stor i kurven, og prøv igen.",
+      );
     } else if (codes.includes("custom_amount_out_of_range")) {
       setGeneral(
         "Et beløb i kurven kan ikke bestilles. Ret det i kurven, og prøv igen.",

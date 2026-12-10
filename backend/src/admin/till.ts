@@ -144,7 +144,11 @@ export function registerTillRoutes(
       const pricingRequest = { items: [item], fulfilment: "pickup" as const };
       const catalog = await loadPricingCatalog(db(), pricingRequest);
       if (!catalog) return reply.code(503).send({ error: "no settings" });
-      const priced = priceOrder(pricingRequest, catalog);
+      // The shop-wide switch is for the webshop; Nikita decides at the till.
+      const priced = priceOrder(pricingRequest, {
+        ...catalog,
+        customAmountEnabled: true,
+      });
       if (!priced.ok)
         return reply.code(400).send({ problems: priced.problems });
 

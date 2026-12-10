@@ -50,6 +50,7 @@ const catalog: PricingCatalog = {
   cardPriceOere: 2000,
   zone: new Set(["4300"]),
   pickupEnabled: true,
+  customAmountEnabled: true,
 };
 
 const delivery = (
@@ -78,6 +79,24 @@ describe("custom amount (Eget beløb)", () => {
       unitPriceOere: 42500,
     });
     expect(r.ok && r.totalOere).toBe(50500);
+  });
+
+  it("is refused when Nikita has switched it off for the webshop", () => {
+    const off = priceOrder(
+      delivery([
+        {
+          occasionId: 1,
+          tier: "eget",
+          amountOere: 42500,
+          quantity: 1,
+        } as PricingRequest["items"][number],
+      ]),
+      { ...catalog, customAmountEnabled: false },
+    );
+    expect(off).toEqual({
+      ok: false,
+      problems: [{ code: "custom_amount_off", line: 1 }],
+    });
   });
 
   it("accepts exactly Lille's price and exactly the ceiling", () => {

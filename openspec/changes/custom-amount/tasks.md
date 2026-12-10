@@ -31,6 +31,11 @@
 - [x] 5.1 The fourth choice on the till with the same bounds; saved orders show "Eget beløb"
 - [x] 5.2 e2e or route test: a phone order with a custom amount prints its slip
 
+## 5b. Felix's review, 10 Dec
+
+- [x] 5b.1 Switch "Eget beløb i shoppen" on the Levering page (webshop only), migration 0021, tests
+- [x] 5b.2 Remove the repeated minimum under the field; label "Beløb" in the shop
+
 ## 6. Close
 
 - [x] 6.1 Process note `docs/process/YYYY-MM-DD-custom-amount.md`, linked from design.md

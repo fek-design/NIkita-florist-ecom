@@ -209,6 +209,8 @@ export type DeliveryRules = {
   deliveryWeekdays: number[];
   closedDates: { date: string; reason: string }[];
   pickupEnabled: boolean;
+  /** "Eget beløb" offered in the webshop (change custom-amount). */
+  customAmountEnabled: boolean;
   /** Price of a card per bouquet, shown before adding (P3). */
   cardPriceOere: number;
   openingHours: Partial<Record<schema.Weekday, [string, string]>>;
@@ -236,6 +238,7 @@ export async function getDeliveryRules(
     deliveryWeekdays: [...settings.deliveryWeekdays].sort((a, b) => a - b),
     closedDates: closed,
     pickupEnabled: settings.pickupEnabled,
+    customAmountEnabled: settings.customAmountEnabled,
     cardPriceOere: settings.cardPriceOere,
     openingHours: settings.openingHours,
     placeholder: settings.isPlaceholder,

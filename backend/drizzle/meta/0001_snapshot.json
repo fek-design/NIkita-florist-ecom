@@ -127,12 +127,8 @@
           "name": "occasion_photos_occasion_id_occasions_id_fk",
           "tableFrom": "occasion_photos",
           "tableTo": "occasions",
-          "columnsFrom": [
-            "occasion_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["occasion_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -186,12 +182,8 @@
           "name": "occasion_tiers_occasion_id_occasions_id_fk",
           "tableFrom": "occasion_tiers",
           "tableTo": "occasions",
-          "columnsFrom": [
-            "occasion_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["occasion_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -199,10 +191,7 @@
       "compositePrimaryKeys": {
         "occasion_tiers_occasion_id_tier_pk": {
           "name": "occasion_tiers_occasion_id_tier_pk",
-          "columns": [
-            "occasion_id",
-            "tier"
-          ]
+          "columns": ["occasion_id", "tier"]
         }
       },
       "uniqueConstraints": {},
@@ -312,9 +301,7 @@
         "occasions_slug_unique": {
           "name": "occasions_slug_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         }
       },
       "policies": {},
@@ -424,20 +411,12 @@
     "public.photo_role": {
       "name": "photo_role",
       "schema": "public",
-      "values": [
-        "main",
-        "scale",
-        "detail"
-      ]
+      "values": ["main", "scale", "detail"]
     },
     "public.tier": {
       "name": "tier",
       "schema": "public",
-      "values": [
-        "lille",
-        "mellem",
-        "stor"
-      ]
+      "values": ["lille", "mellem", "stor"]
     }
   },
   "schemas": {},

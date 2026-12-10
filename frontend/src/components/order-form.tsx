@@ -410,7 +410,7 @@ export function OrderForm({
           ))}
           {/* The fourth choice, in the same group so arrow keys and screen
               readers treat it like the others (custom-amount D5). */}
-          {lille && (
+          {lille && rules?.customAmountEnabled !== false && (
             <button
               type="button"
               role="radio"
@@ -432,7 +432,7 @@ export function OrderForm({
         {tier === "eget" ? (
           <div className={styles.field}>
             <label htmlFor="eget-beloeb" className={styles.label}>
-              Beløb i kroner
+              Beløb
             </label>
             <div className={styles.amount}>
               <input
@@ -442,19 +442,21 @@ export function OrderForm({
                 maxLength={7}
                 value={typed}
                 aria-invalid={!!customError}
-                aria-describedby="eget-beloeb-hint"
+                aria-describedby={customError ? "eget-beloeb-fejl" : undefined}
                 className={styles.input}
                 onChange={(e) => setTyped(e.target.value)}
                 onBlur={() => setTypedTouched(true)}
               />
               <span aria-hidden="true">kr.</span>
             </div>
-            <p
-              id="eget-beloeb-hint"
-              className={customError ? styles.error : "muted"}
-            >
-              {customError ?? `Mindst ${kroner(minCustom)}`}
-            </p>
+            {/* The minimum is on the choice above ("Fra 300 kr."), so the
+                line under the field only speaks up when something is wrong
+                (Felix, 10 Dec: "kr." said twice). */}
+            {customError && (
+              <p id="eget-beloeb-fejl" className={styles.error}>
+                {customError}
+              </p>
+            )}
           </div>
         ) : (
           price && (

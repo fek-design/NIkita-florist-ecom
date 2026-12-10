@@ -43,3 +43,11 @@ Let a buyer, and Nikita at the till, choose an amount instead of a size: the way
 - Felix: the frame (task 1.1), the ceiling, the label, an on/off switch for Nikita.
 - The slip on paper (80 mm and A4) with a long occasion name: checked as text in tests, not printed.
 - The usability task with a budget goes into the kit once `docs/usability-test-kit` and this branch are both merged.
+
+## Second round, the same evening (Felix's review)
+
+Felix: "it doesn't make sense that it says custom amount and then the input field and then under the input field it says kr. again, i think 5000 is alright, eget beløb not the second option, yes it should be toggleable."
+
+- The "Mindst 300 kr." line under the field repeated the choice's "Fra 300 kr.", and the label "Beløb i kroner" repeated the "kr." after the field. Removed the line (an error still shows there) and shortened the shop's label to "Beløb". I read "under the input field it says kr." as the hint line; the label change covers the other reading.
+- The switch: `custom_amount_enabled` on the settings row (migration 0021), a `Switch` row on the Levering page in the pattern of "Levering samme dag". Webshop only: the pricing gets the flag from the settings, and the till overrides it to true. Rejected: a switch per occasion (nobody asked; one more control per occasion), and switching the till too (Nikita is the one typing there).
+- Checks: backend 278 tests (new: pricing refuses `custom_amount_off`, checkout refuses when off, till sells when off); e2e: switch off in the back office, the shop shows no "Eget beløb", switch on, it is back.

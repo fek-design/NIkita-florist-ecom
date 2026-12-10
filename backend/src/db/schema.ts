@@ -196,6 +196,9 @@ export const shopSettings = pgTable(
     /** Last poll from the Star printer: "connected" means within 5 minutes. */
     printerSeenAt: timestamp({ withTimezone: true }),
     pickupEnabled: boolean().notNull().default(true),
+    /** "Kunden må skrive eget beløb" in the webshop (change custom-amount);
+     * the till always offers it. */
+    customAmountEnabled: boolean().notNull().default(true),
     /** Price of a card with a bouquet (the owner, 27 Nov: 20 kr.). */
     cardPriceOere: integer().notNull().default(2000),
     /** Shown only, e.g. {"mon": ["10:00", "17:30"]}; days left out are closed. */

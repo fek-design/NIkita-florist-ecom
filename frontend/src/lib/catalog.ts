@@ -126,6 +126,8 @@ export type DeliveryRules = {
   nextDayCutoff: string | null;
   deliveryWeekdays: number[];
   pickupEnabled: boolean;
+  /** "Eget beløb" offered in the webshop (Nikita's switch, custom-amount). */
+  customAmountEnabled: boolean;
   /** Price of a card per bouquet (the owner: 20 kr.). */
   cardPriceOere: number;
   /** Per weekday ("mon"…"sun"): [opens, closes] as "HH:MM"; closed days absent. */

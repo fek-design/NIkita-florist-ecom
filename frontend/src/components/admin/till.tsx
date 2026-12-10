@@ -495,16 +495,15 @@ export function Till({ data, today }: { data: TillData; today: string }) {
               maxLength={7}
               value={typed}
               aria-invalid={!!customError}
-              aria-describedby="eget-beloeb-hint"
+              aria-describedby={customError ? "eget-beloeb-fejl" : undefined}
               onChange={(e) => setTyped(e.target.value)}
               onBlur={() => setTypedTouched(true)}
             />
-            <p
-              id="eget-beloeb-hint"
-              className={customError ? styles.error : styles.hint}
-            >
-              {customError ?? `Mindst ${kroner(minCustom)}`}
-            </p>
+            {customError && (
+              <p id="eget-beloeb-fejl" className={styles.error}>
+                {customError}
+              </p>
+            )}
           </div>
         )}
         {type === "phone" && (

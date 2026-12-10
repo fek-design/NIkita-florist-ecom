@@ -303,7 +303,7 @@ test("Eget beløb: from Lille, starts at Mellem, and reaches the cart", async ({
   await page.goto("/anledning/bisaettelse");
   await chooseDelivery(page);
   await page.getByRole("radio", { name: /Eget beløb/ }).click();
-  const amount = page.getByLabel("Beløb i kroner");
+  const amount = page.getByLabel("Beløb", { exact: true });
   await expect(amount).toHaveValue("400");
 
   await amount.fill("250");
