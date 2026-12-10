@@ -136,7 +136,7 @@ The brand board shows the base versions. The storefront change builds the real o
 Photos are the product (design rationale P6).
 
 - **Only the owner's own photos at launch.** No stock photos and no AI-generated images. Stand-ins may appear on preview builds only, each one listed and replaced before launch.
-- **Per bouquet (DD-67, 9 Dec):** one photo per size, Lille, Mellem and Stor, the bouquet held in a hand with the arm leaving the frame. Mellem is the one that shows everywhere; a missing size shows Mellem's. Optionally a Forside photo for the front-page hero, shot wide (her shelf or workshop, with the bouquet).
+- **Per bouquet (DD-67, 9 Dec):** one photo per size, Lille, Mellem and Stor, the bouquet held in a hand with the arm leaving the frame. Mellem is the one that shows everywhere; a missing size shows Mellem's. Optionally a Forside photo for the front-page hero (her shelf or workshop, with the bouquet), 4:5 with the bouquet in the middle: the phone shows it whole, the desktop its square middle (DD-69).
 - **One look across the range:** the same light, angle and background, so the grid reads as one collection.
 - **The product-photo template:** Figma, "SKABELON · Produktfoto 1600×2000" (hi-fi page, section V0.6). The ground is locked; the cutout goes in whole at 100 %, never moved or scaled; export JPG. The Danish instructions sit beside the frame.
 - **Shooting distance:** tripod on a tape mark, zoom locked, always portrait, the hand at the same mark on the backdrop. Never fit a bouquet to the frame: a fixed scale is what keeps small small and large large.
