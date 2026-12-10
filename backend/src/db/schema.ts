@@ -462,6 +462,21 @@ export const loginCodes = pgTable("login_codes", {
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
+/**
+ * Hits per key per window, for rate limits on public routes (hardening,
+ * 10 Dec). In the database, not in memory, because the backend runs as
+ * Vercel functions: each instance would otherwise count on its own.
+ */
+export const rateLimitHits = pgTable(
+  "rate_limit_hits",
+  {
+    key: text().notNull(),
+    windowStart: timestamp({ withTimezone: true }).notNull(),
+    count: integer().notNull().default(1),
+  },
+  (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
+);
+
 /** WebAuthn challenges between "options" and "verify", short-lived. */
 export const authChallenges = pgTable("auth_challenges", {
   challenge: text().primaryKey(),

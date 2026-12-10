@@ -267,6 +267,34 @@ describe("POST /checkout", () => {
   });
 });
 
+describe("checkout rate limit", () => {
+  const limited = buildApp({
+    getDatabase: () => db,
+    now: () => NOW,
+    pingDatabase: async () => 1,
+    paymentProvider: fakeProvider,
+    frontendUrl: "https://shop.test",
+    getStripeIps: async () => null,
+    checkoutLimit: { max: 2, windowMs: 600_000 },
+  });
+  const from = (ip: string) =>
+    limited.inject({
+      method: "POST",
+      url: "/checkout",
+      payload: delivery(),
+      headers: { "x-forwarded-for": `${ip}, 10.0.0.1` },
+    });
+
+  it("answers 429 after the limit, per address", async () => {
+    expect((await from("203.0.113.5")).statusCode).not.toBe(429);
+    expect((await from("203.0.113.5")).statusCode).not.toBe(429);
+    const third = await from("203.0.113.5");
+    expect(third.statusCode).toBe(429);
+    expect(third.json()).toEqual({ error: "too many tries" });
+    expect((await from("203.0.113.6")).statusCode).not.toBe(429);
+  });
+});
+
 describe("checkForm", () => {
   const base = (): CheckoutBody => ({
     items: [],
