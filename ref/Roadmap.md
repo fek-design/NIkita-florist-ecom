@@ -109,6 +109,7 @@ Skill checkup for hardening moves with it, to 5 Dec.
 | hifi-design 4.1 | 44 px targets and contrast pairs checked on the live pages | Claude | hardening (accessibility pass) |
 | storefront 6.3b | Annotated screenshots of the storefront screens | Claude, for Felix | report material, 9 Dec |
 | hifi-design 5.8 | Add-ons (chocolate): one-tap on B8a and on the occasion page; 14-day withdrawal for non-perishables (P12) | its own change | when the owner confirms prices in writing |
+| storefront-polish 3.4 | VoiceOver spot check of the calendar: a closed day and today (names already checked in the accessibility tree, 10 Dec) | Felix | before the usability test |
 | owner-back-office 10.1 | One manual run of the scheduled jobs | Felix sets `JOB_SECRET` and `JOBS_URL` on GitHub | merge and deploy |
 
 **Skill checkups** (the gate process in [CLAUDE.md, Skill policy](../CLAUDE.md), at phase boundaries only):
