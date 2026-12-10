@@ -10,6 +10,10 @@
 - **What the test settles:** whether a first-time customer can buy a bouquet on a phone without help, and which of those open decision tests pass.
 - **Success measure:** at least 4 out of 5 people (or 3 out of 3) finish the core tasks T1–T3 without help, with an SEQ of 5 or more; a SUS of 68 or more (the industry average); and no severity 3–4 problem left unfixed.
 
+## What this test is for, and what it is not
+
+The agent walkthroughs are the **quantity tests**: they find the technical bumps customers would hit once the shop is live, and those are fixed as bugs. This test with people is the **UX test**: it finds what people understand, trust and look for, and it leads to design changes that Felix decides (Felix, 10 Dec). So do not spend a session on things the agents already found; fix those first, and spend the people's time on understanding.
+
 ## The method, in one paragraph
 
 This is a **moderated think-aloud test** (Nielsen Norman Group: five users find most of the problems a design has). The participant gets realistic scenarios, not instructions ("Your aunt has her birthday…", never "Click Bestil"). They think aloud while Felix watches and notes, and he does not help. After each task they give one score (SEQ, 1–7). At the end they fill in SUS (10 questions) and answer a few follow-up questions. Felix sorts the problems into themes and rates each one on Nielsen's severity scale (0–4). The top problems get fixed, and the decision log records which finding caused which change.

@@ -29,11 +29,14 @@ Felix presents the project from the Figma file itself, going through the pages f
 
 Sticky notes 1–14, in English (Felix works in English), number the story across pages. Each says what the section is, why, the principle or decision behind it (P1–P12, DD-numbers), and what was rejected.
 
+## Later the same day
+
+- Felix: remove the empty "Backoffice" slot in Mockups on page 02. Removed; the Mockups section shrank and the footer section moved left.
+
 ## How it was checked
 
 Screenshots of each moved section and of the notes. The first batch of notes collapsed to a few pixels wide (an auto-layout frame without a fixed width) and was fixed.
 
 ## Open questions
 
-- The "Backoffice" subsection in Mockups on page 02 is empty. Keep it, or remove it? (Felix)
 - Two hidden logo frames inside the "LOGO DONTS" board (Logo 5, Logo 6) stay hidden: shown, they would cover the board.

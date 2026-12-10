@@ -12,6 +12,18 @@
 | Sofie, 29, keyboard only | Laptop 1280 × 800 | [keyboard-only-desktop.md](keyboard-only-desktop.md) |
 | Anders, 52, sceptical comparer | iPhone 390 × 844 | [sceptical-comparer.md](sceptical-comparer.md) |
 
+## Two kinds of test (Felix, 10 Dec)
+
+The project uses two kinds of test, for two kinds of problem:
+
+| | Agent walkthroughs (this folder) | Tests with people ([test kit](../2026-12-10-usability-test/README.md)) |
+|---|---|---|
+| What they are | **Quantity tests**: many runs, many devices, conditions and paths, cheap to repeat | **UX tests**: few people, watched while thinking aloud |
+| What they find | Technical bumps: the bugs and broken paths real customers would hit once the shop is live (a day offered then refused, a lost cart line, a missing setting, slow loading) | How it feels and what people understand: trust, wording, what they look for first, where they hesitate |
+| What follows | Bug fixes on `fix/` branches, re-run the walkthrough | Design changes, decided by Felix and logged in the decision log |
+
+So the findings below are treated as defects to fix, not as design decisions.
+
 ## Task outcomes
 
 | Task | Mette | Hanne | Lars | Sofie | Anders |
