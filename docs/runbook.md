@@ -62,3 +62,19 @@ Health check: `GET <shop>/api/health` answers 200 when the API and the database 
 **Rehearsed** on 10 Dec 2026 against the local database: the same dump command, encrypted with a throwaway key, decrypted and restored into a fresh database. Row counts matched exactly (7 occasions, 142 orders, 143 order lines, 1 photo, 19 migrations). See [process/2026-12-10-hardening.md](process/2026-12-10-hardening.md). A rehearsal against a real production backup is still to do once the secrets are set.
 
 **Neon's own restore** covers the last 6 hours on the free plan (Neon console → Branches → Restore). Use it for "something went wrong this morning"; use the nightly backup for anything older.
+
+## Email on production (first setup)
+
+Until the hand-over, production sends through Felix's Gmail (D-011, 5 Dec). Customer emails carry **Reply-To: the shop's email** from Butiksoplysninger, so a customer who replies reaches Nikita, not the Gmail that sent it.
+
+1. Google account → Security → 2-Step Verification on → App passwords → create one named "Nikita webshop". Copy the 16 characters.
+2. Vercel, backend project → Settings → Environment Variables (Production), then redeploy:
+   - `SMTP_HOST` = `smtp.gmail.com`, `SMTP_PORT` = `587`
+   - `SMTP_USER` = the Gmail address, `SMTP_PASS` = the app password
+   - `MAIL_FROM` = `Nikita Nielsen <the same Gmail address>` (Gmail replaces any other sender address with the account's own)
+3. GitHub → Settings → Secrets → Actions: `JOB_SECRET` (the same value as in Vercel) and `JOBS_URL` (`https://<frontend address>/api`). Without them nothing is retried and no pickup reminders go out. Run "Scheduled jobs" once by hand (Actions → Run workflow).
+4. In the back office, Butiksoplysninger: check "Ordrer sendes til" (where the slips go) and the shop email (the reply address).
+5. Test: one test order with the Stripe test card to your own email address. Expect the confirmation (check its Reply-To) and the slip within a minute. Then look at `email_outbox`: every row `sent`.
+6. If it lands in spam: mark it "not spam" once; a Gmail sender with a Hotmail reply address is fine for a preview, and the domain mailbox at hand-over fixes the sender for good (SPF and DKIM on her own domain).
+
+At the hand-over: a mailbox on her domain, the five `SMTP_*`/`MAIL_FROM` values changed, and Felix's app password revoked (handover.md).

@@ -419,6 +419,8 @@ export const emailOutbox = pgTable(
       .references(() => orders.id, { onDelete: "cascade" }),
     kind: emailKind().notNull(),
     toAddress: text().notNull(),
+    /** The shop's address for replies; null for mail to the shop itself. */
+    replyTo: text(),
     subject: text().notNull(),
     html: text().notNull(),
     text: text().notNull(),
