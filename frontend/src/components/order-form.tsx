@@ -7,6 +7,7 @@
 // shown here are for reading only; checkout recalculates everything on the
 // server.
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { DateCalendar } from "@/components/date-calendar";
 import { CheckIcon } from "@/components/icons";
@@ -16,6 +17,7 @@ import {
   addToCart,
   cartTotals,
   getCart,
+  replaceFirstLine,
   type CartDelivery,
   type CartLine,
 } from "@/lib/cart-store";
@@ -70,6 +72,7 @@ export function OrderForm({
   const [postcode, setPostcode] = useState("");
   const [check, setCheck] = useState<Postcode>({ state: "idle" });
   const [dates, setDates] = useState<string[] | null>(null);
+  const [fullDays, setFullDays] = useState<string[]>([]);
   const [date, setDate] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [slotsFor, setSlotsFor] = useState<{
@@ -92,6 +95,44 @@ export function OrderForm({
     null,
   );
 
+  const router = useRouter();
+  // "Ret" from the cart opens this page with ?ret=1: the form starts from the
+  // cart's first bouquet and delivery, and saving replaces them (A3).
+  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("ret")) return;
+    const cart = getCart();
+    const line = cart.lines[0];
+    const d = cart.delivery;
+    if (!line || !d || line.slug !== occasion.slug) return;
+    /* eslint-disable react-hooks/set-state-in-effect -- one-time restore from the cart in the browser */
+    setEditing(true);
+    setTier(line.tier);
+    if (line.cardMessage) {
+      setCard(line.cardMessage);
+      setShowCard(true);
+    }
+    if (line.wish) {
+      setWish(line.wish);
+      setShowWish(true);
+    }
+    setFulfilment(d.fulfilment);
+    setDate(d.date);
+    if (d.fulfilment === "pickup") {
+      setSlot(d.pickupSlotHour);
+    } else {
+      setPostcode(d.postcode);
+      void lookUp(d.postcode);
+    }
+    /* eslint-enable react-hooks/set-state-in-effect */
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
+
+  /** After a control replaces itself, focus goes to what replaced it (A5). */
+  function focusSoon(id: string) {
+    requestAnimationFrame(() => document.getElementById(id)?.focus());
+  }
+
   const price = occasion.tiers.find((t) => t.tier === tier);
 
   // Dates the shop can take, from the shared date rules on the server.
@@ -101,6 +142,25 @@ export function OrderForm({
       .then((body: { dates: string[] }) => setDates(body.dates))
       .catch(() => setDates([]));
   }, []);
+
+  // Delivery days already full for this order's bouquets, so the calendar
+  // never offers a day that checkout would refuse (agent walkthroughs
+  // 10 Dec, A2). A funeral bouquet anywhere in the order uses the funeral
+  // limit, so the cart's bouquets are sent too.
+  useEffect(() => {
+    if (fulfilment !== "delivery") return;
+    const slugs = [
+      ...new Set([occasion.slug, ...getCart().lines.map((l) => l.slug)]),
+    ].join(",");
+    let current = true;
+    fetch(`/api/delivery/full-days?slugs=${encodeURIComponent(slugs)}`)
+      .then((r) => (r.ok ? r.json() : { dates: [] }))
+      .then((body: { dates: string[] }) => current && setFullDays(body.dates))
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [fulfilment, occasion.slug]);
 
   // Pickup slots for the chosen day. They are kept with the day they belong
   // to, so a slower answer for an earlier day is never shown for a later one.
@@ -205,12 +265,21 @@ export function OrderForm({
     }
   }
 
+  // The days that can be chosen now: for delivery, without the full ones.
+  const open =
+    dates && fulfilment === "delivery"
+      ? dates.filter((d) => !fullDays.includes(d))
+      : dates;
+  if (date !== null && fulfilment === "delivery" && fullDays.includes(date)) {
+    setDate(null);
+  }
+
   const today = danishToday();
   const tomorrow = addDays(today, 1);
   const quick = [
     { date: today, label: "I dag" },
     { date: tomorrow, label: "I morgen" },
-  ].filter((q) => dates?.includes(q.date));
+  ].filter((q) => open?.includes(q.date));
   const otherChosen = date !== null && !quick.some((q) => q.date === date);
 
   // The calendar's note says which days can be chosen, from the settings
@@ -265,6 +334,11 @@ export function OrderForm({
       photo: photoFor(occasion.photos, tier) ?? undefined,
     };
     const d = delivery();
+    if (editing) {
+      replaceFirstLine(line, d);
+      router.push("/kurv");
+      return;
+    }
     if (addToCart(line, d) === "conflict") {
       pending.current = { line, delivery: d };
       confirmDialog.current?.showModal();
@@ -488,7 +562,7 @@ export function OrderForm({
               </div>
               {showAll && (
                 <DateCalendar
-                  dates={dates}
+                  dates={open!}
                   today={today}
                   selected={date}
                   note={calendarNote}
@@ -585,16 +659,23 @@ export function OrderForm({
             <button
               type="button"
               className={styles.more}
-              onClick={() => setShowCard(false)}
+              onClick={() => {
+                setShowCard(false);
+                focusSoon("tilfoej-kort");
+              }}
             >
               Fjern kortet
             </button>
           </div>
         ) : (
           <button
+            id="tilfoej-kort"
             type="button"
             className={styles.more}
-            onClick={() => setShowCard(true)}
+            onClick={() => {
+              setShowCard(true);
+              focusSoon("kort");
+            }}
           >
             + Tilføj et kort ({kroner(cardPrice)})
           </button>
@@ -622,16 +703,23 @@ export function OrderForm({
             <button
               type="button"
               className={styles.more}
-              onClick={() => setShowWish(false)}
+              onClick={() => {
+                setShowWish(false);
+                focusSoon("tilfoej-oenske");
+              }}
             >
               Fjern ønsket
             </button>
           </div>
         ) : (
           <button
+            id="tilfoej-oenske"
             type="button"
             className={styles.more}
-            onClick={() => setShowWish(true)}
+            onClick={() => {
+              setShowWish(true);
+              focusSoon("oenske");
+            }}
           >
             + Ønsker til buketten
           </button>
@@ -656,7 +744,7 @@ export function OrderForm({
           disabled={!ready}
           onClick={add}
         >
-          Læg i kurven
+          {editing ? "Gem ændringen" : "Læg i kurven"}
         </button>
         {!ready && (
           <p className="muted" aria-live="polite">

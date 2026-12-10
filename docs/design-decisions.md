@@ -536,3 +536,15 @@ Rule for the photo: a Forside photo has the bouquet in the middle, because the d
 Test: the laptop task in the usability test: "Find this month's bouquet and its price."
 Frames: Figma page 110:87, "S1 Forside desktop 1280 v0.6 FORSLAG / delt hero". Screenshots: [1280](design/implemented/2026-12-10-hero-split-1280.png), [1024](design/implemented/2026-12-10-hero-split-1024.png), [390, unchanged](design/implemented/2026-12-10-hero-split-390.png).
 
+
+### DD-70 Fixes from the agent walkthroughs: full days struck out, "Ret" edits the line, focus follows the user
+Date: 2026-12-10 · Principles: P3 (no surprise at the end: the day is checked before checkout), P9 (focus visible on every ground, WCAG 2.4.7 and 2.4.11), DD-24 (Ink buttons) · Evidence grade: A for focus (WCAG 2.1, 2.2), B for the calendar (Baymard: unavailable dates shown as unavailable in the date picker), C for the "Ret" label
+Problem: five agent walkthroughs on 10 Dec ([report](research/2026-12-10-agent-walkthroughs/README.md)) hit technical bumps, the "quantity test" kind (Felix, 10 Dec): Saturday was offered in the calendar and refused only at checkout (A2); "Ret" in the cart opened an empty occasion page and adding again made a second line (A3); the focus ring was invisible on the Ink "Gå til betaling" button, because its outer ring was Ink on Ink; after a page change, a screen reader stayed at the old position; opening the card field left focus on the button.
+Decision (Felix, 10 Dec: "you can also make the immediate fixes"):
+- **Full days are struck out** in the calendar and the quick choices, the same way as closed days, from a new `GET /delivery/full-days`. Funeral orders count against their own limit. The checkout error now points back to the cart.
+- **"Ret" opens the line filled in** (size, card, wish, delivery, day); the button reads **"Gem ændringen"** and replaces the line instead of adding one. *Proposal for Felix:* the label wording (Danish verb + object, like "Læg i kurven"; Baymard: an edit should say it saves, not adds).
+- **Focus ring swapped:** a Paper gap inside an Ink outer ring, so it shows on Ink buttons as well as on Paper and Linen. Brand guide 1.2; 1.1 is kept in `ref/brand/versions/`.
+- **Focus follows the user:** after a page change, focus moves to the main content (NN/g, WAI single-page-app pattern); "Tilføj et kort" and "Tilføj et ønske" move focus into the field they open, and "Fjern" moves it back.
+Not fixed in code (left for Felix or settings): Stripe's business name (A1, dashboard setting), MobilePay (A4), listing the delivery area (A5), opening hours in the footer (A6, Felix's footer), arrow keys in choice groups.
+Test: Playwright run of each case (full day struck, edit saves one line, focus on `#indhold`, ring visible on the Ink button); the usability test's task with a card and an edit from the cart.
+Process note: [2026-12-10-walkthrough-fixes](process/2026-12-10-walkthrough-fixes.md).

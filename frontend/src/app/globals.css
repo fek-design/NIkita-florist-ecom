@@ -52,6 +52,12 @@ img {
   box-shadow: var(--focus-ring);
 }
 
+/* The content area takes focus after a page change (RouteFocus) only so the
+   next Tab starts there; it is not a control, so it shows no ring. */
+main[tabindex="-1"]:focus {
+  box-shadow: none;
+}
+
 /* Jump targets (#kontakt, #besoeg, #indhold) land below the sticky navbar
    instead of under it (DD-27). */
 [id] {

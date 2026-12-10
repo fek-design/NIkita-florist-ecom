@@ -130,7 +130,7 @@ export function CartView() {
           <h2 id="levering">
             {delivery.fulfilment === "delivery" ? "Levering" : "Afhentning"}
           </h2>
-          <Link href={`/anledning/${cart.lines[0]!.slug}`}>
+          <Link href={`/anledning/${cart.lines[0]!.slug}?ret=1`}>
             Ret<span className="visually-hidden"> levering</span>
           </Link>
         </div>

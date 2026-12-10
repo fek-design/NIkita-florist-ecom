@@ -3,6 +3,7 @@
 // values (such as the daily capacity) can never leak into a response.
 import type { FastifyInstance } from "fastify";
 import { danishDate } from "../lib/danish-time.js";
+import { fullDeliveryDays } from "../orders/capacity.js";
 import { getPickupSlots } from "../orders/pickup-slots.js";
 import { availableDates, loadDateRules } from "./dates.js";
 import {
@@ -297,6 +298,45 @@ export function registerCatalogRoutes(
       return reply
         .header("Cache-Control", "public, s-maxage=60")
         .send({ dates: availableDates(rules, at) });
+    },
+  );
+
+  // Delivery days already full for these bouquets (comma-separated slugs),
+  // so the calendar never offers a day that checkout would refuse. Never
+  // cached: capacity changes with every order.
+  app.get<{ Querystring: { slugs?: string } }>(
+    "/delivery/full-days",
+    {
+      schema: {
+        querystring: {
+          type: "object",
+          properties: {
+            slugs: { type: "string", maxLength: 400, pattern: "^[a-z0-9,-]*$" },
+          },
+        },
+        response: {
+          200: {
+            type: "object",
+            required: ["dates"],
+            properties: {
+              dates: {
+                type: "array",
+                items: { type: "string", format: "date" },
+              },
+            },
+          },
+          503: notFound,
+        },
+      },
+    },
+    async (request, reply) => {
+      const slugs = (request.query.slugs ?? "")
+        .split(",")
+        .filter(Boolean)
+        .slice(0, 20);
+      const dates = await fullDeliveryDays(getDatabase(), slugs, now());
+      if (!dates) return reply.code(503).send(settingsMissing);
+      return reply.header("Cache-Control", "no-store").send({ dates });
     },
   );
 

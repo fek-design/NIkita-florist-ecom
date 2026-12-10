@@ -252,7 +252,9 @@ function Checkout({ cancelled }: { cancelled: boolean }) {
       codes.includes("day_full") ||
       codes.includes("date_unavailable")
     ) {
-      setGeneral("Dagen kan desværre ikke længere vælges. Vælg en anden dag.");
+      setGeneral(
+        "Dagen kan desværre ikke længere vælges. Vælg en anden dag i kurven.",
+      );
     } else if (codes.includes("outside_zone")) {
       setGeneral(
         "Vi leverer ikke til det postnummer. Vælg afhentning i stedet.",
@@ -460,6 +462,7 @@ function Checkout({ cancelled }: { cancelled: boolean }) {
                   type="radio"
                   name="notHome"
                   value={o.value}
+                  required
                   checked={fields.notHome === o.value}
                   onChange={() => set("notHome", o.value)}
                 />

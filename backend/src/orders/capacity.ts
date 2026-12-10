@@ -7,9 +7,10 @@
 // orders: "Capacity is held while paying"). Checking and inserting happen in
 // one transaction under a lock per day, so two customers cannot both take
 // the last place.
-import { and, count, eq, gt, inArray, ne, or, sql } from "drizzle-orm";
+import { and, count, eq, gt, gte, inArray, ne, or, sql } from "drizzle-orm";
 import type { Db } from "../catalog/queries.js";
 import { occasions, orderLines, orders, shopSettings } from "../db/schema.js";
+import { danishDate } from "../lib/danish-time.js";
 import type { PricedLine } from "./pricing.js";
 
 /**
@@ -150,4 +151,52 @@ export async function placeOrder(
     );
     return { ok: true, order: created! } as const;
   });
+}
+
+/**
+ * Delivery days that are already full for an order with these bouquets, so
+ * the calendar can strike them out before the customer gets to "Betal"
+ * (agent walkthroughs 10 Dec, A2). Same counting as placeOrder: the order is
+ * a funeral delivery if any of its bouquets is a funeral bouquet. Only the
+ * full days are published, never how many places are left.
+ */
+export async function fullDeliveryDays(
+  db: Db,
+  slugs: string[],
+  now: Date = new Date(),
+): Promise<string[] | null> {
+  const [settings] = await db
+    .select({
+      delivery: shopSettings.dailyCapacity,
+      funeral: shopSettings.funeralCapacity,
+    })
+    .from(shopSettings);
+  if (!settings) return null;
+  const funeral =
+    slugs.length > 0 &&
+    (
+      await db
+        .select({ id: occasions.id })
+        .from(occasions)
+        .where(
+          and(inArray(occasions.slug, slugs), eq(occasions.isFuneral, true)),
+        )
+    ).length > 0;
+  const limit = funeral ? settings.funeral : settings.delivery;
+  const rows = await db
+    .select({ date: orders.fulfilmentDate, n: count() })
+    .from(orders)
+    .where(
+      and(
+        eq(orders.fulfilment, "delivery"),
+        gte(orders.fulfilmentDate, danishDate(now)),
+        counting(now),
+        funeral ? isFuneralOrder : sql`not ${isFuneralOrder}`,
+      ),
+    )
+    .groupBy(orders.fulfilmentDate);
+  return rows
+    .filter((r) => r.n >= limit)
+    .map((r) => r.date)
+    .sort();
 }

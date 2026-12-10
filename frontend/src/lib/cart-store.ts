@@ -110,6 +110,16 @@ export function addMovingDelivery(line: CartLine, delivery: CartDelivery) {
   save({ delivery, lines: [...getCart().lines, line] });
 }
 
+/**
+ * "Ret" from the cart (agent walkthroughs 10 Dec, A3): the first bouquet is
+ * replaced by its edited version and the whole cart takes the new delivery,
+ * instead of a second bouquet being added.
+ */
+export function replaceFirstLine(line: CartLine, delivery: CartDelivery) {
+  const [, ...rest] = getCart().lines;
+  save({ delivery, lines: [line, ...rest] });
+}
+
 export function notifyCartChanged() {
   listeners.forEach((l) => l());
 }
