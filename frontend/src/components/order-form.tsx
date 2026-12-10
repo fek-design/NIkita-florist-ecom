@@ -21,7 +21,12 @@ import {
   type CartDelivery,
   type CartLine,
 } from "@/lib/cart-store";
-import type { DeliveryRules, OccasionDetail, Tier } from "@/lib/catalog";
+import type { DeliveryRules, LineSize, OccasionDetail } from "@/lib/catalog";
+import {
+  customAmount,
+  DEFAULT_MAX_CUSTOM_OERE,
+  SIZE_NAME as TIER_NAME,
+} from "@/lib/sizes";
 import {
   addDays,
   danishToday,
@@ -33,11 +38,6 @@ import { kroner } from "@/lib/format";
 import { DELIVERY_AREA, type Shop } from "@/lib/shop";
 import styles from "./order-form.module.css";
 
-const TIER_NAME: Record<Tier, string> = {
-  lille: "Lille",
-  mellem: "Mellem",
-  stor: "Stor",
-};
 const MAX_CARD = 200;
 const MAX_WISH = 200;
 
@@ -63,8 +63,8 @@ export function OrderForm({
   rules: DeliveryRules | null;
   shop: Shop;
   /** The selected size, held by OccasionChoices so the photo follows it. */
-  tier: Tier;
-  onTierChange: (tier: Tier) => void;
+  tier: LineSize;
+  onTierChange: (tier: LineSize) => void;
 }) {
   const [fulfilment, setFulfilment] = useState<"delivery" | "pickup">(
     "delivery",
@@ -108,6 +108,7 @@ export function OrderForm({
     /* eslint-disable react-hooks/set-state-in-effect -- one-time restore from the cart in the browser */
     setEditing(true);
     setTier(line.tier);
+    if (line.tier === "eget") setTyped(String(line.unitPriceOere / 100));
     if (line.cardMessage) {
       setCard(line.cardMessage);
       setShowCard(true);
@@ -143,7 +144,28 @@ export function OrderForm({
     requestAnimationFrame(() => document.getElementById(id)?.focus());
   }
 
-  const price = occasion.tiers.find((t) => t.tier === tier);
+  // "Eget beløb" (change custom-amount; UI a proposal until Felix's frame):
+  // at least Lille's price, at most the ceiling, whole kroner, starting at
+  // Mellem's price. The server checks the same bounds.
+  const lille = occasion.tiers.find((t) => t.tier === "lille");
+  const mellem = occasion.tiers.find((t) => t.tier === "mellem");
+  const minCustom = lille?.priceOere ?? 0;
+  const maxCustom = occasion.maxCustomAmountOere ?? DEFAULT_MAX_CUSTOM_OERE;
+  const [typed, setTyped] = useState(() =>
+    String((mellem?.priceOere ?? minCustom) / 100),
+  );
+  const [typedTouched, setTypedTouched] = useState(false);
+  const custom = customAmount(typed, minCustom, maxCustom);
+  const customError =
+    tier === "eget" && typedTouched && !custom?.ok
+      ? `Skriv et helt beløb fra ${kroner(minCustom)} til ${kroner(maxCustom)}`
+      : null;
+  const price =
+    tier === "eget"
+      ? custom?.ok
+        ? { priceOere: custom.oere, sizeText: "", placeholder: false }
+        : undefined
+      : occasion.tiers.find((t) => t.tier === tier);
 
   // Dates the shop can take, from the shared date rules on the server.
   useEffect(() => {
@@ -386,12 +408,61 @@ export function OrderForm({
               <span className={styles.choiceSub}>{kroner(t.priceOere)}</span>
             </button>
           ))}
+          {/* The fourth choice, in the same group so arrow keys and screen
+              readers treat it like the others (custom-amount D5). */}
+          {lille && (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={tier === "eget"}
+              className={`${styles.choice} ${styles.choiceWide}`}
+              onClick={() => {
+                setTier("eget");
+                focusSoon("eget-beloeb");
+              }}
+            >
+              <span className={styles.choiceMain}>
+                {TIER_NAME.eget}
+                {tier === "eget" && <CheckIcon size={18} />}
+              </span>
+              <span className={styles.choiceSub}>Fra {kroner(minCustom)}</span>
+            </button>
+          )}
         </div>
-        {price && (
-          <p className="muted">
-            {price.sizeText}
-            {price.placeholder && <em> · Eksempel</em>}
-          </p>
+        {tier === "eget" ? (
+          <div className={styles.field}>
+            <label htmlFor="eget-beloeb" className={styles.label}>
+              Beløb i kroner
+            </label>
+            <div className={styles.amount}>
+              <input
+                id="eget-beloeb"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={7}
+                value={typed}
+                aria-invalid={!!customError}
+                aria-describedby="eget-beloeb-hint"
+                className={styles.input}
+                onChange={(e) => setTyped(e.target.value)}
+                onBlur={() => setTypedTouched(true)}
+              />
+              <span aria-hidden="true">kr.</span>
+            </div>
+            <p
+              id="eget-beloeb-hint"
+              className={customError ? styles.error : "muted"}
+            >
+              {customError ?? `Mindst ${kroner(minCustom)}`}
+            </p>
+          </div>
+        ) : (
+          price && (
+            <p className="muted">
+              {price.sizeText}
+              {price.placeholder && <em> · Eksempel</em>}
+            </p>
+          )
         )}
       </fieldset>
 

@@ -1,7 +1,7 @@
 // The cart lives in the browser (spec storefront: "Cart kept across
 // visits"). One delivery or pickup per order (defaults confirmed 19 Nov),
 // so the cart holds one delivery choice and any number of bouquets.
-import type { Tier } from "@/lib/catalog";
+import type { LineSize } from "@/lib/catalog";
 
 const KEY = "nn-kurv";
 const listeners = new Set<() => void>();
@@ -23,10 +23,18 @@ export type CartDelivery =
 export type CartLine = {
   slug: string;
   name: string;
-  tier: Tier;
+  /** A size, or "eget": then unitPriceOere is the buyer's own amount, which
+   *  checkout sends and the server checks against the bounds. */
+  tier: LineSize;
   quantity: number;
   /** For showing only: checkout recalculates every price on the server. */
   unitPriceOere: number;
+  /**
+   * Set by the price check when an "Eget beløb" is now below the occasion's
+   * Lille price: the line stays, marked and out of the total, until the
+   * buyer changes it (custom-amount D6). Never silently repriced.
+   */
+  belowMinimumOere?: number;
   cardMessage: string;
   /** The card's price per bouquet when added; 0 or absent without a card. */
   cardPriceOere?: number;
@@ -158,7 +166,10 @@ export function clearCart() {
 /** What the customer sees before checkout; the server prices the order. */
 export function cartTotals(cart: Cart) {
   const bouquetsOere = cart.lines.reduce(
-    (sum, l) => sum + (l.unitPriceOere + (l.cardPriceOere ?? 0)) * l.quantity,
+    (sum, l) =>
+      l.belowMinimumOere
+        ? sum
+        : sum + (l.unitPriceOere + (l.cardPriceOere ?? 0)) * l.quantity,
     0,
   );
   const feeOere =

@@ -24,7 +24,6 @@ export type PaymentProvider = {
   ) => Promise<{ id: string; url: string }>;
 };
 
-
 export function stripeProvider(secretKey: string): PaymentProvider {
   const stripe = new Stripe(secretKey);
   return {

@@ -295,3 +295,34 @@ test("the photo follows the size without moving, and the cart keeps it", async (
   });
   expect(await photoUrl(line.locator("[data-state]"))).toBe(lille);
 });
+
+test("Eget beløb: from Lille, starts at Mellem, and reaches the cart", async ({
+  page,
+}) => {
+  // Change custom-amount. Bisættelse in the seed: Lille 300, Mellem 400 kr.
+  await page.goto("/anledning/bisaettelse");
+  await chooseDelivery(page);
+  await page.getByRole("radio", { name: /Eget beløb/ }).click();
+  const amount = page.getByLabel("Beløb i kroner");
+  await expect(amount).toHaveValue("400");
+
+  await amount.fill("250");
+  await amount.blur();
+  await expect(
+    page.getByText("Skriv et helt beløb fra 300 kr. til 5.000 kr."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Læg i kurven" }),
+  ).toBeDisabled();
+
+  await amount.fill("425");
+  await expect(
+    page.getByText("Eget beløb 425 kr. + levering 80 kr. = 505 kr. inkl. moms"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Læg i kurven" }).click();
+  await page.getByRole("link", { name: "Gå til kurven" }).click();
+  await expect(
+    page.getByRole("link", { name: "Bisættelse · Eget beløb" }),
+  ).toBeVisible();
+  await expect(page.getByText("505 kr.").first()).toBeVisible();
+});

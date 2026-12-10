@@ -151,6 +151,12 @@ function Checkout({ cancelled }: { cancelled: boolean }) {
   async function pay(event: React.FormEvent) {
     event.preventDefault();
     setGeneral(null);
+    if (cart.lines.some((l) => l.belowMinimumOere)) {
+      setGeneral(
+        "Et beløb i kurven er under det laveste beløb nu. Ret det i kurven først.",
+      );
+      return;
+    }
     const found = check(fields);
     setErrors(found);
     if (Object.keys(found).length > 0) {
@@ -171,6 +177,8 @@ function Checkout({ cancelled }: { cancelled: boolean }) {
       items: cart.lines.map((l) => ({
         slug: l.slug,
         tier: l.tier,
+        // "Eget beløb": the buyer's amount; the server checks its bounds.
+        ...(l.tier === "eget" ? { amountOere: l.unitPriceOere } : {}),
         quantity: l.quantity,
         ...(l.cardMessage ? { cardMessage: l.cardMessage } : {}),
         ...(l.wish ? { wish: l.wish } : {}),
@@ -254,6 +262,10 @@ function Checkout({ cancelled }: { cancelled: boolean }) {
     ) {
       setGeneral(
         "Dagen kan desværre ikke længere vælges. Vælg en anden dag i kurven.",
+      );
+    } else if (codes.includes("custom_amount_out_of_range")) {
+      setGeneral(
+        "Et beløb i kurven kan ikke bestilles. Ret det i kurven, og prøv igen.",
       );
     } else if (codes.includes("outside_zone")) {
       setGeneral(

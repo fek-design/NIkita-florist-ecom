@@ -81,6 +81,13 @@ export function CartView() {
                 {line.name} · {TIER_NAME[line.tier]}
               </Link>
               <p>{kroner(line.unitPriceOere * line.quantity)}</p>
+              {line.belowMinimumOere && (
+                <p className={styles.extra} role="status">
+                  Det laveste beløb er nu {kroner(line.belowMinimumOere)}. Fjern
+                  buketten, og læg den i kurven igen med et nyt beløb. Den
+                  tæller ikke med i prisen nu.
+                </p>
+              )}
               {(line.cardPriceOere ?? 0) > 0 && (
                 <p className={styles.extra}>
                   + kort {kroner((line.cardPriceOere ?? 0) * line.quantity)}

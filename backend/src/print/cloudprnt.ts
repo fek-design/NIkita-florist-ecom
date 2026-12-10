@@ -201,7 +201,6 @@ export function registerCloudPrntRoutes(
   );
 }
 
-
 /** P2's short words for "if nobody is home". */
 function notHomeShort(order: {
   notHome: "door" | "neighbour" | "call_buyer" | null;

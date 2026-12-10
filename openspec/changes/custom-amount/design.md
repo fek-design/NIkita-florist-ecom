@@ -53,6 +53,17 @@ Slip, morning sheet, emails, order page, the Stripe line item ("Fødselsdag · E
 
 One Drizzle migration: create `line_size`, alter `order_lines.tier` to it via a text cast, and rename the column to `size` only if Felix wants the clearer name (it touches every query; default: keep `tier`). Rollback: the reverse cast is safe while no `eget` rows exist.
 
+## As built (10 Dec)
+
+Process note: [2026-12-10-custom-amount](../../../docs/process/2026-12-10-custom-amount.md). Decision log: DD-73.
+
+Deviations from the decisions above, and why:
+- **The request keeps the name `tier`**, with `tier: "eget"` plus `amountOere`, instead of `size`. The column also keeps `tier` (the Migration Plan default). Renaming would touch every query and both apps for no change in behaviour.
+- **Cart lines keep the amount in `unitPriceOere`**, the field every line already has, instead of a separate `amountOere`. A line below a raised minimum gets `belowMinimumOere` (the new minimum) and is left out of the total; checkout refuses to pay while any line is marked. Old carts read unchanged.
+- **The error shows when the field loses focus**, and the add button stays disabled while the amount is out of range, instead of only on adding. Same inline pattern, earlier (Baymard: inline validation after the field is left).
+- **The till has no "kr." suffix** on the field: the till's inputs have none elsewhere, and the hint "Mindst 250 kr." says the unit.
+- **The order confirmation page** shows "Eget beløb 425 kr.", because "Eget beløb" alone does not say what was bought.
+
 ## Open Questions
 
 - The ceiling: 5.000 kr., or another value?

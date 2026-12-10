@@ -570,3 +570,19 @@ Decision:
 Result: layout shift 0.000 on home, occasion, cart and checkout; Lighthouse accessibility 100 on all four; axe 0 violations on 11 pages at 390 and 1280 px.
 Rejected: a taller skeleton per page (has to be kept in step with each page's real height, and checkout has none because the cart lives in the browser); doing nothing (a poor shift score is a search-ranking signal, and a jumping footer is what a thumb hits by mistake).
 Test: Felix looks at a short page (empty cart) on the phone and decides; Lighthouse again on the Vercel preview.
+
+### DD-73 Custom amount: "Eget beløb" in the shop and on the till
+Date: 2026-12-10 · Principles: P3 (no surprise costs: the amount is on the button and the summary before paying), P6 (the photo follows the size), P9 (errors in words, next to the field); the need itself is Felix's research, not a principle · Evidence grade: B for the need (Felix's finding of 11 Nov: the customer names an occasion and a budget), C for the look · **Status: built as a proposal until Felix's Figma frame (task 1.1)**
+Problem: the shop and the till offer only Lille, Mellem and Stor. A customer who wants to spend 425 kr., or 800 kr. on a funeral, picks a size that does not match, or rings Nikita. The lo-fi back office had "Kunden må skrive eget beløb" with a minimum, but it was never built.
+Decision (Felix, 10 Dec: "the custom amount will be pos and shop, the minimum takes reference to the occasions lille price, the default so medium"; no special capacity rule: "peoples own logic equals out since they have to pay and cant just reserve"):
+- **A fourth choice, "Eget beløb", under the three sizes**, full width, with "Fra 300 kr." (the occasion's Lille price) where the sizes show their price. One radio group, so keyboard and screen readers work as before.
+- **A field "Beløb i kroner"**, numeric keyboard, prefilled with Mellem's price, "Mindst 300 kr." under it in the meta role. Whole kroner only; the ceiling is 5.000 kr. (proposal).
+- **Out of range:** "Skriv et helt beløb fra 300 kr. til 5.000 kr." in the error colour once the field is left, and the add button (or "Registrér salg" / "Videre" on the till) stays disabled. The server checks the same bounds, whatever the browser sends.
+- **Everywhere else** the line reads "Eget beløb" with its amount: the size line under the button, the cart, checkout, Stripe, the emails, the slip ("FØDSELSDAG · EGET BELØB 425 KR."), the morning sheet, the back office ("buket til 425 kr.") and the monthly email (its own row).
+- **Photo:** Mellem's, since that is where the amount starts.
+- **If Nikita raises Lille above a saved amount**, the cart line is marked, left out of the total and cannot be paid until it is changed. It is never repriced silently.
+Rejected: a free amount without a minimum (Nikita cannot make a bouquet for 50 kr.; the lo-fi had a minimum); a slider (imprecise on a phone, and the buyer thinks in a number); hiding the field behind a link "Har du et bestemt beløb?" (kept as Felix's variant if the usability test shows four choices slow people down); a capacity rule for large amounts (Felix: payment up front evens it out).
+Open for Felix: the ceiling (5.000 kr.), the label ("Eget beløb" or "Vælg selv beløb"), an on/off switch for Nikita, and his frame.
+Shown: [shop](design/proposals/2026-12-10-custom-amount-shop.png), [shop, too low](design/proposals/2026-12-10-custom-amount-shop-too-low.png), [till](design/proposals/2026-12-10-custom-amount-till.png).
+Test: e2e in the shop (425 kr. to the cart, 250 refused) and on the till (1 refused, 425 registered); usability task "you want to spend about 450 kr. on a birthday bouquet".
+Change: `openspec/changes/custom-amount`. Process note: [2026-12-10-custom-amount](process/2026-12-10-custom-amount.md).

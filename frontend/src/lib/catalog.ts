@@ -71,6 +71,10 @@ export async function getOccasionLinks(): Promise<OccasionLink[]> {
 
 export type Tier = "lille" | "mellem" | "stor";
 
+/** A cart or order line's size: a tier, or "eget", the buyer's own amount
+ *  (change custom-amount). */
+export type LineSize = Tier | "eget";
+
 export type OccasionDetail = {
   slug: string;
   name: string;
@@ -85,6 +89,8 @@ export type OccasionDetail = {
     placeholder: boolean;
   }[];
   photos: OccasionPhoto[];
+  /** "Eget beløb": at least Lille's price, at most this (custom-amount). */
+  maxCustomAmountOere?: number;
 };
 
 export type OccasionPhoto = {

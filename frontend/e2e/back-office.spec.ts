@@ -160,6 +160,33 @@ test.describe("signed in", () => {
     expect(violations).toEqual([]);
   });
 
+  test("the till sells an Eget beløb from Lille, starting at Mellem", async ({
+    page,
+  }) => {
+    // Change custom-amount.
+    await page.goto("/vaerksted/ny-ordre");
+    await page.locator("label", { hasText: "I butikken nu" }).click();
+    await page.locator("label", { hasText: "Fødselsdag" }).click();
+    await page.locator("label", { hasText: "Eget beløb" }).click();
+    const amount = page.getByLabel("Beløb i kroner");
+    await expect(amount).not.toHaveValue("");
+
+    await amount.fill("1");
+    await amount.blur();
+    await expect(page.getByText(/Skriv et helt beløb fra/)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Registrér salg/ }),
+    ).toBeDisabled();
+
+    await amount.fill("425");
+    await page
+      .getByRole("button", { name: "Registrér salg · 425 kr." })
+      .click();
+    await expect(
+      page.getByText("Salg registreret: Fødselsdag, eget beløb · 425 kr."),
+    ).toBeVisible();
+  });
+
   test("sold out with one tap reaches the occasion page", async ({ page }) => {
     await page.goto("/vaerksted/anledninger");
     const toggle = page.getByRole("switch", { name: "Tak udsolgt" });

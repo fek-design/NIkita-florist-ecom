@@ -145,6 +145,7 @@ export function registerAdminOrderRoutes(
           bouquets: f.lines.map((l) => ({
             name: l.name,
             tier: l.tier,
+            unitPriceOere: l.unitPriceOere,
             quantity: l.quantity,
           })),
         })),
@@ -211,6 +212,7 @@ export function registerAdminOrderRoutes(
         bouquets: lines.map((l) => ({
           name: l.name,
           tier: l.tier,
+          unitPriceOere: l.unitPriceOere,
           quantity: l.quantity,
           cardMessage: l.cardMessage,
           wish: l.wish,
