@@ -155,6 +155,13 @@
       "when": 1796936750250,
       "tag": "0021_massive_tarot",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796938072751,
+      "tag": "0022_oval_lady_ursula",
+      "breakpoints": true
     }
   ]
 }
