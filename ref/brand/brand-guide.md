@@ -1,6 +1,7 @@
 # Nikita Nielsen: brand guide
 
-**Version:** 1.2, 10 Dec 2026 · **Status:** approved by Felix; owner review pending · **Earlier:** [1.1, 9 Dec](versions/brand-guide-1.1.md) · [1.0, 17 Nov](versions/brand-guide-1.0.md)
+**Version:** 1.3, 10 Dec 2026 · **Status:** approved by Felix; owner review pending · **Earlier:** [1.2, 10 Dec](versions/brand-guide-1.2.md) · [1.1, 9 Dec](versions/brand-guide-1.1.md) · [1.0, 17 Nov](versions/brand-guide-1.0.md)
+**What changed in 1.3:** the favicon and app icon show the leaf in Paper on a Sand circle instead of Sand lines on Paper, so it holds its contrast at 16 px (Felix, 10 Dec; a colour swap only, the drawing is unchanged). The 1.0 icon files are kept in `versions/favicon-1.0/`.
 **What changed in 1.2:** the focus ring's two tones swapped (Paper inside, Ink outside), because the Ink-inside ring disappeared on Ink buttons (agent walkthroughs 10 Dec, keyboard persona).
 **What changed in 1.1:** the guide now says what the shop does where Felix decided differently after 17 Nov: Ink buttons (DD-24), cards without a border, headings in Ancizar Bold, the front page's h1 as a quiet line (DD-38), panels and the edge rule, totals in the lead role, prices in Ink (DD-68); and imagery: one photo per size on the photo ground, the template and the shooting distance (DD-67).
 **Source of truth for values:** [tokens.css](tokens.css). This guide explains how to use them. If the two disagree, the tokens win and this guide is fixed.
@@ -40,7 +41,7 @@ The logo is always one colour. Never place it on a photo without a solid ground 
 
 - **Clear space:** keep at least **X** empty on every side. X is the height of the capital letters in NIKITA NIELSEN, about 9% of the logo's width.
 - **Minimum width on screen:** full lockup **120 px**, half moon **110 px**. Below that the name stops being readable. In a phone navbar this means a bar about 72 px high.
-- **Leaf alone:** only as favicon and app icon. Its lines are fine, so it is faint at 16–32 px. This is an accepted limitation (see section 7).
+- **Leaf alone:** only as favicon and app icon, in Paper on a Sand circle (1.3; Paper on Sand is an allowed pairing). Its lines are fine, so it stays delicate at 16–32 px; the Sand ground keeps it from vanishing on a light browser tab (see section 7).
 
 ### Don't
 

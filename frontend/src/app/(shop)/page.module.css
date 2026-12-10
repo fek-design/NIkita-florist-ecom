@@ -211,7 +211,9 @@
      takes 7 of 12 columns as a square, cropped from the middle of the 4:5
      Forside photo, and Månedens buket sits beside it, centred. Square, not
      4:5, so the photo and the button fit a 1280 x 800 screen and the text
-     column is not lost in empty space. */
+     column is not lost in empty space.
+     Changed 10 Dec (Felix): 16:10 instead of square, lower, so the photo reads
+     like a screen (his frame "Forside-billede ... desktop" is 648 x 376). */
   .top {
     display: grid;
     grid-template-columns: 7fr 5fr;
@@ -225,7 +227,7 @@
   }
 
   .hero > * {
-    height: 100cqw;
+    height: 62.5cqw;
   }
 
   .featured {

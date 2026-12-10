@@ -548,3 +548,15 @@ Decision (Felix, 10 Dec: "you can also make the immediate fixes"):
 Not fixed in code (left for Felix or settings): Stripe's business name (A1, dashboard setting), MobilePay (A4), listing the delivery area (A5), opening hours in the footer (A6, Felix's footer), arrow keys in choice groups.
 Test: Playwright run of each case (full day struck, edit saves one line, focus on `#indhold`, ring visible on the Ink button); the usability test's task with a card and an edit from the cart.
 Process note: [2026-12-10-walkthrough-fixes](process/2026-12-10-walkthrough-fixes.md).
+
+### DD-71 Review 10 Dec: legal and help pages fixed on wide screens, hero 16:10, favicon on Sand, the owner's draft photo as stand-in
+Date: 2026-12-10 · Principles: P1 (mobile first, not mobile only), P6 (the photo is the product), P9 (contrast), P11 (one brand) · Evidence grade: A for the layout bug (measured), C for the rest (Felix's calls)
+Problem: Felix found the legal and help pages "broken on desktop". Measured: their reading width shrank as the window grew (576 px of text at 1024, 488 at 1280, 256 at 1512, none at 1920), because the cap sat on the page including its padding, and the padding grows with the window. The favicon's fine Sand lines vanished on a light browser tab. The site still showed three stock pictures that look like a competitor's.
+Decision (Felix, 10 Dec):
+- **Legal and help pages:** the page spans the grid like every other page; only the text keeps the reading width (`--measure`, 576 px). The left edge lines up with the navbar at every width. Bug fix, no new layout. (Whether to use the empty right half, for example the contents beside the text, is open.)
+- **Desktop hero 16:10** instead of square (DD-69): "closer to 16:10", so the photo reads like a screen. The Nikita fallback photo keeps her face in the crop (focal point 50 % 20 %).
+- **Favicon:** the same leaf, Paper on a Sand circle (a colour swap, allowed by the logo rules). Felix: "we don't change the favicon to something new, it will be the leaf like the brand guide states". Brand guide 1.3.
+- **Stand-ins:** the three stock pictures are deleted; Nikita's own draft cutout (photo-direction) stands in for every occasion. Still never on a production build, because it is one bouquet for six occasions.
+Rejected: Nikita's photo as favicon (unreadable at 16 px; the guide keeps the leaf); centring the legal pages without Felix's call.
+Audit of the other pages at 1280 px: cart and checkout stretch to the full 1128 px grid, which DD-31 accepted on 27 Nov as Felix's live design; the order confirmation and the empty cart do the same. Raised with Felix, not changed. The back office is a centred phone column with a full-width tab bar.
+Test: re-measured at 768, 1024, 1280, 1512 and 1920 px; e2e passes. Laptop task in the usability test.
