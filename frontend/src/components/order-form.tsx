@@ -447,7 +447,6 @@ export function OrderForm({
                 onChange={(e) => setTyped(e.target.value)}
                 onBlur={() => setTypedTouched(true)}
               />
-              <span aria-hidden="true">kr.</span>
             </div>
             {/* The minimum is on the choice above ("Fra 300 kr."), so the
                 line under the field only speaks up when something is wrong
