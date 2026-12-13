@@ -49,6 +49,7 @@ export async function retryEmails(
     try {
       await mailer.send({
         to: row.toAddress,
+        ...(row.replyTo ? { replyTo: row.replyTo } : {}),
         subject: row.subject,
         html: row.html,
         text: row.text,
@@ -110,6 +111,7 @@ export async function sendPickupReminders(
         orderId: data.order.id,
         kind: "pickup_reminder",
         toAddress: mail.to,
+        replyTo: mail.replyTo ?? null,
         subject: mail.subject,
         html: mail.html,
         text: mail.text,

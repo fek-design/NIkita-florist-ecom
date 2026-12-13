@@ -12,8 +12,24 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     trace: "on-first-retry",
   },
-  // Phone first (Design-Rationale P1).
-  projects: [{ name: "mobile", use: { ...devices["Pixel 7"] } }],
+  // Phone first (Design-Rationale P1). Tests tagged @shared-state change
+  // what every page reads (an occasion sold out, the shop's settings), so
+  // they run alone, after the rest: in parallel they made other tests fail
+  // at random (CI, 13 Dec: the town search; locally: sold out left on).
+  projects: [
+    {
+      name: "mobile",
+      use: { ...devices["Pixel 7"] },
+      grepInvert: /@shared-state/,
+    },
+    {
+      name: "mobile-shared-state",
+      use: { ...devices["Pixel 7"] },
+      grep: /@shared-state/,
+      dependencies: ["mobile"],
+      fullyParallel: false,
+    },
+  ],
   webServer: [
     {
       command: "npm run dev --workspace backend",

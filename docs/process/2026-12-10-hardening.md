@@ -109,3 +109,7 @@ All backend tests (262, real Postgres), frontend unit tests (59), lint, typechec
 - Felix: DD-72, the footer on short pages.
 - Lighthouse on the Vercel preview, for real network numbers.
 - The VoiceOver check (carried over from storefront-polish).
+
+## 13 Dec: e2e tests that change shared state run alone
+
+CI failed on `fix/email-reply-to`: "a town finds the place" found no "4300 Holbæk" option, on both tries. Locally, the town test passed, but four runs with two workers (as in CI) made "sold out with one tap" fail instead, after an earlier run had left Tak sold out. Common cause: two tests change what every page reads (Tak sold out; the shop settings, saved whole by the "Eget beløb" switch test), while other tests run beside them. They are now tagged `@shared-state` and run in their own Playwright project after the rest (`dependencies`), and the sold-out test starts by putting Tak on sale if a stopped run left it sold out. Result: four full runs with two workers, 34 passed, 1 skipped (the sign-in with real owner credentials), each time. The town failure itself was not reproduced locally; the fix removes the one kind of interference that was, and CI will show whether it was the same.

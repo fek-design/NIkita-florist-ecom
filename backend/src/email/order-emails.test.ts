@@ -167,6 +167,11 @@ describe("sendPaidOrderEmails", () => {
     );
     expect(confirmation.text).toContain("Skovvej 12, 4300 Holbæk");
     expect(confirmation.text).toContain('Kortet lyder: "Kh. familien"');
+    // A reply reaches the shop, whoever's mailbox sends (D-011).
+    // The same address the email itself gives ("skriv til …"); other test
+    // files may change the shop's details meanwhile, so no fixed value.
+    expect(confirmation.replyTo).toBeTruthy();
+    expect(confirmation.text).toContain(`skriv til ${confirmation.replyTo}`);
 
     const slip = sent.find((m) => m.to === "owner@localhost")!;
     expect(slip.text).toContain("LEVERING");
@@ -174,6 +179,7 @@ describe("sendPaidOrderEmails", () => {
     expect(slip.text).toContain("BISÆTTELSE · MELLEM");
     expect(slip.text).toContain("Ikke hjemme: stil den ved døren");
     expect(slip.html).toContain("size:80mm");
+    expect(slip.replyTo).toBeUndefined();
   });
 
   it("never sends the same email twice for an order", async () => {

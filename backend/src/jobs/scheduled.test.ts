@@ -111,6 +111,7 @@ describe("retry-emails", () => {
         orderId: o.id,
         kind: "confirmation",
         toAddress: "mette@eksempel.dk",
+        replyTo: "butik@eksempel.dk",
         subject: "Tak",
         html: "<p>Tak</p>",
         text: "Tak",
@@ -133,6 +134,7 @@ describe("retry-emails", () => {
     const res = await run("retry-emails");
     expect(res.json()).toMatchObject({ result: { sent: 1, failed: 0 } });
     expect(sent.map((m) => m.subject)).toEqual(["Tak"]);
+    expect(sent[0]!.replyTo).toBe("butik@eksempel.dk");
     expect((await run("retry-emails")).json()).toMatchObject({
       result: { sent: 0 },
     });
@@ -183,6 +185,7 @@ describe("morning", () => {
       "Hej Mette. Din buket, Fødselsdag · Mellem, ligger klar til dig i dag mellem kl. 14 og 15.",
     );
     expect(reminders()[0]!.text).toContain("Tuse");
+    expect(reminders()[0]!.replyTo).toBeTruthy();
     expect(reminders()[0]!.text).toMatch(
       /Ordre #\d+ · Betalt 400 kr\. inkl\. moms/,
     );

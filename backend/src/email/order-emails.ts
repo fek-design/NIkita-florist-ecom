@@ -15,7 +15,15 @@ import { SIZE_NAME, sizeText } from "../lib/sizes.js";
 import { formatKroner } from "../lib/money.js";
 import { getShopDetails, shopAddress } from "../shop/details.js";
 
-export type Mail = { to: string; subject: string; html: string; text: string };
+export type Mail = {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  /** Where a reply goes: the shop's own address, whoever's mailbox sends
+   * (until the hand-over, Felix's Gmail; D-011). */
+  replyTo?: string;
+};
 export type Mailer = { send: (mail: Mail) => Promise<void> };
 
 const NOT_HOME = {
@@ -161,7 +169,13 @@ ${cards.map((c) => `<p style="margin:12px 0 0">Kortet lyder: “${e(c)}”</p>`)
 </div>
 <p style="margin:16px 0 0;color:#7a644f;font-size:14px">${e(shopLine)}</p>
 </div></body></html>`;
-  return { to: order.buyerEmail ?? "", subject, html, text };
+  return {
+    to: order.buyerEmail ?? "",
+    subject,
+    html,
+    text,
+    ...(shop.email ? { replyTo: shop.email } : {}),
+  };
 }
 
 /**
@@ -210,7 +224,13 @@ export function pickupReminderEmail(data: OrderForEmail): Mail {
 <p style="margin:0 0 16px">${e(call)}</p>
 <p style="margin:0;font-size:14px">${e(footer)}</p>
 </div></body></html>`;
-  return { to: order.buyerEmail ?? "", subject, html, text };
+  return {
+    to: order.buyerEmail ?? "",
+    subject,
+    html,
+    text,
+    ...(shop.email ? { replyTo: shop.email } : {}),
+  };
 }
 
 /** The owner's slip: printed for the pinboard (P1). Black and white, 80 mm. */
@@ -363,6 +383,7 @@ export async function sendPaidOrderEmails(
           orderId: data.order.id,
           kind,
           toAddress: mail.to,
+          replyTo: mail.replyTo ?? null,
           subject: mail.subject,
           html: mail.html,
           text: mail.text,
