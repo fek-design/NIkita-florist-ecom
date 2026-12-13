@@ -187,52 +187,70 @@ test.describe("signed in", () => {
     ).toBeVisible();
   });
 
-  test("Eget beløb can be switched off for the webshop", async ({ page }) => {
-    const toggle = async (on: boolean) => {
-      await page.goto("/vaerksted/levering");
-      const sw = page.getByRole("switch", { name: "Eget beløb i shoppen" });
-      if ((await sw.getAttribute("aria-checked")) !== String(on)) {
-        await sw.click();
-      }
-      await page.getByRole("button", { name: "Gem" }).click();
-      await expect(page.getByText(/^Gemt/)).toBeVisible();
-    };
-    try {
-      await toggle(false);
-      await page.goto("/anledning/bisaettelse");
-      await expect(page.getByRole("radio", { name: /Mellem/ })).toBeVisible();
-      await expect(page.getByRole("radio", { name: /Eget beløb/ })).toHaveCount(
-        0,
-      );
-    } finally {
-      await toggle(true);
-    }
-    await page.goto("/anledning/bisaettelse");
-    await expect(page.getByRole("radio", { name: /Eget beløb/ })).toBeVisible();
-  });
-
-  test("sold out with one tap reaches the occasion page", async ({ page }) => {
-    await page.goto("/vaerksted/anledninger");
-    const toggle = page.getByRole("switch", { name: "Tak udsolgt" });
-    await expect(toggle).toHaveAttribute("aria-checked", "false");
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-checked", "true");
-    try {
-      await expect(async () => {
-        await page.goto("/anledning/tak");
+  test(
+    "Eget beløb can be switched off for the webshop",
+    {
+      tag: "@shared-state",
+    },
+    async ({ page }) => {
+      const toggle = async (on: boolean) => {
+        await page.goto("/vaerksted/levering");
+        const sw = page.getByRole("switch", { name: "Eget beløb i shoppen" });
+        if ((await sw.getAttribute("aria-checked")) !== String(on)) {
+          await sw.click();
+        }
+        await page.getByRole("button", { name: "Gem" }).click();
+        await expect(page.getByText(/^Gemt/)).toBeVisible();
+      };
+      try {
+        await toggle(false);
+        await page.goto("/anledning/bisaettelse");
+        await expect(page.getByRole("radio", { name: /Mellem/ })).toBeVisible();
         await expect(
-          page.getByText("Udsolgt lige nu", { exact: true }),
-        ).toBeVisible({
-          timeout: 1000,
-        });
-      }).toPass({ timeout: 10_000 });
-    } finally {
-      // Put it back for the next run and for the other tests.
-      await page.goto("/vaerksted/anledninger");
-      await page.getByRole("switch", { name: "Tak udsolgt" }).click();
+          page.getByRole("radio", { name: /Eget beløb/ }),
+        ).toHaveCount(0);
+      } finally {
+        await toggle(true);
+      }
+      await page.goto("/anledning/bisaettelse");
       await expect(
-        page.getByRole("switch", { name: "Tak udsolgt" }),
-      ).toHaveAttribute("aria-checked", "false");
-    }
-  });
+        page.getByRole("radio", { name: /Eget beløb/ }),
+      ).toBeVisible();
+    },
+  );
+
+  test(
+    "sold out with one tap reaches the occasion page",
+    {
+      tag: "@shared-state",
+    },
+    async ({ page }) => {
+      await page.goto("/vaerksted/anledninger");
+      const toggle = page.getByRole("switch", { name: "Tak udsolgt" });
+      // A run stopped halfway can leave Tak sold out: start from "on sale".
+      if ((await toggle.getAttribute("aria-checked")) === "true") {
+        await toggle.click();
+      }
+      await expect(toggle).toHaveAttribute("aria-checked", "false");
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-checked", "true");
+      try {
+        await expect(async () => {
+          await page.goto("/anledning/tak");
+          await expect(
+            page.getByText("Udsolgt lige nu", { exact: true }),
+          ).toBeVisible({
+            timeout: 1000,
+          });
+        }).toPass({ timeout: 10_000 });
+      } finally {
+        // Put it back for the next run and for the other tests.
+        await page.goto("/vaerksted/anledninger");
+        await page.getByRole("switch", { name: "Tak udsolgt" }).click();
+        await expect(
+          page.getByRole("switch", { name: "Tak udsolgt" }),
+        ).toHaveAttribute("aria-checked", "false");
+      }
+    },
+  );
 });
