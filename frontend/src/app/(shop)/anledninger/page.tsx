@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Anledninger · Nikita Nielsen",
   description:
     "Buketter til fødselsdag, bisættelse, kærlighed, tak og bare fordi. Hver buket i tre størrelser, med prisen vist før du vælger.",
+  alternates: { canonical: "/anledninger" },
 };
 
 /** Every visible occasion (hi-fi S3, DD-13), in the owner's order. */

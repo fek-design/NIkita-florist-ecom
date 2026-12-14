@@ -22,14 +22,17 @@ export function Photo({
   sizes,
   priority = false,
   pending = false,
+  caption,
 }: {
-  photo: { url: string; alt: string } | null;
+  photo: { url: string; alt: string; position?: string } | null;
   /** Width / height, e.g. 4 / 5. */
   ratio: number;
   sizes: string;
   priority?: boolean;
   /** For a page skeleton: the photo is on its way, so the wave runs. */
   pending?: boolean;
+  /** A short line inside the photo, e.g. which size it shows. */
+  caption?: string;
 }) {
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const url = photo?.url ?? null;
@@ -48,6 +51,9 @@ export function Photo({
           sizes={sizes}
           priority={priority}
           className={styles.image}
+          style={
+            photo.position ? { objectPosition: photo.position } : undefined
+          }
           onLoad={() => setLoadedUrl(photo.url)}
           onError={() => setLoadedUrl(photo.url)}
         />
@@ -57,6 +63,7 @@ export function Photo({
           Foto kommer
         </span>
       )}
+      {photo && caption && <span className={styles.caption}>{caption}</span>}
     </div>
   );
 }

@@ -1,0 +1,1 @@
+ALTER TABLE "shop_settings" ADD COLUMN "custom_amount_enabled" boolean DEFAULT true NOT NULL;

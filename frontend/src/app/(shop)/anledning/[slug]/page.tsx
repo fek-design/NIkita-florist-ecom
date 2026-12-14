@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { OccasionChoices } from "@/components/occasion-choices";
+import { JsonLd } from "@/components/json-ld";
 import { Photo } from "@/components/photo";
 import { getDeliveryRules, getOccasion } from "@/lib/catalog";
 import { photoFor } from "@/lib/photo-for";
@@ -18,6 +19,7 @@ export async function generateMetadata({
   return {
     title: `${occasion.name} · Nikita Nielsen`,
     description: `${occasion.intro} Levering i Holbæk og omegn, eller hent i butikken i Tuse.`,
+    alternates: { canonical: `/anledning/${occasion.slug}` },
   };
 }
 
@@ -118,13 +120,5 @@ function ProductData({
       url,
     },
   };
-  return (
-    <script
-      type="application/ld+json"
-      // JSON from our own catalogue; "<" escaped so text cannot end the tag.
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(data).replace(/</g, "\\u003c"),
-      }}
-    />
-  );
+  return <JsonLd data={data} />;
 }

@@ -101,7 +101,7 @@ export function registerShopRoutes(app: FastifyInstance, options: AuthOptions) {
       .send(publicDetails(shop));
   });
 
-  app.get("/vaerksted/shop", { preHandler: guard }, async (_request, reply) => {
+  app.get("/vaerksted/shop", { onRequest: guard }, async (_request, reply) => {
     const shop = await getShopDetails(db());
     const [account] = await db()
       .select({ loginEmail: owner.loginEmail })
@@ -113,7 +113,7 @@ export function registerShopRoutes(app: FastifyInstance, options: AuthOptions) {
 
   app.put<{ Body: ShopDetails }>(
     "/vaerksted/shop",
-    { preHandler: guard, schema: { body: detailsSchema } },
+    { onRequest: guard, schema: { body: detailsSchema } },
     async (request, reply) => {
       const at = now();
       const before = await getShopDetails(db());
@@ -167,7 +167,7 @@ export function registerShopRoutes(app: FastifyInstance, options: AuthOptions) {
   app.post<{ Body: { newEmail: string } }>(
     "/vaerksted/login-email/start",
     {
-      preHandler: guard,
+      onRequest: guard,
       schema: {
         body: {
           type: "object",
@@ -201,7 +201,7 @@ export function registerShopRoutes(app: FastifyInstance, options: AuthOptions) {
   app.post<{ Body: { code: string } }>(
     "/vaerksted/login-email/confirm",
     {
-      preHandler: guard,
+      onRequest: guard,
       schema: {
         body: {
           type: "object",

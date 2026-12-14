@@ -7,6 +7,7 @@ export type WeekdayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 export type Settings = {
   deliveryFeeOere: number;
   cardPriceOere: number;
+  customAmountEnabled: boolean;
   sameDayCutoff: string;
   /** "HH:MM" the day before; null: no limit (Felix, 2 Dec: 18:00). */
   nextDayCutoff: string | null;

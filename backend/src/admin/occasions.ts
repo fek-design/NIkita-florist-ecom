@@ -181,7 +181,7 @@ export function registerOccasionAdminRoutes(
   // B4: every occasion in her order, hidden ones too, and the featured one.
   app.get(
     "/vaerksted/occasions",
-    { preHandler: guard },
+    { onRequest: guard },
     async (_request, reply) => {
       const rows = await db()
         .select({
@@ -218,7 +218,7 @@ export function registerOccasionAdminRoutes(
   }>(
     "/vaerksted/occasions/:id",
     {
-      preHandler: guard,
+      onRequest: guard,
       schema: {
         params: idParams,
         body: {
@@ -255,7 +255,7 @@ export function registerOccasionAdminRoutes(
   // B5: one occasion with its three sizes and its four photo slots.
   app.get<{ Params: { id: number } }>(
     "/vaerksted/occasions/:id",
-    { preHandler: guard, schema: { params: idParams } },
+    { onRequest: guard, schema: { params: idParams } },
     async (request, reply) => {
       const id = request.params.id;
       const [occasion] = await db()
@@ -335,7 +335,7 @@ export function registerOccasionAdminRoutes(
 
   app.put<{ Params: { id: number }; Body: OccasionBody }>(
     "/vaerksted/occasions/:id",
-    { preHandler: guard, schema: { params: idParams, body: occasionBody } },
+    { onRequest: guard, schema: { params: idParams, body: occasionBody } },
     async (request, reply) => {
       const problem = tiersProblem(request.body.tiers);
       if (problem) return reply.code(400).send({ error: problem });
@@ -353,7 +353,7 @@ export function registerOccasionAdminRoutes(
   // never changes afterwards, so shared links and carts keep working.
   app.post<{ Body: OccasionBody }>(
     "/vaerksted/occasions",
-    { preHandler: guard, schema: { body: occasionBody } },
+    { onRequest: guard, schema: { body: occasionBody } },
     async (request, reply) => {
       const problem = tiersProblem(request.body.tiers);
       if (problem) return reply.code(400).send({ error: problem });
@@ -389,7 +389,7 @@ export function registerOccasionAdminRoutes(
   app.put<{ Body: { occasionId: number | null } }>(
     "/vaerksted/featured",
     {
-      preHandler: guard,
+      onRequest: guard,
       schema: {
         body: {
           type: "object",
@@ -442,7 +442,7 @@ export function registerOccasionAdminRoutes(
   }>(
     "/vaerksted/occasions/:id/photo",
     {
-      preHandler: guard,
+      onRequest: guard,
       bodyLimit: PHOTO_LIMIT,
       schema: {
         params: idParams,
@@ -505,7 +505,7 @@ export function registerOccasionAdminRoutes(
   // "Fjern": empties one slot; the storefront falls back to Mellem.
   app.delete<{ Params: { id: number; slot: Slot } }>(
     "/vaerksted/occasions/:id/photo/:slot",
-    { preHandler: guard, schema: { params: slotParams } },
+    { onRequest: guard, schema: { params: slotParams } },
     async (request, reply) => {
       const { id, slot } = request.params;
       const removed = await db().transaction((tx) => emptySlot(tx, id, slot));

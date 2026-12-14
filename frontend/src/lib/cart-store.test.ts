@@ -72,6 +72,15 @@ describe("cart store", () => {
     expect(cartTotals(getCart()).totalOere).toBe(2 * 37000 + 8000);
   });
 
+  it("leaves out an Eget beløb line flagged below the new minimum", () => {
+    addToCart(line(), delivery);
+    addToCart(
+      line({ tier: "eget", unitPriceOere: 42500, belowMinimumOere: 45000 }),
+      delivery,
+    );
+    expect(cartTotals(getCart()).bouquetsOere).toBe(35000);
+  });
+
   it("charges no fee for a pickup", () => {
     addToCart(line(), pickup);
     expect(cartTotals(getCart()).totalOere).toBe(35000);

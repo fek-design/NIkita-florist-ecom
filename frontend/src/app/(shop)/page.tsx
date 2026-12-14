@@ -9,13 +9,17 @@ import { openingHoursInWords } from "@/lib/opening-hours";
 import { phoneHref, shopAddress } from "@/lib/shop";
 import { getShop } from "@/lib/shop-server";
 import { heroPhoto } from "@/lib/hero";
-import { NIKITA_PHOTO } from "@/lib/stand-ins";
+import { NIKITA_PHOTO } from "@/lib/shop-photos";
+import { JsonLd } from "@/components/json-ld";
+import { floristData } from "@/lib/structured-data";
+import { siteUrl } from "@/env";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Nikita Nielsen · Blomster fra Tuse",
   description:
     "Håndbundne buketter fra Nikitas værksted i Tuse. Levering i Holbæk og omegn, eller hent selv i butikken.",
+  alternates: { canonical: "/" },
 };
 
 /**
@@ -37,40 +41,47 @@ export default async function Home() {
 
   return (
     <>
-      <div className={styles.hero}>
-        {/* Månedens buket's own photo, or Nikita (hero-from-featured). */}
-        <Photo
-          photo={heroPhoto(featured)}
-          ratio={4 / 5}
-          sizes="100vw"
-          priority
-        />
-      </div>
+      {/* The shop for search engines and AI answers: name, address, phone,
+          hours, the same as on the page (local SEO, GEO). */}
+      <JsonLd data={floristData(shop, rules, siteUrl())} />
+      {/* From 1024 px the photo and Månedens buket sit side by side, 7 and
+          5 columns like the occasion page (DD-69, Felix, 10 Dec). */}
+      <div className={styles.top}>
+        <div className={styles.hero}>
+          {/* Månedens buket's hero photo, or the shop's own (own-photos). */}
+          <Photo
+            photo={heroPhoto(featured)}
+            ratio={4 / 5}
+            sizes="(min-width: 1024px) 648px, 100vw"
+            priority
+          />
+        </div>
 
-      <section className={styles.featured} aria-labelledby="anbefaling">
-        {/* V0.4 (Felix, 5 Dec): the recommendation directly under its own
+        <section className={styles.featured} aria-labelledby="anbefaling">
+          {/* V0.4 (Felix, 5 Dec): the recommendation directly under its own
             photo, then the shop sentence as a quiet Sand line. The sentence
             stays the page's h1 for search engines (P10); it comes after the
             group in the source too, so the reading order is the visual one
             (WCAG 1.3.2). */}
-        {featured && (
-          <div className={styles.pick}>
-            <p className={styles.label}>Månedens buket</p>
-            <h2 id="anbefaling" className={styles.featuredName}>
-              {featured.name}
-            </h2>
-            <Link
-              href={`/anledning/${featured.slug}`}
-              className={styles.primary}
-            >
-              Se fra {kroner(featured.fromPriceOere)}
-            </Link>
-          </div>
-        )}
-        <h1 className={styles.intro}>
-          Håndbundne buketter fra Nikitas værksted i Tuse.
-        </h1>
-      </section>
+          {featured && (
+            <div className={styles.pick}>
+              <p className={styles.label}>Månedens buket</p>
+              <h2 id="anbefaling" className={styles.featuredName}>
+                {featured.name}
+              </h2>
+              <Link
+                href={`/anledning/${featured.slug}`}
+                className={styles.primary}
+              >
+                Se fra {kroner(featured.fromPriceOere)}
+              </Link>
+            </div>
+          )}
+          <h1 className={styles.intro}>
+            Håndbundne buketter fra Nikitas værksted i Tuse.
+          </h1>
+        </section>
+      </div>
 
       <section className={styles.occasions} aria-labelledby="anledninger">
         <h2 id="anledninger">Hvad betyder blomsterne for dig?</h2>

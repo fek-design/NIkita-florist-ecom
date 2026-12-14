@@ -1,5 +1,9 @@
 // What "I dag" (B2) and the order (B3) read from the backend, and the words
 // she sees for it.
+import type { LineSize } from "@/lib/catalog";
+import { SIZE_NAME } from "@/lib/sizes";
+import { kroner } from "@/lib/format";
+
 export type Kind = "delivery" | "funeral" | "pickup";
 type Tier = "lille" | "mellem" | "stor";
 
@@ -15,7 +19,12 @@ export type DayOrder = {
   postcode: string | null;
   town: string | null;
   paid: boolean;
-  bouquets: { name: string; tier: Tier; quantity: number }[];
+  bouquets: {
+    name: string;
+    tier: LineSize;
+    unitPriceOere?: number;
+    quantity: number;
+  }[];
 };
 
 export type Day = {
@@ -52,18 +61,15 @@ export type OrderDetail = {
   comment: string | null;
   bouquets: {
     name: string;
-    tier: Tier;
+    tier: LineSize;
+    unitPriceOere?: number;
     quantity: number;
     cardMessage: string;
     wish: string;
   }[];
 };
 
-export const TIER: Record<Tier, string> = {
-  lille: "Lille",
-  mellem: "Mellem",
-  stor: "Stor",
-};
+export const TIER = SIZE_NAME;
 
 export const NOT_HOME: Record<NonNullable<OrderDetail["notHome"]>, string> = {
   door: "Stil den ved døren",
@@ -74,13 +80,20 @@ export const NOT_HOME: Record<NonNullable<OrderDetail["notHome"]>, string> = {
 /** 14 → "kl. 14–15" */
 export const slot = (hour: number) => `kl.\u00a0${hour}–${hour + 1}`;
 
-/** "2 × Fødselsdag, mellem buket": occasion and size told apart in words. */
+/** "2 × Fødselsdag, mellem buket": occasion and size told apart in words.
+ *  A custom amount: "Fødselsdag, buket til 425 kr." (custom-amount). */
 export const bouquetName = (b: {
   name: string;
-  tier: Tier;
+  tier: LineSize;
+  unitPriceOere?: number;
   quantity: number;
-}) =>
-  `${b.quantity > 1 ? `${b.quantity} × ` : ""}${b.name}, ${TIER[b.tier].toLowerCase()} ${b.quantity > 1 ? "buketter" : "buket"}`;
+}) => {
+  const count = b.quantity > 1 ? `${b.quantity} × ` : "";
+  const noun = b.quantity > 1 ? "buketter" : "buket";
+  return b.tier === "eget"
+    ? `${count}${b.name}, ${noun} til ${b.unitPriceOere ? kroner(b.unitPriceOere) : "eget beløb"}`
+    : `${count}${b.name}, ${TIER[b.tier].toLowerCase()} ${noun}`;
+};
 
 /** What kind of job: "Levering", "Levering til bisættelse", "Afhentning". */
 export const KIND: Record<Kind, string> = {
@@ -108,4 +121,6 @@ export type TillData = {
     tiers: { tier: Tier; priceOere: number }[];
   }[];
   cardPriceOere: number;
+  /** Ceiling for "Eget beløb" (change custom-amount). */
+  maxCustomAmountOere?: number;
 };

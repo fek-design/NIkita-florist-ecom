@@ -9,6 +9,7 @@ import {
 } from "../db/schema.js";
 import {
   loadPricingCatalog,
+  MAX_CUSTOM_AMOUNT_OERE,
   priceOrder,
   type PricingCatalog,
   type PricingRequest,
@@ -49,12 +50,85 @@ const catalog: PricingCatalog = {
   cardPriceOere: 2000,
   zone: new Set(["4300"]),
   pickupEnabled: true,
+  customAmountEnabled: true,
 };
 
 const delivery = (
   items: PricingRequest["items"],
   postcode = "4300",
 ): PricingRequest => ({ items, fulfilment: "delivery", postcode });
+
+describe("custom amount (Eget beløb)", () => {
+  const eget = (amountOere: unknown) =>
+    priceOrder(
+      delivery([
+        {
+          occasionId: 1,
+          tier: "eget",
+          amountOere,
+          quantity: 1,
+        } as PricingRequest["items"][number],
+      ]),
+      catalog,
+    );
+
+  it("prices the buyer's amount, plus delivery", () => {
+    const r = eget(42500);
+    expect(r.ok && r.lines[0]).toMatchObject({
+      tier: "eget",
+      unitPriceOere: 42500,
+    });
+    expect(r.ok && r.totalOere).toBe(50500);
+  });
+
+  it("is refused when Nikita has switched it off for the webshop", () => {
+    const off = priceOrder(
+      delivery([
+        {
+          occasionId: 1,
+          tier: "eget",
+          amountOere: 42500,
+          quantity: 1,
+        } as PricingRequest["items"][number],
+      ]),
+      { ...catalog, customAmountEnabled: false },
+    );
+    expect(off).toEqual({
+      ok: false,
+      problems: [{ code: "custom_amount_off", line: 1 }],
+    });
+  });
+
+  it("accepts exactly Lille's price and exactly the ceiling", () => {
+    expect(eget(30000).ok).toBe(true);
+    expect(eget(MAX_CUSTOM_AMOUNT_OERE).ok).toBe(true);
+  });
+
+  it("refuses below Lille, above the ceiling, øre, and no amount", () => {
+    for (const bad of [
+      29900,
+      MAX_CUSTOM_AMOUNT_OERE + 100,
+      42550,
+      undefined,
+      "425",
+    ]) {
+      expect(eget(bad)).toEqual({
+        ok: false,
+        problems: [{ code: "custom_amount_out_of_range", line: 1 }],
+      });
+    }
+  });
+
+  it("still ignores an amount sent with a fixed size", () => {
+    const r = priceOrder(
+      delivery([
+        { occasionId: 1, tier: "mellem", amountOere: 100, quantity: 1 },
+      ]),
+      catalog,
+    );
+    expect(r.ok && r.lines[0]!.unitPriceOere).toBe(40000);
+  });
+});
 
 describe("priceOrder", () => {
   it("adds 20 kr. per bouquet with a card, times its quantity", () => {

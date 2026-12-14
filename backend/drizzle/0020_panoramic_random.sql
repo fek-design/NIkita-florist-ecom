@@ -1,0 +1,2 @@
+CREATE TYPE "public"."line_size" AS ENUM('lille', 'mellem', 'stor', 'eget');--> statement-breakpoint
+ALTER TABLE "order_lines" ALTER COLUMN "tier" SET DATA TYPE "public"."line_size" USING "tier"::text::"public"."line_size";

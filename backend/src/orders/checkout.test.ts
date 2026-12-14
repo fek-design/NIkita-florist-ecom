@@ -113,6 +113,53 @@ describe("POST /checkout", () => {
     });
   });
 
+  it("takes a custom amount within bounds", async () => {
+    const res = await post(
+      delivery({
+        items: [
+          { slug: "bisaettelse", tier: "eget", amountOere: 42500, quantity: 1 },
+        ],
+      }),
+    );
+    expect(res.statusCode).toBe(201);
+    const [line] = await db.select().from(orderLines);
+    expect(line).toMatchObject({ tier: "eget", unitPriceOere: 42500 });
+    const [order] = await db.select().from(orders);
+    expect(order!.totalOere).toBe(50500);
+    // Stripe's line reads "Bisættelse · Eget beløb" (SIZE_NAME, sizes.test).
+    expect(sessions[0]!.lines[0]).toMatchObject({
+      tier: "eget",
+      unitPriceOere: 42500,
+    });
+  });
+
+  it("refuses a custom amount below Lille's price", async () => {
+    const res = await post(
+      delivery({
+        items: [
+          { slug: "bisaettelse", tier: "eget", amountOere: 25000, quantity: 1 },
+        ],
+      }),
+    );
+    expect(res.statusCode).toBe(422);
+    expect(codes(res)).toContain("custom_amount_out_of_range");
+    expect(await db.select().from(orders)).toEqual([]);
+  });
+
+  it("refuses a custom amount when Nikita has switched it off", async () => {
+    await db.update(shopSettings).set({ customAmountEnabled: false });
+    const res = await post(
+      delivery({
+        items: [
+          { slug: "bisaettelse", tier: "eget", amountOere: 42500, quantity: 1 },
+        ],
+      }),
+    );
+    expect(res.statusCode).toBe(422);
+    expect(codes(res)).toContain("custom_amount_off");
+    expect(await db.select().from(orders)).toEqual([]);
+  });
+
   it("ignores amounts sent by the browser", async () => {
     // Unknown fields are dropped before the handler sees them; the price
     // comes from the catalogue only.
@@ -264,6 +311,34 @@ describe("POST /checkout", () => {
       payload: delivery(),
     });
     expect(res.statusCode).toBe(503);
+  });
+});
+
+describe("checkout rate limit", () => {
+  const limited = buildApp({
+    getDatabase: () => db,
+    now: () => NOW,
+    pingDatabase: async () => 1,
+    paymentProvider: fakeProvider,
+    frontendUrl: "https://shop.test",
+    getStripeIps: async () => null,
+    checkoutLimit: { max: 2, windowMs: 600_000 },
+  });
+  const from = (ip: string) =>
+    limited.inject({
+      method: "POST",
+      url: "/checkout",
+      payload: delivery(),
+      headers: { "x-forwarded-for": `${ip}, 10.0.0.1` },
+    });
+
+  it("answers 429 after the limit, per address", async () => {
+    expect((await from("203.0.113.5")).statusCode).not.toBe(429);
+    expect((await from("203.0.113.5")).statusCode).not.toBe(429);
+    const third = await from("203.0.113.5");
+    expect(third.statusCode).toBe(429);
+    expect(third.json()).toEqual({ error: "too many tries" });
+    expect((await from("203.0.113.6")).statusCode).not.toBe(429);
   });
 });
 

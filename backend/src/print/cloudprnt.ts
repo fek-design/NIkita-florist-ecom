@@ -13,6 +13,7 @@ import { loadOrders, slipContent } from "../email/order-emails.js";
 import { sameHash, sha256 } from "../admin/secrets.js";
 import { morningImage, slipImage } from "./slip-image.js";
 import { ordersOn } from "../admin/orders.js";
+import { sizeText } from "../lib/sizes.js";
 import { danishLongDate } from "../email/order-emails.js";
 
 /** A job handed out but not confirmed within this is offered again. */
@@ -137,7 +138,7 @@ export function registerCloudPrntRoutes(
     return reply.code(200).send();
   }
 
-  app.post("/cloudprnt", { preHandler: guard }, async (_request, reply) => {
+  app.post("/cloudprnt", { onRequest: guard }, async (_request, reply) => {
     const at = now();
     await db().update(shopSettings).set({ printerSeenAt: at });
     const job = await waitingJob(at);
@@ -154,7 +155,7 @@ export function registerCloudPrntRoutes(
 
   app.get<{ Querystring: Record<string, string> }>(
     "/cloudprnt",
-    { preHandler: guard },
+    { onRequest: guard },
     async (request, reply) => {
       if ("delete" in request.query) return confirm(request.query, reply);
       const at = now();
@@ -195,12 +196,10 @@ export function registerCloudPrntRoutes(
 
   app.delete<{ Querystring: Record<string, string> }>(
     "/cloudprnt",
-    { preHandler: guard },
+    { onRequest: guard },
     async (request, reply) => confirm(request.query, reply),
   );
 }
-
-const TIER_NAME = { lille: "Lille", mellem: "Mellem", stor: "Stor" } as const;
 
 /** P2's short words for "if nobody is home". */
 function notHomeShort(order: {
@@ -225,7 +224,7 @@ export async function morningSheet(
     d.lines
       .map(
         (l) =>
-          `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.name} · ${TIER_NAME[l.tier]}`,
+          `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.name} · ${sizeText(l.tier, l.unitPriceOere)}`,
       )
       .join(", ");
   const deliveries = day

@@ -2,6 +2,7 @@
 // (D-016: kept small so a later switch does not touch the rest).
 import Stripe from "stripe";
 import type { PricedLine } from "../orders/pricing.js";
+import { SIZE_NAME } from "../lib/sizes.js";
 
 /** Stripe's shortest Checkout Session is 30 minutes; one more as margin. */
 export const SESSION_MINUTES = 31;
@@ -23,8 +24,6 @@ export type PaymentProvider = {
   ) => Promise<{ id: string; url: string }>;
 };
 
-const TIER_NAME = { lille: "Lille", mellem: "Mellem", stor: "Stor" } as const;
-
 export function stripeProvider(secretKey: string): PaymentProvider {
   const stripe = new Stripe(secretKey);
   return {
@@ -36,7 +35,7 @@ export function stripeProvider(secretKey: string): PaymentProvider {
             currency: "dkk",
             unit_amount: line.unitPriceOere,
             product_data: {
-              name: `${line.occasionName} · ${TIER_NAME[line.tier]}`,
+              name: `${line.occasionName} · ${SIZE_NAME[line.tier]}`,
             },
           },
         },

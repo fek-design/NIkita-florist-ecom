@@ -42,6 +42,8 @@ export type AppOptions = {
   stripeIpCheck?: "report" | "enforce" | "off";
   /** Replaced in tests; by default Stripe with STRIPE_SECRET_KEY. */
   paymentProvider?: PaymentProvider | null;
+  /** Replaced in tests; by default CHECKOUT_LIMIT. */
+  checkoutLimit?: { max: number; windowMs: number };
   /** The shop's address for Stripe's return links; FRONTEND_URL. */
   frontendUrl?: string;
   /** Replaced in tests; by default SMTP from the SMTP_* variables. */
@@ -121,6 +123,7 @@ export function registerRoutes(
         options.frontendUrl ??
         process.env.FRONTEND_URL ??
         "http://localhost:3000",
+      limit: options.checkoutLimit,
     },
     options.now,
   );

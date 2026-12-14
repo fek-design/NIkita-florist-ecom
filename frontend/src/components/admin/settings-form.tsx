@@ -27,6 +27,7 @@ const SHOWN = 4;
 export function SettingsForm({ initial }: { initial: Settings }) {
   const [fee, setFee] = useState(kronerInput(initial.deliveryFeeOere));
   const [card, setCard] = useState(kronerInput(initial.cardPriceOere));
+  const [customAmount, setCustomAmount] = useState(initial.customAmountEnabled);
   const [cutoff, setCutoff] = useState(initial.sameDayCutoff);
   const [sameDay, setSameDay] = useState(initial.sameDayCutoff !== "00:00");
   const [nextDay, setNextDay] = useState(initial.nextDayCutoff ?? "18:00");
@@ -146,6 +147,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
     const body: Settings = {
       deliveryFeeOere,
       cardPriceOere,
+      customAmountEnabled: customAmount,
       sameDayCutoff: sameDay ? cutoff : "00:00",
       nextDayCutoff: sameDay ? null : nextDay,
       deliveryWeekdays: [...weekdays].sort((a, b) => a - b),
@@ -259,6 +261,24 @@ export function SettingsForm({ initial }: { initial: Settings }) {
           setCard,
           "Prisen for et kort med hilsen. 0 kr. gør kortet gratis.",
         )}
+        {/* Change custom-amount: the webshop's "Eget beløb" (lo-fi screen 6,
+            "Kunden må skrive eget beløb"). The till always has it. Placement
+            next to the card price is a proposal for Felix. */}
+        <div className={styles.switchRow}>
+          <span className={styles.orderText}>
+            <span className={styles.label}>Eget beløb i shoppen</span>
+            <span className={styles.hint}>
+              {customAmount
+                ? "Kunder kan skrive deres eget beløb, fra anledningens Lille-pris op til 5.000 kr."
+                : "Slået fra: kunder vælger Lille, Mellem eller Stor. I kassen kan du stadig vælge eget beløb."}
+            </span>
+          </span>
+          <Switch
+            checked={customAmount}
+            label="Eget beløb i shoppen"
+            onChange={setCustomAmount}
+          />
+        </div>
         {/* No same-day ordering is stored as a cut-off of 00:00 (owner,
             27 Nov; migration 0008); a switch says so in words instead. */}
         <div className={styles.switchRow}>

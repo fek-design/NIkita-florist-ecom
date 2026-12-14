@@ -18,6 +18,9 @@ A 6-week education project (10 Nov – 20 Dec 2026) by Felix, judged on the reas
 | Every technical decision and dependency                            | [docs/decisions.md](docs/decisions.md)                             |
 | Every account, key and secret, and what happens to it at hand-over | [docs/handover.md](docs/handover.md)                               |
 | How each piece of work was thought through, dead ends included     | [docs/process/](docs/process/)                                     |
+| Running the shop: deploy, roll back, what to do when it breaks     | [docs/runbook.md](docs/runbook.md)                                 |
+| How the owner uses the back office (Danish)                        | [docs/owner-manual.md](docs/owner-manual.md)                       |
+| Personal data: map, processors, retention, requests (GDPR)         | [docs/gdpr.md](docs/gdpr.md)                                       |
 
 ## How it is built
 

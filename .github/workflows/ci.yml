@@ -50,3 +50,69 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  secrets:
+    name: Secret scan (whole history)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      # gitleaks' own action needs a licence for organisations; the binary
+      # does not. Pinned version, checked against the release's checksums.
+      - name: Install gitleaks
+        env:
+          VERSION: 8.30.1
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v$VERSION"
+          file="gitleaks_${VERSION}_linux_x64.tar.gz"
+          curl -fsSLO "$base/$file"
+          curl -fsSL "$base/gitleaks_${VERSION}_checksums.txt" | grep " $file\$" | sha256sum -c -
+          tar -xzf "$file" gitleaks
+      # Reviewed false positives are listed in .gitleaksignore.
+      - run: ./gitleaks git --redact --no-banner .
+
+  e2e:
+    name: End-to-end (phone)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: florist
+          POSTGRES_PASSWORD: florist
+          POSTGRES_DB: florist
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U florist"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    # No Stripe keys and no owner login here: those tests skip themselves.
+    env:
+      DATABASE_URL: postgres://florist:florist@localhost:5432/florist
+      JOB_SECRET: ci-only-not-a-secret
+      FRONTEND_URL: http://localhost:3000
+      BACKEND_URL: http://localhost:4000
+      SITE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:migrate -w backend
+      - run: npm run db:seed -w backend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: frontend/test-results
+          retention-days: 7

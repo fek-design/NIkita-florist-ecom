@@ -108,8 +108,16 @@ Skill checkup for hardening moves with it, to 5 Dec.
 | storefront 6.3 | Preview deploy checked; mobile Lighthouse baseline with date and scores | Claude | hardening, 5–6 Dec |
 | hifi-design 4.1 | 44 px targets and contrast pairs checked on the live pages | Claude | hardening (accessibility pass) |
 | storefront 6.3b | Annotated screenshots of the storefront screens | Claude, for Felix | report material, 9 Dec |
-| hifi-design 5.8 | Add-ons (chocolate): one-tap on B8a and on the occasion page; 14-day withdrawal for non-perishables (P12) | its own change | when the owner confirms prices in writing |
+| hifi-design 5.8 | Add-ons (chocolate): one-tap on B8a and on the occasion page; 14-day withdrawal for non-perishables (P12) | its own change | **parked 10 Dec** under "Future implementations" below |
+| storefront-polish 3.4 | VoiceOver spot check of the calendar: a closed day and today (names already checked in the accessibility tree, 10 Dec) | Felix | before the usability test |
 | owner-back-office 10.1 | One manual run of the scheduled jobs | Felix sets `JOB_SECRET` and `JOBS_URL` on GitHub | merge and deploy |
+
+**Future implementations (after the deadline).** Parked on purpose, with what is already known, so they can be picked up after the hand-over without redoing the research:
+
+| What | What is known | Parked |
+|---|---|---|
+| Add-ons ("upsells"): two kinds of Aalborg chocolate (100 and 120 kr., owner interview 27 Nov) | Felix, 10 Dec: offered between the occasion page and the cart (the "Lagt i kurven" sheet) or in the cart, as photo cards so the pictures sell; both kinds managed in the back office (name, price, photo, on/off, sold out); one tap on the till (DD-22, Forslag 4). Chocolate keeps the 14-day right of withdrawal (P12), so the terms get a sentence. Needs the box photos | Felix, 10 Dec: "outside the scope of the deadline" |
+| Marquee | From the photo-direction explore | Idea list |
 
 **Skill checkups** (the gate process in [CLAUDE.md, Skill policy](../CLAUDE.md), at phase boundaries only):
 - 10 Nov: design phase, first checkup (change `prepare-design-workflow`)
@@ -176,6 +184,8 @@ The highest-risk week. Start with payment integration on day one.
 **Exit criteria:** an order placed on the site reaches the florist and confirms to the customer with no manual step. The owner has processed a test order alone. **Feature freeze.**
 
 ### Week 5: Hardening (7–13 Dec)
+
+**Status 10 Dec** ([process note](../docs/process/2026-12-10-hardening.md), dated results there): OWASP review of the admin routes done (guard moved before body parsing, every route tested for 401); headers checked; checkout rate-limited (login already was; there is no contact endpoint); history scanned (one reviewed false positive), scan in CI; backup workflow built and a restore rehearsed locally; Lighthouse accessibility 100 and layout shift 0 on home, product, cart, checkout; axe 0 violations on 11 pages; WebKit and Firefox pass the e2e suite (one Safari bug found and fixed). Waiting on Felix: backup secrets and a real restore, webhook IP check to `enforce` after production logs, LCP on the live preview, two-factor on Stripe.
 
 **Security**
 

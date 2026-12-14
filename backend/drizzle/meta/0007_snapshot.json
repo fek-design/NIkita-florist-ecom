@@ -166,12 +166,8 @@
           "name": "email_outbox_order_id_orders_id_fk",
           "tableFrom": "email_outbox",
           "tableTo": "orders",
-          "columnsFrom": [
-            "order_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["order_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -181,10 +177,7 @@
         "email_outbox_one_per_kind": {
           "name": "email_outbox_one_per_kind",
           "nullsNotDistinct": false,
-          "columns": [
-            "order_id",
-            "kind"
-          ]
+          "columns": ["order_id", "kind"]
         }
       },
       "policies": {},
@@ -251,12 +244,8 @@
           "name": "occasion_photos_occasion_id_occasions_id_fk",
           "tableFrom": "occasion_photos",
           "tableTo": "occasions",
-          "columnsFrom": [
-            "occasion_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["occasion_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -310,12 +299,8 @@
           "name": "occasion_tiers_occasion_id_occasions_id_fk",
           "tableFrom": "occasion_tiers",
           "tableTo": "occasions",
-          "columnsFrom": [
-            "occasion_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["occasion_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -323,10 +308,7 @@
       "compositePrimaryKeys": {
         "occasion_tiers_occasion_id_tier_pk": {
           "name": "occasion_tiers_occasion_id_tier_pk",
-          "columns": [
-            "occasion_id",
-            "tier"
-          ]
+          "columns": ["occasion_id", "tier"]
         }
       },
       "uniqueConstraints": {},
@@ -436,9 +418,7 @@
         "occasions_slug_unique": {
           "name": "occasions_slug_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         }
       },
       "policies": {},
@@ -515,12 +495,8 @@
           "name": "order_lines_order_id_orders_id_fk",
           "tableFrom": "order_lines",
           "tableTo": "orders",
-          "columnsFrom": [
-            "order_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["order_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -528,12 +504,8 @@
           "name": "order_lines_occasion_id_occasions_id_fk",
           "tableFrom": "order_lines",
           "tableTo": "occasions",
-          "columnsFrom": [
-            "occasion_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["occasion_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -541,10 +513,7 @@
       "compositePrimaryKeys": {
         "order_lines_order_id_line_no_pk": {
           "name": "order_lines_order_id_line_no_pk",
-          "columns": [
-            "order_id",
-            "line_no"
-          ]
+          "columns": ["order_id", "line_no"]
         }
       },
       "uniqueConstraints": {},
@@ -792,30 +761,22 @@
         "orders_number_unique": {
           "name": "orders_number_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "number"
-          ]
+          "columns": ["number"]
         },
         "orders_token_unique": {
           "name": "orders_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         },
         "orders_stripeSessionId_unique": {
           "name": "orders_stripeSessionId_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "stripe_session_id"
-          ]
+          "columns": ["stripe_session_id"]
         },
         "orders_stripePaymentIntentId_unique": {
           "name": "orders_stripePaymentIntentId_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "stripe_payment_intent_id"
-          ]
+          "columns": ["stripe_payment_intent_id"]
         }
       },
       "policies": {},
@@ -1000,82 +961,47 @@
     "public.email_kind": {
       "name": "email_kind",
       "schema": "public",
-      "values": [
-        "confirmation",
-        "owner_slip"
-      ]
+      "values": ["confirmation", "owner_slip"]
     },
     "public.email_status": {
       "name": "email_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "sent",
-        "failed"
-      ]
+      "values": ["pending", "sent", "failed"]
     },
     "public.fulfilment": {
       "name": "fulfilment",
       "schema": "public",
-      "values": [
-        "delivery",
-        "pickup"
-      ]
+      "values": ["delivery", "pickup"]
     },
     "public.not_home": {
       "name": "not_home",
       "schema": "public",
-      "values": [
-        "door",
-        "neighbour",
-        "call_buyer"
-      ]
+      "values": ["door", "neighbour", "call_buyer"]
     },
     "public.order_source": {
       "name": "order_source",
       "schema": "public",
-      "values": [
-        "web",
-        "phone",
-        "shop"
-      ]
+      "values": ["web", "phone", "shop"]
     },
     "public.payment_channel": {
       "name": "payment_channel",
       "schema": "public",
-      "values": [
-        "stripe",
-        "at_pickup",
-        "in_shop"
-      ]
+      "values": ["stripe", "at_pickup", "in_shop"]
     },
     "public.payment_state": {
       "name": "payment_state",
       "schema": "public",
-      "values": [
-        "pending",
-        "paid",
-        "expired",
-        "refunded"
-      ]
+      "values": ["pending", "paid", "expired", "refunded"]
     },
     "public.photo_role": {
       "name": "photo_role",
       "schema": "public",
-      "values": [
-        "main",
-        "scale",
-        "detail"
-      ]
+      "values": ["main", "scale", "detail"]
     },
     "public.tier": {
       "name": "tier",
       "schema": "public",
-      "values": [
-        "lille",
-        "mellem",
-        "stor"
-      ]
+      "values": ["lille", "mellem", "stor"]
     }
   },
   "schemas": {},

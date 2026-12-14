@@ -6,7 +6,7 @@ The pages a customer uses to choose flowers on a phone: the occasions, one occas
 ## Requirements
 
 ### Requirement: Front page leads with a featured bouquet and the top occasions
-The front page SHALL follow Felix's design (DD-01), in this order: hero photo, one featured bouquet (DD-04), the four best-selling visible occasions, a "Se alle" button to the category page, and "Besøg Nikita". The hero photo SHALL be the main photo of the featured bouquet, cropped to fill the hero without distortion, with that photo's alt text. When no bouquet is featured or shown, or the featured bouquet has no photo, the hero SHALL show the photo of the owner in front of her shop. Each occasion card SHALL show its main photo or a Linen placeholder, its name and its lowest price ("fra 250 kr."). Until orders exist, the owner's sort order SHALL stand in for best-selling.
+The front page SHALL follow Felix's design (DD-01), in this order: hero photo, one featured bouquet (DD-04), the four best-selling visible occasions, a "Se alle" button to the category page, and "Besøg Nikita". The hero photo SHALL be the featured bouquet's hero photo, or without one its Mellem photo, cropped to fill the hero without distortion, with that photo's alt text. When no bouquet is featured or shown, or the featured bouquet has neither photo, the hero SHALL show the photo of the owner in front of her shop. Each occasion card SHALL show its Mellem photo or the "Foto kommer" placeholder, its name and its lowest price ("fra 250 kr."). Until orders exist, the owner's sort order SHALL stand in for best-selling.
 
 #### Scenario: Front page on a phone
 - **WHEN** a visitor opens the front page at 390 px wide
@@ -21,12 +21,28 @@ The front page SHALL follow Felix's design (DD-01), in this order: hero photo, o
 - **THEN** its card says "Udsolgt" in text, not only by colour or opacity
 
 #### Scenario: Hero follows the featured bouquet
-- **WHEN** the owner chooses another bouquet with "Skift", or saves a new main photo for the featured bouquet
-- **THEN** the front page hero shows that bouquet's main photo the next time the page is opened, filling the hero without being stretched
+- **WHEN** the owner chooses another bouquet with "Skift", or saves a new hero photo for the featured bouquet
+- **THEN** the front page hero shows that bouquet's hero photo the next time the page is opened, filling the hero without being stretched
+
+#### Scenario: Featured bouquet without a hero photo
+- **WHEN** the featured bouquet has a Mellem photo but no hero photo
+- **THEN** the hero shows its Mellem photo
 
 #### Scenario: Hero without a bouquet photo
-- **WHEN** no bouquet is visible, or the featured bouquet has no photo
+- **WHEN** no bouquet is visible, or the featured bouquet has no hero and no Mellem photo
 - **THEN** the hero shows the photo of the owner in front of her shop, and never a stock stand-in
+
+#### Scenario: Card shows Mellem
+- **WHEN** an occasion has photos for all three sizes
+- **THEN** its card shows the Mellem photo
+
+#### Scenario: Featured bouquet first under the hero
+- **WHEN** a visitor opens the front page at 390 px wide
+- **THEN** the first text under the hero is "Månedens buket", then the bouquet's name and its button, then the shop sentence
+
+#### Scenario: Visiting the shop
+- **WHEN** a visitor reaches "Besøg Nikita"
+- **THEN** the address, the phone number and the opening hours each stand on their own row with an icon, the address opens the map and the phone row calls the shop, and the opening hours are read from the shop's settings
 
 ### Requirement: Category page with every occasion
 The category page at `/anledninger` SHALL list every visible occasion in the same card style as the front page, ordered best-selling first (owner's order until orders exist). "Se alle" on the front page SHALL lead to it.
@@ -43,11 +59,15 @@ The delivery fee, the delivery area, the same-day cut-off and that pickup is pos
 - **THEN** the delivery fee is shown before anything is added to the cart
 
 ### Requirement: Images load without jumps
-Every photo SHALL have its dimensions reserved and a Linen background while it loads, so nothing on the page moves when it arrives (P7). Photos below the first screen SHALL load only as the visitor scrolls towards them; the hero photo SHALL load first.
+Every photo SHALL have its dimensions reserved and the photo ground (the warm gradient token) behind it, so nothing on the page moves when it arrives (P7). A soft wave SHALL run over the ground only while a photo is loading, and SHALL stop when it has loaded, and never run for visitors who ask for reduced motion. Photos below the first screen SHALL load only as the visitor scrolls towards them; the hero photo SHALL load first.
 
 #### Scenario: Slow connection
 - **WHEN** the front page loads on a slow connection
-- **THEN** each photo's place is shown as a Linen area of the final size, and the layout does not shift when the photo appears
+- **THEN** each photo's place is shown as a photo-ground area of the final size with the wave running, and the layout does not shift when the photo appears
+
+#### Scenario: Photo has loaded
+- **WHEN** a photo has finished loading
+- **THEN** no wave runs behind or over it
 
 ### Requirement: Occasion page with three tiers
 The occasion page SHALL be at `/anledning/<slug>` and SHALL show the name, intro, description, photos (or a placeholder area), and the three tiers with their prices including moms and sizes in words. Exactly one tier SHALL be selected at a time. An unknown or hidden occasion SHALL show a Danish not-found page with a link back to the occasions.
@@ -61,7 +81,7 @@ The occasion page SHALL be at `/anledning/<slug>` and SHALL show the name, intro
 - **THEN** the page answers 404 with a Danish message and a link to the front page
 
 ### Requirement: Delivery is chosen before adding
-Before a bouquet can be added, the visitor SHALL choose delivery or pickup and a date from the available delivery dates. For delivery, the visitor SHALL enter a postcode or a town name in one field; while they type, the page SHALL suggest matching places from the shop's delivery list. The page SHALL say at once whether the shop delivers there and at what fee, and SHALL offer pickup when it does not (P3). The order has one delivery choice: if the cart already has one, the page SHALL start from it, and choosing a different one SHALL change it for the whole cart after the visitor confirms.
+Before a bouquet can be added, the visitor SHALL choose delivery or pickup and a date from the available delivery dates. For delivery, the visitor SHALL enter a postcode or a town name in one field; while they type, the page SHALL suggest matching places from the shop's delivery list. The page SHALL say at once whether the shop delivers there and at what fee, and SHALL offer pickup when it does not (P3). The order has one delivery choice: if the cart already has one, the page SHALL start from it, and choosing a different one SHALL change it for the whole cart after the visitor confirms. Besides the quick choices, "Anden dato" SHALL open a month calendar (V0.4 frame S4-kalender) in which only available dates can be chosen; other days SHALL be shown struck through and not by colour alone, today SHALL be marked, the chosen day SHALL be shown as selected, and a note SHALL state the delivery weekdays from the shop's settings. The calendar SHALL be usable by keyboard and screen reader, and SHALL close with its close button or Escape, returning focus to "Anden dato".
 
 #### Scenario: Postcode inside the zone
 - **WHEN** a visitor chooses delivery and enters 4300
@@ -82,6 +102,18 @@ Before a bouquet can be added, the visitor SHALL choose delivery or pickup and a
 #### Scenario: Only real dates
 - **WHEN** the visitor opens the date choice
 - **THEN** only the dates from the available-dates rule can be chosen
+
+#### Scenario: Another date from the calendar
+- **WHEN** the visitor taps "Anden dato", moves to the next month and taps an available day
+- **THEN** the calendar closes, "Anden dato" shows that day as chosen, and the pickup slots or delivery summary follow the new date
+
+#### Scenario: Unavailable day
+- **WHEN** the visitor taps a Sunday or a closed date in the calendar
+- **THEN** nothing is chosen, and the day is shown struck through with the note explaining why
+
+#### Scenario: Calendar by keyboard
+- **WHEN** a keyboard user opens the calendar, moves with the arrow keys and presses Enter on an available day
+- **THEN** that day is chosen, the calendar closes and focus returns to "Anden dato"
 
 #### Scenario: Changing the delivery for the whole order
 - **WHEN** the cart has delivery on one date and the visitor picks another date for a new bouquet
@@ -133,7 +165,7 @@ The cart SHALL show the delivery choice, the delivery fee (none for pickup), and
 - **THEN** the cart marks it as unavailable and leaves it out of the total
 
 ### Requirement: Placeholder content is marked
-Any occasion, price or delivery fact that the API marks as a placeholder SHALL be shown with a visible "Eksempel" label, and photo areas without owner photos SHALL say that the photo is coming. Stock stand-in photos MAY fill photo areas on local runs and preview deployments only; a production deployment SHALL never show one.
+Any occasion, price or delivery fact that the API marks as a placeholder SHALL be shown with a visible "Eksempel" label. A photo area without an owner photo SHALL show a still placeholder: a tulip icon in Sand and the words "Foto kommer" on the photo ground, with no wave. Stock stand-in photos MAY fill photo areas on local runs and preview deployments only; a production deployment SHALL never show one.
 
 #### Scenario: Seeded catalogue
 - **WHEN** the front page shows the seeded occasions
@@ -141,7 +173,7 @@ Any occasion, price or delivery fact that the API marks as a placeholder SHALL b
 
 #### Scenario: Bouquet without a photo in production
 - **WHEN** a visible bouquet has no photo and the shop runs as a production deployment
-- **THEN** its card, occasion page and cart line show the Linen area saying the photo is coming, not a stand-in
+- **THEN** its card, occasion page and cart line show the still "Foto kommer" placeholder on the photo ground, not a stand-in and not a running wave
 
 ### Requirement: Findable pages
 Every page SHALL have its own Danish title and description. The site SHALL serve `sitemap.xml` with the front page, the category page, every visible occasion page, the help page, the terms and the privacy policy, and `robots.txt` that allows search engines and AI crawlers and points to the sitemap. Each occasion page SHALL carry product data with the price range in DKK. Business data (name, address, CVR, phone) SHALL NOT be published until the owner's real details exist.
@@ -217,11 +249,15 @@ The privacy policy SHALL have a section on cookies and local storage naming what
 - **THEN** it says the shop uses no tracking or advertising cookies, so there is nothing to accept, and names what the browser does store and why
 
 ### Requirement: Help page with the most asked questions
-The shop SHALL serve a help page at `/hjaelp` with the most asked questions and short answers, grouped by topic (delivery, payment and prices, complaints, your data), each linking to the matching section of the terms or the privacy policy where one exists. Answers stating a fee, time or day SHALL read it from the shop's settings. The page SHALL end with the shop's phone and email. The footer SHALL link to it next to the terms and the privacy policy.
+The shop SHALL serve a help page at `/hjaelp` with the most asked questions and short answers, grouped by topic (delivery, payment and prices, complaints, your data), each linking to the matching section of the terms or the privacy policy where one exists. Under "Mest spurgt" the first question SHALL be shown open and the others closed (V0.4 frame S11); a topic group SHALL NOT repeat a question already under "Mest spurgt". Answers stating a fee, time or day SHALL read it from the shop's settings. The page SHALL end with the shop's phone and email. The footer SHALL link to it next to the terms and the privacy policy.
 
 #### Scenario: From the footer
 - **WHEN** a visitor taps "Hjælp" in the footer
 - **THEN** the help page opens
+
+#### Scenario: First answer open
+- **WHEN** a visitor opens `/hjaelp`
+- **THEN** the first question under "Mest spurgt" shows its answer, and the other questions show only the question until tapped
 
 #### Scenario: Answer leads to the terms
 - **WHEN** a visitor opens the question on withdrawal
@@ -237,3 +273,18 @@ A field at the top of the help page SHALL narrow the questions as the visitor ty
 #### Scenario: Nothing matches
 - **WHEN** a visitor types a word no question matches
 - **THEN** the page says no question matched and shows the shop's phone and email
+
+### Requirement: The photo follows the chosen size
+The occasion page SHALL show the photo of the selected size and change it when the visitor selects another size, keeping its place and size so nothing moves. A size without its own photo SHALL show the Mellem photo, or, when there is none, another size's photo in the order Lille, Stor, so the page shows the same photo as the occasion's card. The page SHALL open on Mellem. A cart line SHALL show the photo of the size in it, with the same fallback.
+
+#### Scenario: Switching to Stor
+- **WHEN** a visitor on an occasion page with photos for all three sizes selects Stor
+- **THEN** the photo changes to the Stor photo, with its alt text, and the layout does not shift
+
+#### Scenario: Size without a photo
+- **WHEN** an occasion has only a Mellem photo and the visitor selects Lille
+- **THEN** the Mellem photo stays
+
+#### Scenario: Cart line
+- **WHEN** a Lille bouquet with its own Lille photo is in the cart
+- **THEN** the cart line shows the Lille photo

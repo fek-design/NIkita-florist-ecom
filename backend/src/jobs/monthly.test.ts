@@ -58,6 +58,7 @@ async function order(
     cardPriceOere: 0,
     wish: "",
   });
+  return o!.id;
 }
 
 const delivery = {
@@ -107,6 +108,21 @@ describe("E2 monthly sales", () => {
       "1 leveret, 2 hentet i butikken, 1 solgt i butikken",
     );
     expect(mail.text).toContain("Mest solgt\nFødselsdag 4 · Bisættelse 1");
+  });
+
+  it("shows custom-amount bouquets as their own row", async () => {
+    const id = await order("2026-11-05", { totalOere: 42500 });
+    await db
+      .update(orderLines)
+      .set({ tier: "eget", unitPriceOere: 42500 })
+      .where(eq(orderLines.orderId, id));
+    await order("2026-11-06", {});
+    const mail = await monthlyReportEmail(db, "2026-11");
+    expect(mail.text).toContain("Eget beløb: 1 buket for 425 kr.");
+    // No row in a month without any.
+    expect((await monthlyReportEmail(db, "2026-10")).text).not.toContain(
+      "Eget beløb",
+    );
   });
 
   it("is sent once, on the first morning of the month, to her login", async () => {
