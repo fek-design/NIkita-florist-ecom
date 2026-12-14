@@ -30,6 +30,8 @@ Shared elements: key-figure tiles, a before/after pair, and a "Blindgyde" box (w
 
 **First person, not third person** (Felix, 14 Dec). B's role markers said "Felix besluttede", which reads as if someone else wrote the report about him. The report is Felix's own, so it says "jeg". The author's name stays only in the cover byline, as on any report.
 
+**No filled cards** (Felix, 14 Dec: the Linen cards with a Sand border "don't look premium"). In D, the decision card, the before/after pair and the "Blindgyde" box are now open blocks held by thin Ink rules, with no fill, border box or rounded corners. Their labels are small caps in Sand. This is the hairline style of printed editorial layouts: the structure comes from rules and white space, not boxes (*opinion*). A, B and C keep their cards as the record of what was proposed.
+
 Why A's look: the photos carry the story, and P6 ("the photos are the product") holds for the report as it does for the shop. Why B's timeline: the six weeks give the reader a sense of where they are, and the case is a 6-week project. Both are *opinion*.
 
 ## Checks
