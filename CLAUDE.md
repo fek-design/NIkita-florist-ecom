@@ -78,6 +78,7 @@ The design skills in `.claude/skills/` are third-party, so they are never edited
 4. **Owner's photos only at launch** (narrows taste-skill's stand-in photographs). Stand-ins may appear on preview builds. List each one, and replace every one with the owner's own photos before launch.
 5. **The shop's own brand.** Style everything with the `florist-brand` skill and `ref/brand/` (tokens, guide, contrast table). Anthropic's `brand-guidelines` skill, which held Anthropic's colours and fonts, was removed on 17 Nov 2026.
 6. **Danish first.** Customer-facing copy is in Danish. Code, commits and internal docs are in English.
+7. **pstack yields to the branch rules and to Felix** (installed 15 Dec, user level). Where a pstack skill or playbook says to push, open or merge a pull request, run unattended, or "never block on the human", the Branches section wins: Claude commits locally and Felix pushes and merges. Design choices stay Felix's, and pstack's principles never settle one.
 
 ## Skill policy
 

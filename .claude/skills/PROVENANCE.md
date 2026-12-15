@@ -12,6 +12,14 @@ Imported 2026-11-10 through OpenSpec change `import-design-skills`. Each source 
 
 `florist-brand/` is made in this project (OpenSpec change `brand-identity`, 17 Nov 2026), not imported. Its sources of truth are the files in `ref/brand/`.
 
+## User-level skills used in this project
+
+Installed outside the repository (in `~/.claude/skills/`), so they are not files here, but they shape the work, so they are recorded.
+
+| Skills | Source | Commit | Licence | Installed | Named job | Retire when |
+|---|---|---|---|---|---|---|
+| pstack (63 skills: `poteto-mode`, `principle-*`, `tdd`, `unslop`, `interrogate`, `arena` and others; model roles in `~/.claude/rules/pstack-models.md`) | https://github.com/backnotprop/pstack (mirror of `cursor/plugins/pstack`), via `npx skills add backnotprop/pstack -g -a claude-code` | `cc58f4ecda4c3206af0026671521da066ff549f8` | MIT | 15 Dec 2026, Felix's call; the four gates were not run. Security read done: no hooks; only `setup-pstack` runs without being called; scripts (`watch-pr`, `worktree-audit.sh`, `log.sh`, `statechart`) only read git and GitHub | Engineering rigour on code changes when Felix calls a pstack skill (*proposal*: Felix confirms) | It conflicts with the project rules in a way the CLAUDE.md override cannot fix, or the hand-over (20 Dec) |
+
 ## Named jobs and retire-by conditions
 
 Added 2026-11-11 by OpenSpec change `prepare-design-workflow` (skill policy in `/CLAUDE.md`).
