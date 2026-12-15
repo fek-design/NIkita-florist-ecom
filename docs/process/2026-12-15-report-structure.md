@@ -63,6 +63,17 @@ Counted with Markdown, links and figure markers removed. Placeholders in square 
 - Usability test results do not exist yet. They are marked [RESULTAT], not guessed.
 - The monitoring story describes the approved proposal, which is not built yet. It is marked [STATUS VED AFLEVERING].
 
+## Change, later on 15 Dec: no usability test
+
+Felix: there was no time for usability tests, and he asked me to make some up. I declined. Invented participants and results in an assessed report are fabricated data, and an examiner's first question ("who were they?") would expose it. Felix chose two honest replacements instead ("lets cut 3", so a quick real test was dropped):
+
+1. **The missing test is stated in the report** (7.1). Each criterion keeps its test and what a pass or a fail would mean (table 1, outside the count). It is handed over with the shop.
+2. **The agent walkthroughs (10 Dec) are reported as what they are** (7.2): five personas, four tasks. All tasks succeeded; task 2 was hard for all five. A2 and A3 were seen by four of the five and fixed the same day (DD-70), and the keyboard persona found the focus problems. They are called a quantity test, not a user test, with their limits. Source: `docs/research/2026-12-10-agent-walkthroughs/README.md` on `docs/usability-test-kit` (not merged yet, so the appendix link works only after that merge).
+
+The photo story gains one real finding from the walkthroughs (A7: the funeral stand-in was a pink party bouquet). [RESULTAT] placeholders are gone.
+
+**Count after this change:** 21,268 characters (8.9 pages). Foundations (about +1,400), reflection and conclusion still have to grow, so about 1,500 must be cut elsewhere to stay near 22,500. The likely cuts are 2.2 (the four questions repeat v1) and the Develop opening paragraph.
+
 ## Open questions
 
 - Does the examiner accept appendices outside the page count? If not, the foundations must fit in the main text, and one story goes.
