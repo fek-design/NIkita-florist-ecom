@@ -18,6 +18,16 @@ export function OccasionListView({ data }: { data: OccasionList }) {
   const router = useRouter();
   const [rows, setRows] = useState(data.occasions);
   const [featuredId, setFeaturedId] = useState(data.featuredId);
+  // Cache Components keeps this page alive (hidden) while she is elsewhere,
+  // so its state outlives the visit: without this, a new or deleted
+  // occasion only showed after a manual reload (fix, 16 Dec). When the
+  // server sends a fresh list, it replaces the one in state.
+  const [shown, setShown] = useState(data);
+  if (data !== shown) {
+    setShown(data);
+    setRows(data.occasions);
+    setFeaturedId(data.featuredId);
+  }
   const [choosing, setChoosing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
