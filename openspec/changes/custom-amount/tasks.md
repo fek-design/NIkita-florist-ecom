@@ -36,6 +36,14 @@
 - [x] 5b.1 Switch "Eget beløb i shoppen" on the Levering page (webshop only), migration 0021, tests
 - [x] 5b.2 Remove the repeated minimum under the field; label "Beløb" in the shop
 
+## 5c. The owner sets the ceiling (Felix, 14 Dec; design.md 3b)
+
+- [ ] 5c.1 Migration: `shop_settings.custom_amount_max_oere` (default 500 000); settings read and save it, with the bounds (whole kroner, 100 to 100.000 kr., not below the highest Lille price); tests
+- [ ] 5c.2 Pricing: webshop orders use the setting instead of `MAX_CUSTOM_AMOUNT_OERE`; till orders have no ceiling; the storefront response carries the setting, starts at min(Mellem, ceiling) and leaves out the custom amount where Lille is above the ceiling; tests, including a till order above the shop's ceiling
+- [ ] 5c.3 Back office: field "Højeste eget beløb" under the switch on the Levering page, inline error naming the occasion; the till form checks only the minimum
+- [ ] 5c.4 e2e: set the ceiling to 6.000 kr., order 6.000 kr. in the shop, 6.001 kr. is refused; reset to 5.000 kr. afterwards (tagged @shared-state)
+- [ ] 5c.5 docs: DD-73 update, the process note, `docs/owner-manual.md` (the new field)
+
 ## 6. Close
 
 - [x] 6.1 Process note `docs/process/YYYY-MM-DD-custom-amount.md`, linked from design.md

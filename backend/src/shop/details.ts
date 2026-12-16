@@ -24,7 +24,7 @@ export const FALLBACK_SHOP: ShopDetails = {
   phone: "+45 28 25 74 13",
   email: "Nikita_nielsen@hotmail.com",
   cvr: null,
-  facebookUrl: null,
+  facebookUrl: "https://www.facebook.com/Blomsterdekorator",
   ordersEmail: "Nikita_nielsen@hotmail.com",
 };
 
