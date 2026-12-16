@@ -25,15 +25,15 @@ Owner in brackets: [F] Felix, [C] Claude, [N] Nikita. Dates are targets for the 
 
 ## 4. Draft v3 (18 to 19 Dec)
 
-- [ ] 4.1 [C] Chapter 1: the two-sided problem statement with the kitchen analogy, as Felix worded it
+- [x] 4.1 [C] Chapter 1: the two-sided problem statement with the kitchen analogy, as Felix worded it
 - [ ] 4.2 [C] Each of the six stories ends in its state (confirmed, refuted, pre-launch risk), per design decision 6
-- [ ] 4.3 [C] Chapter 5.2: the desktop story ends in the lesson of design decision 5b
+- [x] 4.3 [C] Chapter 5.2: the desktop story ends in the lesson of design decision 5b
 - [ ] 4.4 [C] Chapter 7: replace 7.1 with the test result; rename the agent runs to "syntetisk persona-gennemgang"
-- [ ] 4.5 [C] Chapter 8: the foundations at about 3,500 characters, including the withdrawal exemption (forbrugeraftaleloven § 18, stk. 2, nr. 4 and nr. 3, as the terms already say) and GDPR
-- [ ] 4.6 [C] Chapter 6.2: the stopped-schedule blind spot and the 60-day pause, with what was done about them
-- [ ] 4.7 [C] Chapter 4: the printer case, with the figures or with the missing inputs named
-- [ ] 4.8 [C] Chapter 9: the limits (client-proxy bias, one participant, a test after the build instead of before)
-- [ ] 4.9 [C] Chapter 10: the conclusion names what more time would have bought (more participants, testing before building, buyer evidence)
+- [x] 4.5 [C] Chapter 8: the foundations (about 2,300 characters in the end, to keep the budget), including the withdrawal exemption (forbrugeraftaleloven § 18, stk. 2, nr. 4 and nr. 3, as the terms already say) and GDPR
+- [x] 4.6 [C] Chapter 6.2: the stopped-schedule blind spot and the 60-day pause, with what was done about them
+- [x] 4.7 [C] Chapter 4: the printer case, with the figures or with the missing inputs named
+- [x] 4.8 [C] Chapter 9: the limits (client-proxy bias, one participant, a test after the build instead of before)
+- [x] 4.9 [C] Chapter 10: the conclusion names what more time would have bought (more participants, testing before building, buyer evidence)
 - [ ] 4.10 [C] Cut to fit: drop 2.2's repeated method steps and the Develop opening paragraph if needed
 
 ## 5. Checks before hand-in (19 Dec)
@@ -42,6 +42,7 @@ Owner in brackets: [F] Felix, [C] Claude, [N] Nikita. Dates are targets for the 
 - [ ] 5.2 [C] No "—" or " – " in the text; pstack `unslop` rules applied; first person throughout
 - [ ] 5.3 [C] Every number and quote traced to the note sheet, the decision log, a process note or the code
 - [ ] 5.4 [F] Read the whole draft and approve it
+- [ ] 5.5 [C] Build the hand-in PDF with `docs/report/pdf-tools/` (A4, template D, cover, contents, phase breakers, page numbers), place the figures in their slots, check every page, and commit the final PDF only
 
 ## Workflow follow-up
 

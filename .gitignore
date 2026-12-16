@@ -31,3 +31,6 @@ next-env.d.ts
 .DS_Store
 *.pem
 npm-debug.log*
+
+# Report PDF builds (docs/report/pdf-tools/). The final PDF is committed with git add -f.
+docs/report/pdf/

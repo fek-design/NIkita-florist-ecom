@@ -45,6 +45,15 @@ The review's price for the printer (2,500 to 4,000 kr.) is not in the repo and w
 - **The kitchen analogy stays** because it is how Felix thought about the problem: "even if it isnt the best, its natural". *Opinion*, recorded as his.
 - **The desktop story becomes a lesson.** Felix: saying "it should be responsive" breaks the user flow, so the desktop matters even when the design is mobile first, and he had to accept that he could not skip designing for it.
 
+## The PDF (16 Dec)
+
+Felix needs the report as one paginated PDF at the end. `docs/report/pdf-tools/build.py` turns the draft Markdown into HTML in template D (Figma 266:1777: Paper ground, Ancizar Serif headings, Inter body, Ink hairlines, Sand labels), and `pdf.mjs` prints it to A4 with the Chromium that Playwright already installed for the e2e tests.
+
+- **Options.** Pandoc with LaTeX (not installed, and a second layout system to style); exporting from Figma page by page (every text change means relaying the pages by hand); Word (the brand fonts and the breaker pages would be rebuilt by hand). HTML and print CSS were chosen because the draft stays the single source, a rebuild takes seconds, and the brand tokens and self-hosted fonts are reused as they are. *Opinion.*
+- **What it does.** Cover with an Ink band, contents, a breaker page per Double Diamond phase with the week strip, decision cards and the problem statement as hairline cards, a labelled slot where each figure goes, page numbers. The note to Felix and the sources section are left out of the build; placeholders such as `[TESTRESULTAT T1]` print in Sand so they cannot be missed.
+- **Not committed yet.** The HTML, the copied fonts and the PDF in `docs/report/pdf/` are ignored by git until the final version, so a draft with placeholders is not mistaken for the hand-in, and each rebuild does not add another binary.
+- **Checked.** Draft v3 gives 18 pages. Every page was rendered to an image and looked at: no text runs into a breaker, cards are not split across pages, page numbers start on the contents page.
+
 ## How the result was checked
 
 `openspec validate report-evidence` passes. A search of the change's files for em dashes and spaced en dashes finds none.

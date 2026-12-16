@@ -1,0 +1,85 @@
+/* Template D (Figma 266:1777): Paper ground, Ancizar Serif headings, Inter
+   body, Ink hairlines instead of filled cards, labels in Sand. Colours and
+   fonts from ref/brand/tokens.css. Never Ink on Sand. */
+@font-face { font-family: "Ancizar Serif"; src: url(fonts/ancizar-serif.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Ancizar Serif"; src: url(fonts/ancizar-serif-italic.woff2) format("woff2"); font-weight: 100 900; font-style: italic; }
+@font-face { font-family: "Inter"; src: url(fonts/inter.woff2) format("woff2"); font-weight: 100 900; }
+
+:root {
+  --paper: #f7f4ef;
+  --linen: #dcd4d1;
+  --sand: #7a644f;
+  --ink: #2d2a26;
+}
+
+@page {
+  size: A4;
+  margin: 24mm 22mm 26mm;
+  background: var(--paper);
+  @bottom-right {
+    content: counter(page);
+    font: 9pt "Inter", sans-serif;
+    color: var(--sand);
+  }
+}
+@page cover { margin: 0; @bottom-right { content: none; } }
+@page breaker { @bottom-right { content: none; } }
+
+html { background: var(--paper); }
+body {
+  margin: 0;
+  font: 10.5pt/1.55 "Inter", sans-serif;
+  color: var(--ink);
+  hyphens: auto;
+}
+
+h1, h2, h3 { font-family: "Ancizar Serif", serif; font-weight: 500; line-height: 1.15; color: var(--ink); }
+h3 { font-size: 14pt; margin: 18pt 0 6pt; break-after: avoid; }
+p { margin: 0 0 8pt; orphans: 3; widows: 3; }
+ul { margin: 0 0 8pt; padding-left: 14pt; }
+li { margin-bottom: 3pt; }
+strong { font-weight: 600; }
+code { font-size: 9pt; }
+.todo { color: var(--sand); font-weight: 600; }
+
+/* Cover: the title on Paper, an Ink band at the foot with Paper text. */
+.cover { page: cover; height: 297mm; display: flex; flex-direction: column; break-after: page; }
+.cover-top { flex: 1; padding: 60mm 22mm 0; }
+.cover h1 { font-size: 40pt; margin: 0 0 12pt; }
+.cover .subtitle { font: 400 15pt/1.35 "Ancizar Serif", serif; max-width: 130mm; margin-bottom: 30pt; }
+.cover .byline { color: var(--sand); }
+.cover-band { background: var(--ink); color: var(--paper); padding: 16mm 22mm; }
+.cover-band p { margin: 0; letter-spacing: 0.04em; }
+
+/* Contents */
+.toc { break-after: page; }
+.toc h2 { font-size: 24pt; margin: 0 0 18pt; }
+.toc ol { list-style: none; padding: 0; margin: 0; }
+.toc li { border-top: 1px solid var(--ink); padding: 7pt 0; font-size: 11.5pt; }
+.toc .n { display: inline-block; width: 22pt; color: var(--sand); }
+
+/* Chapter heading in the flow */
+h2.chapter { font-size: 22pt; margin: 26pt 0 12pt; padding-top: 8pt; border-top: 1px solid var(--ink); break-after: avoid; }
+h2.chapter .n { color: var(--sand); margin-right: 6pt; }
+main > h2.chapter:first-child { margin-top: 0; }
+
+/* Breaker: a page of its own with the phase and the week strip (B's timeline). */
+.breaker { page: breaker; break-before: page; break-after: page; height: 230mm; display: flex; flex-direction: column; justify-content: flex-end; }
+.breaker .phase { color: var(--sand); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10pt; }
+.breaker h2 { font-size: 30pt; margin: 0 0 26pt; max-width: 150mm; }
+.weeks { display: flex; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.week { flex: 1; padding: 8pt 0; text-align: center; font-size: 9.5pt; color: var(--sand); }
+.week + .week { border-left: 1px solid var(--linen); }
+.week.on { background: var(--ink); color: var(--paper); font-weight: 600; }
+
+/* Hairline card: decision cards and the problem statement. No fill. */
+.card { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 10pt 0; margin: 12pt 0 14pt; break-inside: avoid; }
+.card p:last-child { margin-bottom: 0; }
+blockquote.card { margin-left: 0; margin-right: 0; font: 400 13pt/1.4 "Ancizar Serif", serif; }
+.label { display: block; color: var(--sand); font: 600 8.5pt "Inter", sans-serif; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4pt; }
+
+/* Figures: a slot until the image is placed. */
+.figure { margin: 12pt 0 14pt; break-inside: avoid; }
+.figure .slot { height: 55mm; border: 1px solid var(--linen); display: flex; align-items: center; justify-content: center; color: var(--sand); font-size: 9pt; }
+.figure figcaption { font-size: 9pt; margin-top: 5pt; }
+.figure figcaption .label { display: inline; margin-right: 4pt; }
