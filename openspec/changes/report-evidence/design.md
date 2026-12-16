@@ -66,12 +66,10 @@ Each story closes with one short paragraph: the criterion, what was done to chec
 
 Two of the inputs are now known:
 
-- **Deliveries:** about 300 a month, a hypothetical figure from Felix (16 Dec), not counted from real orders. It covers delivered orders only; pickups and funeral orders, which often come in bulk, are on top. The report labels it as an estimate.
+- **Orders:** about 300 a month, a hypothetical figure from Felix (16 Dec), not counted from real orders. It does not include pickups or funeral orders, which often come in bulk. An order is not the same as a delivery: one order can hold several bouquets. The report labels the figure as an estimate.
 - **Printer:** the Star mC-Print3 with CloudPRNT costs 2,129 kr. (MCP30) to 2,235 kr. (MCP31CI) excluding moms at Delfi, a Danish POS supplier, so about 2,660 to 2,795 kr. with moms. Paper rolls come on top.
 
-The third input, the minutes saved per order, is not measured. The report gives the formula and one labelled example, not a result: at one minute saved per order, 300 deliveries save 5 hours a month, so the printer pays for itself within the first month or two at almost any hourly value above 300 kr. If the saving is smaller, the payback is longer; the owner walkthrough after launch measures it (DD-16's criterion).
-
-Raised with Felix: 300 deliveries a month is about 10 to 12 a working day, while the shop's delivery limit (DD-43, from the 27 Nov interview) is about 5 a day. Either the estimate or the limit needs a second look before launch; the report uses the figure only as a labelled example.
+The third input, the minutes saved per order, is not measured. The report gives the formula and one labelled example, not a result: at one minute saved per order, 300 orders save 5 hours a month, so the printer pays for itself within the first month or two at almost any hourly value above 300 kr. If the saving is smaller, the payback is longer; the owner walkthrough after launch measures it (DD-16's criterion).
 
 ### 8. The writing rule
 
