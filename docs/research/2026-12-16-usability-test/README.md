@@ -19,10 +19,14 @@ Each task is tied to one story in the report, so the result changes that story's
 
 ## Files
 
-- [script-da.md](script-da.md): the session, 20 minutes, read aloud in Danish.
+- [script-en.md](script-en.md): the session, 20 minutes, in English (Felix, 16 Dec). [script-da.md](script-da.md) is the same in Danish, kept in case.
+- [sus-en.md](sus-en.md): the SUS form in English.
 - [note-sheet.md](note-sheet.md): one sheet, printed.
-- The SUS form is the kit's: [sus-da.md](../2026-12-10-usability-test/sus-da.md).
 - `synthesis.md`: written from the note sheet after the session.
+
+## Language
+
+The session is in English, but the shop is in Danish. If the participant does not read Danish, a difficulty may come from the language and not from the design. The note sheet records whether they read Danish, and the synthesis and the report say which findings this could affect.
 
 ## Who
 

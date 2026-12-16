@@ -78,3 +78,11 @@ Until the hand-over, production sends through Felix's Gmail (D-011, 5 Dec). Cust
 6. If it lands in spam: mark it "not spam" once; a Gmail sender with a Hotmail reply address is fine for a preview, and the domain mailbox at hand-over fixes the sender for good (SPF and DKIM on her own domain).
 
 At the hand-over: a mailbox on her domain, the five `SMTP_*`/`MAIL_FROM` values changed, and Felix's app password revoked (handover.md).
+
+## A preview deploy fails: Neon is out of branches
+
+**Sign:** the Vercel check on a pull request fails, and the build log says Neon could not create a branch (seen twice, the last time on 16 Dec). Each preview deploy gets its own Neon database branch, and the free plan has a fixed number of branches.
+
+1. Neon console → the project → **Branches**. Delete the preview branches of pull requests that are merged or closed (named after the Git branch). Never delete `main` (production) or the staging branch.
+2. Vercel → the failed deployment → **Redeploy**, for both projects (`nikita-florist-ecom` and `nikita-florist-frontend`). An empty commit on the branch does the same: `git commit --allow-empty -m "redeploy"` and push.
+3. To stop it happening again: in the Neon integration's settings in Vercel, check whether obsolete branches are deleted automatically when a preview deployment is removed, and turn it on if it is offered.

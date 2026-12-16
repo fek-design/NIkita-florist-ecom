@@ -4,15 +4,15 @@ Owner in brackets: [F] Felix, [C] Claude, [N] Nikita. Dates are targets for the 
 
 ## 1. Decisions and base text (16 Dec)
 
-- [ ] 1.1 [F] Put his edited draft v2 into the repo as `docs/report/2026-12-16-draft-v3.md` (or send it), so v3 starts from his text
+- [x] 1.1 [C] Draft v3 made from v2 with Felix's edits: "designede" for "tegnede", and Claude as an assistent, not a co-author (`docs/report/2026-12-16-draft-v3.md`)
 - [x] 1.2 [F] The problem statement is two-sided and carried by the kitchen analogy (Felix, 16 Dec); he adjusts the draft wording in design decision 5
 - [x] 1.3 [F] The desktop story ends as a lesson: mobile first still means designing the desktop on purpose (Felix, 16 Dec; design decision 5b)
-- [ ] 1.4 [F] Decide the photo story's position: the cutouts as a launch pack she can do without, or a service he keeps on purpose (red-team point A)
+- [x] 1.4 [F] The cutouts are part of the MVP: some photos are cut out by the deadline, the rest are not in scope; the shop works with her own uncut photos (Felix, 16 Dec)
 - [x] 1.5 [F] One test with one person; buyer-side research out of scope and named as a limitation (Felix, 16 Dec)
 
 ## 2. The test (17 or 18 Dec)
 
-- [x] 2.1 [C] A 20-minute script in Danish and a one-person note sheet, with a row for how "Gentag e-mail" was filled (`docs/research/2026-12-16-usability-test/`)
+- [x] 2.1 [C] A 20-minute script in English (and Danish), an English SUS form and a one-person note sheet, with a row for how "Gentag e-mail" was filled (`docs/research/2026-12-16-usability-test/`)
 - [ ] 2.2 [C] Before the session, freeze the build and the hi-fi set being tested as a version (`docs/design/versions/`), as design-process requires
 - [ ] 2.3 [F] Find one participant with the screener; note age band, phone and flower-buying habit, never a name
 - [ ] 2.4 [F] Run the session on the live preview; fill the note sheet and the SUS form
@@ -21,7 +21,7 @@ Owner in brackets: [F] Felix, [C] Claude, [N] Nikita. Dates are targets for the 
 
 ## 3. Figures for the printer case (17 Dec)
 
-- [ ] 3.1 [N/F] Ask Nikita for the number of orders a month, and price the printer model at a Danish retailer (design decision 7)
+- [x] 3.1 [N/F] About 300 orders a month (Felix, 16 Dec); the printer priced at Delfi, 2,129 to 2,235 kr. excluding moms (design decision 7)
 
 ## 4. Draft v3 (18 to 19 Dec)
 

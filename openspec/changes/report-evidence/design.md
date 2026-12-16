@@ -62,9 +62,16 @@ The story keeps its four changes of mind and gets a different ending. Mobile fir
 
 Each story closes with one short paragraph: the criterion, what was done to check it, and the state (bekræftet, afkræftet, risiko før lancering). For a risk: the check after launch, when, and the action if it fails. Pre-launch risks expected: the printer's minutes per day (DD-16), returned confirmation emails (DD-25 after launch), and the monitoring rehearsal (monitoring-alerts).
 
-### 7. The printer case with the figures we have
+### 7. The printer case with the figures we have (updated 16 Dec)
 
-The report gives the calculation even if a figure is missing: the printer's price divided by the minutes saved per order times the orders per month. If Nikita gives the order count and the printer is priced (Star model, Danish retailer), the result is stated. If not, the formula and the missing inputs are stated, labelled as a limitation. No figure is guessed.
+Two of the inputs are now known:
+
+- **Orders:** about 300 a month on average (Nikita via Felix, 16 Dec).
+- **Printer:** the Star mC-Print3 with CloudPRNT costs 2,129 kr. (MCP30) to 2,235 kr. (MCP31CI) excluding moms at Delfi, a Danish POS supplier, so about 2,660 to 2,795 kr. with moms. Paper rolls come on top.
+
+The third input, the minutes saved per order, is not measured. The report gives the formula and one labelled example, not a result: at one minute saved per order, 300 orders save 5 hours a month, so the printer pays for itself within the first month or two at almost any hourly value above 300 kr. If the saving is smaller, the payback is longer; the owner walkthrough after launch measures it (DD-16's criterion).
+
+Checked against the shop's settings: 300 orders a month is about 10 a day, while the delivery limit from the interview is about 5 deliveries a day. The orders include pickups and till sales, so the two do not contradict each other, but the report does not combine them into one claim.
 
 ### 8. The writing rule
 
@@ -83,4 +90,4 @@ None. Docs and research only. Draft v1 and v2 stay in `docs/report/`; v3 is a ne
 
 ## Open Questions
 
-- The exact printer model and its Danish price, once Nikita or Felix chooses it. This changes one sentence in chapter 4, not the plan.
+- The exact printer model, once Nikita or Felix chooses it. The price range above covers both current models.
