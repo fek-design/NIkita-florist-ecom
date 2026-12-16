@@ -220,6 +220,55 @@ test.describe("signed in", () => {
   );
 
   test(
+    "a new occasion shows in the list at once, and a duplicate can be deleted",
+    {
+      tag: "@shared-state",
+    },
+    async ({ page }) => {
+      // Fix 16 Dec: the list kept its old rows until a manual reload, and
+      // there was no way to delete an occasion made twice by mistake.
+      const name = `Testbuket ${Date.now()}`;
+      await page.goto("/vaerksted/anledninger");
+      await page.getByRole("link", { name: "+ Ny anledning" }).click();
+      await page.getByLabel("Navn").fill(name);
+      for (const [tier, price] of [
+        ["Lille", "300"],
+        ["Mellem", "400"],
+        ["Stor", "500"],
+      ]) {
+        await page
+          .getByRole("textbox", { name: `${tier} kr.`, exact: true })
+          .fill(price!);
+      }
+      await page.getByRole("button", { name: "Gem" }).click();
+      await expect(
+        page.getByRole("heading", { name: `Ret: ${name}` }),
+      ).toBeVisible();
+
+      const list = page.getByRole("heading", { name: "Anledninger", level: 1 });
+      const row = page.getByRole("link", { name: new RegExp(name) });
+      // The browser's back button, straight after saving.
+      await page.goBack();
+      await expect(list).toBeVisible();
+      await expect(row).toBeVisible();
+      // And the page's own link back.
+      await page.goForward();
+      await expect(
+        page.getByRole("heading", { name: `Ret: ${name}` }),
+      ).toBeVisible();
+      await page.getByRole("link", { name: "‹ Anledninger" }).click();
+      await expect(list).toBeVisible();
+      await expect(row).toBeVisible();
+
+      await row.click();
+      page.once("dialog", (dialog) => dialog.accept());
+      await page.getByRole("button", { name: "Slet anledning" }).click();
+      await expect(list).toBeVisible();
+      await expect(row).toHaveCount(0);
+    },
+  );
+
+  test(
     "sold out with one tap reaches the occasion page",
     {
       tag: "@shared-state",

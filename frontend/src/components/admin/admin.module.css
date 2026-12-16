@@ -886,3 +886,15 @@ fieldset.field legend {
   justify-content: space-between;
   min-height: 48px;
 }
+
+/* "Slet anledning": apart from "Gem" at the foot of the page, behind a line,
+   so it is never tapped by mistake (Polaris: destructive actions last). */
+.dangerZone {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--linen);
+}

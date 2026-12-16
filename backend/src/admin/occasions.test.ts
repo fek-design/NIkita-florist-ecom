@@ -233,6 +233,70 @@ describe("B5: editing and adding", () => {
   });
 });
 
+describe("Slet anledning (fix 16 Dec)", () => {
+  it("deletes a duplicate with its sizes, photos and their bytes", async () => {
+    const made = await admin(
+      "POST",
+      "/vaerksted/occasions",
+      edit({ name: "Konfirmation", visible: false, isFuneral: false }),
+    );
+    const { id } = made.json() as { id: number };
+    await admin(
+      "POST",
+      `/vaerksted/occasions/${id}/photo?slot=mellem`,
+      PNG,
+      "image/png",
+    );
+    await admin("PUT", "/vaerksted/featured", { occasionId: id });
+
+    const res = await admin("DELETE", `/vaerksted/occasions/${id}`);
+    expect(res.statusCode).toBe(204);
+    expect(
+      await db.select().from(occasions).where(eq(occasions.id, id)),
+    ).toHaveLength(0);
+    expect(await db.select().from(photoFiles)).toHaveLength(0);
+    const list = (await admin("GET", "/vaerksted/occasions")).json() as {
+      featuredId: number | null;
+      occasions: { id: number }[];
+    };
+    expect(list.featuredId).toBeNull();
+    expect(list.occasions.some((o) => o.id === id)).toBe(false);
+    expect(
+      (await admin("DELETE", `/vaerksted/occasions/${id}`)).statusCode,
+    ).toBe(404);
+  });
+
+  it("refuses one that has been ordered, and keeps it", async () => {
+    const id = await idOf("fodselsdag");
+    const order = await admin("POST", "/vaerksted/orders", {
+      type: "phone",
+      occasionId: id,
+      tier: "mellem",
+      date: "2026-12-03",
+      slotHour: 14,
+      name: "Lise Dam",
+      phone: "40 50 60 70",
+    });
+    expect(order.statusCode).toBe(201);
+    const res = await admin("DELETE", `/vaerksted/occasions/${id}`);
+    expect(res.statusCode).toBe(409);
+    expect(res.json()).toEqual({ error: "has orders" });
+    expect(
+      await db.select().from(occasions).where(eq(occasions.id, id)),
+    ).toHaveLength(1);
+  });
+
+  it("needs her session", async () => {
+    const id = await idOf("tak");
+    const res = await app.inject({
+      method: "DELETE",
+      url: `/vaerksted/occasions/${id}`,
+      headers: { "x-nn-admin": "1" },
+    });
+    expect(res.statusCode).toBe(401);
+  });
+});
+
 describe("På forsiden nu (DD-23)", () => {
   it("publishes her choice, and none when it is hidden", async () => {
     expect((await storefront()).featured).toBeNull();
