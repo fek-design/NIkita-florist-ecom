@@ -27,6 +27,17 @@ A line is `{ occasion, size: "eget", amountOere }`. The server accepts it if `am
 **3. The ceiling is a constant, 5.000 kr.**
 `MAX_CUSTOM_AMOUNT_OERE = 500_000` in `pricing.ts`, returned with each occasion so the forms can show it. It guards against typing errors (an extra zero) and keeps an unusual order on the phone with Nikita. *Opinion*; the value is Felix's to set (open question).
 
+*Superseded on 14 Dec by 3b; kept as the record of the first build.*
+
+**3b. The owner sets the ceiling; the till has none (Felix, 14 Dec).**
+`shop_settings.custom_amount_max_oere` (integer, not null, default 500 000), edited as "Højeste eget beløb" on the Levering page under the switch "Eget beløb i shoppen". It replaces the constant for webshop orders. The till ignores it, as it already ignores the switch: Nikita types the amount herself at the counter, so the typing-error guard does not need to hold there.
+- Saving: whole kroner, from 100 kr. to 100.000 kr. (the upper bound only stops a typing error in the setting itself). A ceiling below the highest current Lille price is refused, naming the occasion ("Loftet skal mindst være 300 kr., som er Lille-prisen for Bryllup").
+- If Lille later rises above the ceiling for an occasion, the shop hides "Eget beløb" on that occasion instead of offering a choice nobody can use. The field starts at Mellem's price, or at the ceiling if Mellem is higher.
+- The occasion response carries the shop's ceiling. The till's response carries no ceiling, and the till form only checks the minimum.
+- *Rejected:* a ceiling per occasion. One number is easier for Nikita to keep in her head, and nobody has asked for different ceilings per occasion.
+- *Rejected:* removing the ceiling from the shop as well. It guards against an extra zero on a paid order (decision 3); Felix kept it for the shop.
+- The 100–100.000 kr. range and the hidden choice are *opinion*. Felix may change them.
+
 **4. The photo is Mellem's.**
 Mellem is the starting value and the size the page opens on (photo-direction: cards show Mellem). The line stores no photo of its own; the cart reads the occasion's Mellem photo, as it does for a Mellem line.
 
@@ -65,6 +76,8 @@ Deviations from the decisions above, and why:
 - **The order confirmation page** shows "Eget beløb 425 kr.", because "Eget beløb" alone does not say what was bought.
 
 - **Felix, 10 Dec (after the build):** ceiling 5.000 kr. kept; label "Eget beløb" kept; a switch "Eget beløb i shoppen" on the Levering page (`shop_settings.custom_amount_enabled`, migration 0021, on by default), for the webshop only: checkout refuses `eget` with `custom_amount_off` when it is off, the till ignores it. The hint "Mindst X" under the field is removed (the choice says "Fra X"); the shop's label is "Beløb".
+
+- **Felix, 14 Dec:** the ceiling becomes a setting for the shop only, and the till gets no ceiling (decision 3b).
 
 ## Open Questions
 

@@ -21,6 +21,7 @@
 - **The price comes from the buyer, within bounds the server enforces.** The amount must be whole kroner, at least the occasion's current Lille price and at most a ceiling. Everything else about the price stays on the server (delivery fee, card price).
 - **One more kind of order line:** the line records "Eget beløb" instead of a size, with the amount as its price. The cart, checkout, confirmation, emails, slip, morning sheet, back-office order page and monthly figures show "Eget beløb" and the amount.
 - **Photo:** a custom-amount line shows the occasion's Mellem photo, the same as the page it was chosen on.
+- **The owner sets the shop's ceiling (Felix, 14 Dec).** A field "Højeste eget beløb" on the Levering page, next to the switch "Eget beløb i shoppen", replaces the fixed 5.000 kr. It starts at 5.000 kr. The ceiling applies to the webshop only: **the till has no ceiling**, because Nikita is at the counter and sees what she types.
 - **Cart refresh:** if the occasion's Lille price has risen above a stored custom amount, the cart marks the line and asks for a new amount instead of silently changing it.
 
 ## Capabilities
@@ -39,7 +40,7 @@ None.
 
 ## Impact
 
-- **Database:** a migration so an order line can be a custom amount (design.md, decision 1).
+- **Database:** a migration so an order line can be a custom amount (design.md, decision 1). A second migration adds the shop's ceiling to `shop_settings` (design.md, decision 3b).
 - **Backend:** order validation, the till route, emails, the slip and morning-sheet renderers, monthly figures. Tests for the bounds.
 - **Frontend:** the order form, the cart store and view, checkout summary, confirmation page, the till, the back-office order page.
 - **Design:** the fourth choice and its field are new on two screens. Felix designs them in Figma before the build (CLAUDE.md: Felix decides). Until then they are a proposal.
