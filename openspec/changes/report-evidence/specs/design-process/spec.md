@@ -2,9 +2,9 @@
 
 ## ADDED Requirements
 
-### Requirement: A test round with people before hand-in
+### Requirement: A test with a person before hand-in
 
-At least one usability test round with at least three people from outside the project SHALL be held on the running shop before the report is handed in. Participants SHALL use their own phone, and at least one session SHALL use a laptop. Each task SHALL be tied to a written success criterion from a logged decision, so the result confirms or refutes it. Notes SHALL be taken on the kit's note sheet with the participant's consent, and SHALL hold no name or contact detail.
+At least one usability test with at least one person from outside the project SHALL be held on the running shop before the report is handed in. The participant SHALL use their own phone, and SHALL also use a laptop when one is available. Each task SHALL be tied to a written success criterion from a logged decision, so the result confirms or refutes it. Notes SHALL be taken on the kit's note sheet with the participant's consent, and SHALL hold no name or contact detail.
 
 #### Scenario: A task tied to a criterion
 
@@ -13,7 +13,7 @@ At least one usability test round with at least three people from outside the pr
 
 #### Scenario: Before the first session
 
-- **WHEN** the round is about to start
+- **WHEN** the test is about to start
 - **THEN** the hi-fi set and the live build being tested are frozen as a version, as "Versions are kept between tests" requires
 
 #### Scenario: A finding that changes the design

@@ -4,7 +4,7 @@
 
 See proposal.md for the red-team findings and how each was checked. The constraints:
 
-- Hand-in is 20 Dec. Today is 16 Dec. That leaves 17 and 18 Dec for tests and the buyer check, and 18 and 19 Dec for writing.
+- Hand-in is 20 Dec. Today is 16 Dec. Felix can run one test session, on 17 or 18 Dec (decided 16 Dec). 18 and 19 Dec are for writing.
 - The test kit exists (`docs/research/2026-12-10-usability-test/`): script, note sheet, SUS form and a screener. A full session runs 35 to 40 minutes, too long for people recruited at a day's notice.
 - The live preview (`https://nikita-florist-frontend.vercel.app/`) runs Stripe in test mode, so a participant can pay with the test card and no money moves.
 - Felix has edited draft v2 outside git. His edit is the base for v3.
@@ -20,38 +20,43 @@ See proposal.md for the red-team findings and how each was checked. The constrai
 **Non-Goals:**
 
 - Fixing the product findings B (autofill) and C (stopped schedule) inside this change. They get their own `fix/` branches once Felix decides.
-- A second test round, or a quantitative study. Three to five people find problems; they do not measure rates.
+- More than one participant, a second round, or any rate. One person can show that a problem exists, not how often it happens.
+- Buyer-side research (Felix, 16 Dec: out of scope). It becomes a named limitation.
 - Rewriting the stories Felix has already edited, beyond what the spec requires.
 
 ## Decisions
 
-### 1. A 20-minute session, each task tied to a story
+### 1. One 20-minute session, each task tied to a story
 
-| Task (from the kit, shortened) | Story and criterion it tests |
+| Task | Story and criterion it tests |
 |---|---|
 | T1: find this month's bouquet and its price | 3 Discover: occasions and price tiers make sense to a buyer |
 | T2: order a birthday bouquet for delivery in 4300, with a card, and pay with the test card | 5.1: is "Gentag e-mail" typed, pasted or filled by the browser? Time on the form |
-| T3: after choosing Lille, "what will you receive?" | 6.1: the size read from the photo and the caption (DD-67, DD-75) |
-| T4 (laptop session only): choose a bouquet and reach "Læg i kurven" | 5.2: does the person scroll back to the photo? (DD-64) |
-| SUS, 10 questions | Overall usability, compared with the average of 68 |
+| T3: after choosing Lille, "what will you receive?" | 6.1: the size read from the photo and its line (DD-67, DD-75) |
+| Laptop, same person, if a laptop is at hand: reach "Læg i kurven" | 5.2: does the person scroll back to the photo? (DD-64, DD-69) |
+| SUS, 10 questions | Overall usability, read against the average of 68, for one person only |
 
-The 5-second test, T5 to T7 and most follow-up questions are cut. Rejected: the full 40-minute kit (too long to recruit for by tomorrow); a remote unmoderated test (no time to set up, and the email observation needs someone watching).
+The script and note sheet are in `docs/research/2026-12-16-usability-test/`. The participant keeps their saved email addresses, because autofill is part of what T2 tests. Rejected: the full 40-minute kit (too long, and most of it tests things the report does not argue); separate phone and laptop participants (Felix can do one test).
 
 ### 2. Run it on the live preview, on the participant's own phone
 
 Rejected: the local build with emails (setup on the laptop's network takes time and can fail in someone's kitchen). Cost: the confirmation email is not observed; the test only records whether the address was right.
 
-### 3. Recruit outside the project, and say who they were
+### 3. One participant from outside the project, described without a name
 
-Use the kit's screener. Friends of friends first. Family or classmates only if nobody else is free, and the report says so. Three is the minimum; five if they can be found.
+Use the kit's screener. If it has to be family or a classmate, the report says so. The report describes the person by age band, phone and whether they have bought flowers online, never by name.
 
-### 4. Count what buyers ask, from Nikita's own messages
+### 4. No buyer-side check; the limit is named instead
 
-With her permission, read her last 30 order conversations on Facebook and Instagram, on her phone, together with her. Tally the topics (price, date, delivery, size, photo, payment, other) on paper. Copy no names, no text and no screenshots. This is the cheapest real buyer evidence and has no recruiting. Rejected: a buyer survey (no time to reach people); interviewing buyers (they are her customers, and contacting them needs her consent per person).
+Felix ruled the buyer check out of scope on 16 Dec. Chapter 9 names client-proxy bias: everything known about buyers came from Nikita, three competitor shops (`ref/competitor/`) and Baymard. The conclusion lists buyer evidence among the things more time would have bought.
 
-### 5. The two-sided problem statement (proposal for Felix)
+### 5. The two-sided problem statement, carried by the kitchen analogy (Felix, 16 Dec)
 
-Proposed wording: *Hvordan designer man en webshop, der tager mindre af en lille blomsterbinders tid end de opkald, den erstatter, og samtidig giver en kunde på mobilen nok tillid og klarhed til at gennemføre en bestilling?* The kitchen analogy from chapter 4 sets up both sides: the ticket for the kitchen (Nikita) and the clear menu for the guest (the buyer). Felix decides the wording and whether to use the analogy.
+The kitchen analogy stays because it is how Felix thought about the problem ("it's what came naturally to me"). It already explains the slips in chapter 4. It now carries both sides: the ticket is for the kitchen (Nikita, less time per order), and the menu is for the guest (the buyer, clarity and trust on a phone). Draft wording for Felix to adjust: *Hvordan designer man en webshop, der tager mindre af en lille blomsterbinders tid end de opkald, den erstatter, og samtidig giver en kunde på mobilen nok tillid og klarhed til at gennemføre en bestilling?*
+
+### 5b. The desktop story as a lesson (Felix, 16 Dec)
+
+The story keeps its four changes of mind and gets a different ending. Mobile first was right, but "it is responsive" was not a desktop design: the phone layout scaled up broke the flow on a laptop (the photo taller than the screen, "Læg i kurven" below the edge). The lesson is that mobile first still means designing the desktop on purpose. The AI passage says what I asked for and that the request had no criterion, so the tool filled the gap with a guess.
 
 ### 6. Three states, written the same way in every story
 
@@ -67,10 +72,9 @@ Felix's edit is the base. Before each hand-over of text: a search for "—" and 
 
 ## Risks / Trade-offs
 
-- [Nobody can be recruited by 18 Dec] → the report keeps 7.1 as a stated limitation, the stories end as pre-launch risks, and the test plan is in the hand-over. The red team's main point still lands, so this is the worst outcome, not an acceptable one.
+- [The one session falls through] → the report keeps 7.1 as a stated limitation, the stories end as pre-launch risks, and the test plan is in the hand-over. The red team's main point then still lands.
 - [A hypothesis fails] → that is a result. The story says so, and the decision log gets the finding. Felix decides whether the design changes before hand-in or after.
-- [Three participants say little about rates] → findings are reported as counts ("2 af 3"), never as percentages.
-- [Nikita says no to the message check] → client-proxy bias goes into chapter 9 as a limitation.
+- [One participant proves little] → the report says exactly what one person did, claims no rate, and uses the result to confirm, refute or keep open one hypothesis per story. The conclusion names more participants as the first use of more time.
 - [Adding chapters breaks the 24,000 limit] → the foundations chapter replaces the 2.2 method steps that repeat v1, and the Develop opening paragraph goes.
 
 ## Migration Plan

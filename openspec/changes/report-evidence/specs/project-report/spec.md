@@ -38,29 +38,29 @@ Each story SHALL end in exactly one of three states: confirmed by a test with pe
 
 The report SHALL report test results as they were observed, with the number of participants, the device, and what each one did. It SHALL NOT invent, combine or estimate participants or results. A synthetic persona walkthrough SHALL be named as one and SHALL NOT be counted as a test with people.
 
-#### Scenario: Few participants
+#### Scenario: One participant
 
-- **WHEN** three people took part
-- **THEN** the report says three, and states findings as counts ("2 of 3"), not percentages
+- **WHEN** one person took part
+- **THEN** the report says one, states what that person did, and claims no rate or share of buyers
 
 #### Scenario: Agent runs
 
 - **WHEN** the report cites the agent runs of 10 Dec
 - **THEN** it calls them a synthetic persona walkthrough and says what agents cannot show
 
-### Requirement: Buyer-side evidence or a named limitation
+### Requirement: Limits of the evidence are named
 
-The Discover chapter SHALL include evidence from buyers, either from the owner's real order messages or from buyers asked directly. If none is gathered, the reflection SHALL name client-proxy bias as a limitation and say what it may have hidden.
+The reflection SHALL name the limits of the evidence: client-proxy bias (everything known about buyers came from the owner, three competitor shops and published research, not from buyers), one test participant, and a test held after the build instead of before. The conclusion SHALL name what more time would have been spent on.
 
-#### Scenario: The owner's messages are read
+#### Scenario: The examiner asks about buyers
 
-- **WHEN** the owner allows her order conversations to be read
-- **THEN** the report gives counts of what buyers asked about, with no names, message text or other personal data
+- **WHEN** the examiner asks whether any buyer was asked
+- **THEN** chapter 9 already says no, names client-proxy bias, and says what it may have hidden
 
-#### Scenario: No buyer evidence
+#### Scenario: The conclusion
 
-- **WHEN** neither messages nor buyers could be used before hand-in
-- **THEN** chapter 9 names client-proxy bias as a limitation
+- **WHEN** the conclusion is read
+- **THEN** it names more participants, testing before building, and buyer evidence as the work more time would have bought
 
 ### Requirement: The foundations are in the main text
 

@@ -23,13 +23,15 @@ Each red-team point was checked against the repository before it went into this 
 
 ## What Changes
 
-- **A test round with people before hand-in.** 3 to 5 people outside the project, on their own phones and one laptop, 15 to 20 minutes each, with the existing kit (`script-da.md`, `note-sheet.md`, `sus-da.md`). The tasks are chosen so each one can confirm or refute a story's criterion: the repeat-email field, the computer layout, the size from the photos, and the date and delivery. Results replace section 7.1's apology, including the hypotheses that fail.
-- **A buyer-side check in Discover.** With Nikita's permission, read her last 30 order conversations on Facebook and Instagram and count what buyers ask about (price, date, delivery, size, photo). If permission or time runs out, chapter 9 names client-proxy bias as a limitation.
-- **A two-sided problem statement.** The core problem gets two constraints that pull against each other: less of Nikita's time per order, and a mobile buyer who trusts the shop and completes the order. The kitchen analogy already in chapter 4 (tickets for the kitchen, a clear menu for the guest) carries it. Felix decides the wording.
+- **One test with one person before hand-in** (Felix, 16 Dec: "i can do 1 test"). 20 minutes on their own phone, plus 3 minutes on a laptop if one is at hand, with a shortened kit in `docs/research/2026-12-16-usability-test/`. Each task can confirm or refute one story: the repeat-email field, the size from the photos, the computer layout, and finding this month's bouquet. The result replaces section 7.1's apology, including a hypothesis that fails. One person shows that a problem exists, not how common it is, and the report says so.
+- **No buyer-side check** (Felix, 16 Dec: out of scope). Chapter 9 names client-proxy bias as a limitation: everything known about the buyers came from Nikita, three competitor shops and Baymard.
+- **A two-sided problem statement, carried by the kitchen analogy** (Felix, 16 Dec: "it's what came naturally to me"). The core problem gets two constraints that pull against each other: less of Nikita's time per order, and a mobile buyer who trusts the shop and completes the order. The ticket for the kitchen and the clear menu for the guest, as chapter 4 already has it.
 - **Each story ends in one of three states:** confirmed by a test, refuted by a test and changed, or an untestable pre-launch risk with a named post-launch check and what happens if it fails.
 - **Foundations move into the main text.** Chapter 8 becomes about 3,500 characters on the stack, the data model, money in whole øre, Stripe, the law (withdrawal, GDPR), WCAG and the heuristics. The appendix keeps only tables and logs.
 - **The report names what the red team found in the product,** and the fixes that followed, as part of the method working: the autofill flaw (B) and the stopped-schedule blind spot (C).
-- **Corrections:** "mængdetest" becomes "syntetisk persona-gennemgang"; the desktop story says that I gave an unclear instruction without a criterion; the photo story says which part depends on me and which does not.
+- **Corrections:** "mængdetest" becomes "syntetisk persona-gennemgang"; the photo story says which part depends on me and which does not.
+- **The desktop story becomes a lesson, not a mix-up** (Felix, 16 Dec). Mobile first does not mean the desktop can be left to "responsive": scaling the phone layout up broke the flow on a laptop (the photo taller than the screen, "Læg i kurven" below the edge). I had to accept that I could not skip designing for desktop. The AI passage states the instruction I gave without a criterion.
+- **The conclusion names what more time would have bought:** more test participants, a test before building rather than after, and buyer evidence from real conversations.
 - **Writing rule:** no em dashes, no AI-typical formatting or phrasing (Felix, 16 Dec). Felix's own edit of draft v2 is the base text, not v2 in git.
 
 ## Capabilities
@@ -40,13 +42,13 @@ Each red-team point was checked against the repository before it went into this 
 
 ### Modified Capabilities
 
-- `design-process`: a test round with people is held before the report is handed in, and its findings decide each story's state.
+- `design-process`: a test with at least one person is held before the report is handed in, and its findings decide each story's state.
 
 ## Impact
 
 - `docs/report/`: a new draft v3 from Felix's edit. v1 and v2 are kept.
 - `docs/research/2026-12-16-usability-test/` (new): notes, SUS scores, synthesis. The kit stays where it is.
-- `docs/research/2026-12-16-buyer-messages/` (new, if Nikita agrees): counts only, no names or message text (GDPR data minimisation).
+
 - Two product questions are raised but not fixed here; each becomes its own `fix/` branch if Felix agrees: the repeat-email field's autofill (B, `frontend/src/components/checkout-form.tsx`), and an emailed warning when the schedule stops (C, the `monitoring-alerts` change).
 - Figma: the set is frozen as a version before the test round (design-process requirement "Versions are kept between tests").
-- People: 3 to 5 test participants (consent on the note sheet); Nikita for her message history and two figures for the printer case (printer price, orders per month).
+- People: one test participant (consent on the note sheet); Nikita for two figures for the printer case (printer price, orders per month).

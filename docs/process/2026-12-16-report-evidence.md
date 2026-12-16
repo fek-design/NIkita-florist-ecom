@@ -38,6 +38,13 @@ The review's price for the printer (2,500 to 4,000 kr.) is not in the repo and w
 - Product flaws B and C go to their own branches, not into this change. *Opinion:* keeps the report change about evidence.
 - Writing rule (Felix, 16 Dec): no em dashes, no AI-typical style. Saved as a standing preference.
 
+## Change of plan, later on 16 Dec (Felix)
+
+- **One test, one person.** "i can do 1 test." The script and note sheet are cut to 20 minutes and one person (`docs/research/2026-12-16-usability-test/`). What one person cannot show (how common a problem is) goes into the conclusion as what more time would have bought.
+- **Buyer topics out of scope.** Named as client-proxy bias in chapter 9 instead.
+- **The kitchen analogy stays** because it is how Felix thought about the problem: "even if it isnt the best, its natural". *Opinion*, recorded as his.
+- **The desktop story becomes a lesson.** Felix: saying "it should be responsive" breaks the user flow, so the desktop matters even when the design is mobile first, and he had to accept that he could not skip designing for it.
+
 ## How the result was checked
 
 `openspec validate report-evidence` passes. A search of the change's files for em dashes and spaced en dashes finds none.
