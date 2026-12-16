@@ -1,8 +1,8 @@
 # One-person test, 20 minutes: script (English)
 
-**For:** Felix, as the facilitator, with one participant on 17 or 18 Dec. The session is held in English (decided 16 Dec). The shop itself is in Danish, so note on the [note sheet](note-sheet.md) whether the participant reads Danish: if not, a difficulty may come from the language and not from the design, and the synthesis has to say so. Each task tests one story in the report (in brackets). Text in quote boxes is read aloud word for word. Notes in italics are for you only.
+**For:** Felix, as the facilitator, with one participant on 17 or 18 Dec. English translation of [script-da.md](script-da.md). Each task tests one story in the report (in brackets). Text in quote boxes is read aloud word for word. Notes in italics are for you only.
 
-**Rules:** do not help and do not explain. If they ask: *"What would you do if I weren't here?"* If they go quiet: *"What are you thinking now?"* If they are stuck for 2 minutes: note F and say *"Thanks, that's really useful. Let's go to the next one."* Never say "right" or "wrong". If they do not read Danish and ask what a word means, you may translate that one word; note it as **H** (helped) for that task.
+**Rules:** do not help and do not explain. If they ask: *"What would you do if I weren't here?"* If they go quiet: *"What are you thinking now?"* If they are stuck for 2 minutes: note F and say *"Thanks, that's really useful. Let's go to the next one."* Never say "right" or "wrong".
 
 ## Before they arrive (10 min)
 

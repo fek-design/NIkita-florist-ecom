@@ -21,7 +21,7 @@ Owner in brackets: [F] Felix, [C] Claude, [N] Nikita. Dates are targets for the 
 
 ## 3. Figures for the printer case (17 Dec)
 
-- [x] 3.1 [N/F] About 300 orders a month (Felix, 16 Dec); the printer priced at Delfi, 2,129 to 2,235 kr. excluding moms (design decision 7)
+- [x] 3.1 [N/F] About 300 deliveries a month, a hypothetical estimate, pickups and funerals on top (Felix, 16 Dec); the printer priced at Delfi, 2,129 to 2,235 kr. excluding moms (design decision 7)
 
 ## 4. Draft v3 (18 to 19 Dec)
 

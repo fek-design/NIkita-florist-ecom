@@ -5,7 +5,6 @@ Write what they **do and say**, not what you think it means. Interpretation come
 **Date:** ______   **Phone:** iPhone / Android, browser ______   **Laptop part done:** yes / no
 **Age group:** under 35 / 35 to 55 / over 55   **Bought flowers online before:** yes / no
 **Knows Nikita or the project:** no / slightly / well   **Quote OK:** yes / no
-**Reads Danish:** yes / some / no   **Words translated on request (count):** ____
 
 Warm-up (last time they bought flowers, and how):
 
