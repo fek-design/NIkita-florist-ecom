@@ -180,6 +180,7 @@ Decision: In checkout (S7) the email gets a typo suggestion ("Mente du …@gmail
 Trade-off, stated honestly: the repeat field adds one field. A normal delivery has 8 fields and Bisættelse 9, one over Baymard's guide figure of about eight; Baymard advises against confirmation fields because people paste the first into the second.
 Rejected: typo suggestion and summary only (Claude's recommendation); the repeat field only.
 Test: in the usability test, time on the checkout form and whether anyone pastes into the repeat field; count bounced confirmation emails after launch.
+**Source check, 16 Dec:** the claim above that "Baymard advises against confirmation fields" has no source in this log and could not be found on Baymard's site; search results point the other way (a Baymard article titled "Account 'Sign Up': Ask to Confirm E-mail, Not Password", and a report that Baymard saw users paste into such fields and suggested blocking paste). The article itself could not be read. Until it is, the report (draft v5, 5.1) argues only from what is sourced: pasting or autofill defeats the field, and Baymard's checkout figures, where most sites can manage with 8 form fields.
 
 ### DD-26 A light skeleton wave on photo areas
 Date: 2026-11-25 · Principles: P7 (light; no layout shift), P9 (reduced motion respected) · Evidence grade: C

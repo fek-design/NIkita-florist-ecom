@@ -77,7 +77,30 @@ Felix pasted a critique of v3 with five points. v4 is a new file; v3 stays.
 
 Length: v3 counted 24,192 characters; after the additions v4 was 26,879, and cutting repetition (7.3, the AI paragraph in 9, the eget-beløb aside, the longer half of 6.2's weaknesses) brought it to 24,244 from chapter 1. The test results still have to go in, so task 4.10 cuts the rest.
 
+## Draft v5 from a red-team review of v4 (16 Dec)
+
+Felix pasted a second review with six weak points. He voided the first (one participant; three users would be better): "very busy december schedule, not an excuse but a reasoning". He also corrected how the report talks about testing: three to five people per round is the norm, but a test needs a purpose, so the report should not ask for more tests for their own sake. It should name the places that suffered from having none. v5 is a new file; v4 stays.
+
+- **Testing (7.1, 10).** 7.1 now says three to five per round (Nielsen, 2000) and lists three places where a test in time would have had a purpose: the desktop layout (five versions in 5.2), "Gentag e-mail" (5.1) and the occasions (chapter 3). Tabel 1 puts those three first. The conclusion ends on the same point.
+- **The appendix trap (point 2).** Chapter 8 got Figure 4, an architecture diagram drawn in Figma (page 09, exported to `docs/report/assets/figur-4.png`), and a paragraph on the visual system: logo, Ancizar Serif and Inter, the four colours, Sand on Linen at 3.8:1, and the link colour fixed in the 9 Dec brand audit.
+- **Competitors (point 3).** Chapter 3 names Interflora, Bloomit and Kaj Larsen, what was taken from Kaj Larsen and what was avoided from the other two.
+- **P-codes (point 4).** Removed from the prose. Chapter 8 introduces P1 to P12 once, with two named examples.
+- **The 281 tests (point 5).** Chapter 8 names three things they prove: the price is computed on the server and a browser price is ignored; a day takes no more deliveries than it has room for; a forged Stripe message is rejected.
+- **Citations (point 6).** The source list is APA 7 with title, year and URL. Undated pages are "u.å.", and Baymard's three undated articles are a, b and c. The in-text citations do not carry the letters yet.
+
+**A claim that did not hold.** While I was sourcing the citations, 5.1's claim that Baymard advises against repeat-email fields turned out to have no source I could read, and the search results pointed the other way. 5.1 now argues only from what is sourced (copying or autofill defeats the field; Baymard counts about 8 fields as enough for most shops). The finding is recorded under DD-25 in the decision log. The decision itself stands, but its reason is weaker than the log said.
+
+**Length.** The additions brought v5 above v4; trimming chapters 2, 3, 4, 5, 6.2, 7.2, 8, 9 and 10 brought it to 24,638 characters from chapter 1. That is about 600 over before the test results go in, so task 4.10 still has to cut.
+
+**The PDF.** build.py now prints the source list as a back page ("Kilder", without a number in the contents and with no breaker), set in the body styles with an APA hanging indent and without automatic hyphenation, which put false hyphens inside URLs. D has no sources page, so this is a proposal for Felix, like the other patterns D lacks.
+
+## Brand shapes for the report, started and dropped (16 Dec)
+
+Felix had meant something other than the v4 components by "patterns": "brand shapes that would form say a pattern or something similar or flower decals". I began a section on Figma page 09, "Rapport · Brandformer og dekaler (forslag til Felix)", with three proposals: A, a repeat tile of four Phosphor Light flower icons (the tulip is the one the shop already uses for "Foto kommer"); B, the ginkgo leaf as a small mark by the page number; and C, a fine diamond grid from the Double Diamond in Sand. B would have needed a brand-guide change, because the guide keeps the leaf for the favicon and app icon. No AI-drawn imagery was used. Before it was finished, Felix stopped it: "nevermind the shape patterns actually". The section is left on the page as it stood and not used in the PDF; nothing in the report depends on it.
+
 ## How the result was checked
+
+v5: the PDF has 24 pages (22 plus Figure 4's reflow and the sources page), each looked at on a contact sheet; Figure 4 prints at full width on page 20 and the sources page on page 24 was checked at full size. The character count uses the same method as v4 (from "## 1." to "## Kilder", quotes and markers removed).
 
 `openspec validate report-evidence` passes. The v4 PDF has 22 pages, each rendered and looked at; figures 1 and 2 print at full width, "Valgene." no longer ends a page apart from its list, and one line of 7.2 sits alone on page 19 (pagination changes when the results go in). A search of the change's files for em dashes and spaced en dashes finds none.
 

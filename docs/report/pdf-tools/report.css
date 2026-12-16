@@ -102,3 +102,7 @@ h3 { font: 400 20pt/1.25 "Ancizar Serif", serif; margin: 20pt 0 8pt; break-after
 
 /* A lead-in line ("Valgene.") stays with the list it introduces. */
 p:has(+ ul) { break-after: avoid; }
+
+/* Sources (proposal: D has no sources page): APA 7 hanging indent, long URLs may break. */
+.sources p { padding-left: 18pt; text-indent: -18pt; overflow-wrap: anywhere; hyphens: manual; }
+.sources p:first-of-type { padding-left: 0; text-indent: 0; }

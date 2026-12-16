@@ -1,6 +1,6 @@
 """Inserts a report draft (Markdown) into template D and writes paged HTML.
 
-Usage: python3 docs/report/pdf-tools/build.py docs/report/2026-12-16-draft-v4.md
+Usage: python3 docs/report/pdf-tools/build.py docs/report/2026-12-16-draft-v5.md
 Writes docs/report/pdf/<draft name>.html next to the fonts it needs; pdf.mjs
 then prints it to an A4 PDF.
 
@@ -139,8 +139,12 @@ def convert(md: str):
             if chapters:
                 flush()
             heading = s[3:]
-            if heading.startswith("Kilder") or heading.startswith("Bilag"):
-                break  # sources and appendices are set apart, not printed here
+            if heading.startswith("Bilag"):
+                break  # the appendices are handed in apart, not printed here
+            if heading.startswith("Kilder"):
+                # Back matter: no number, no breaker, set with the body styles.
+                chapters.append({"number": None, "name": heading, "phase": None, "weeks": None, "blocks": []})
+                continue
             m = re.match(r"(\d+)\. (.+)", heading)
             number, name = (int(m.group(1)), m.group(2)) if m else (len(chapters) + 1, heading)
             chapter = {"number": number, "name": name, "phase": None, "weeks": None, "blocks": []}
@@ -228,11 +232,17 @@ def page(meta: dict, chapters: list[dict]) -> str:
     # One named page per chapter, so D3's running head names the chapter on the
     # left and the Double Diamond phase on the right.
     pages = []
+    def num(ch):
+        return f'{ch["number"]:02d}' if ch["number"] else ""
+
+    def name(ch):
+        return f'ch{ch["number"]}' if ch["number"] else "back"
+
     for ch in chapters:
-        left = css_string(f'{ch["number"]:02d} · {ch["name"]}'.upper())
+        left = css_string(" · ".join(x for x in (num(ch), ch["name"]) if x).upper())
         right = css_string(ch["phase"].upper()) if ch["phase"] else '""'
-        pages.append(f'@page ch{ch["number"]} {{ @top-left {{ content: {left}; }} @top-right {{ content: {right}; }} }}')
-    toc = "".join(f'<li><span class="n">{ch["number"]:02d}</span>{inline(ch["name"])}</li>' for ch in chapters)
+        pages.append(f'@page {name(ch)} {{ @top-left {{ content: {left}; }} @top-right {{ content: {right}; }} }}')
+    toc = "".join(f'<li><span class="n">{num(ch)}</span>{inline(ch["name"])}</li>' for ch in chapters)
     body = [cover(meta), f'<section class="chapter toc"><h2 class="page-heading">Indhold</h2><ol>{toc}</ol></section>']
     for ch in chapters:
         if ch["phase"]:
@@ -240,7 +250,8 @@ def page(meta: dict, chapters: list[dict]) -> str:
             head = ""
         else:
             head = f'<h2 class="page-heading">{inline(ch["name"])}</h2>'
-        body.append(f'<section class="chapter" style="page: ch{ch["number"]}">{head}{"".join(ch["blocks"])}</section>')
+        extra = "" if ch["number"] else " sources"
+        body.append(f'<section class="chapter{extra}" style="page: {name(ch)}">{head}{"".join(ch["blocks"])}</section>')
     return f"""<!doctype html>
 <html lang="da"><head><meta charset="utf-8"><title>{html.escape(meta["title"])}</title>
 <style>{css}

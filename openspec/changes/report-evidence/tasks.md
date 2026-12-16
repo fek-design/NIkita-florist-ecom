@@ -48,6 +48,17 @@ Owner in brackets: [F] Felix, [C] Claude, [N] Nikita. Dates are targets for the 
 - [ ] 4b.8 [F] Decide the proposals in the Figma pattern page (section heading, contents row, table, breaker lead, right-hand running head, figure 1) and tick Uppercase in the Label, Kicker and Running head text styles
 - [ ] 4b.9 [F] Cutouts for figure 3 (one bouquet, Lille and Stor, before and after)
 
+## 4c. Draft v5 from the red-team review of v4 (16 Dec)
+
+- [x] 4c.1 [C] `docs/report/2026-12-16-draft-v5.md` from v4 (v1 to v4 kept)
+- [x] 4c.2 [C] 7.1 and 10: three to five per round, a test needs a purpose; the three places that suffered from no test come first in Tabel 1 (point 1, more participants, voided by Felix)
+- [x] 4c.3 [C] Chapter 8: Figure 4 (architecture, Figma page 09, exported) and a paragraph on the visual system
+- [x] 4c.4 [C] Chapter 3 names the three competitors; P-codes out of the prose, P1 to P12 introduced in chapter 8; three things the 281 tests prove
+- [x] 4c.5 [C] Sources in APA 7; the unsourced Baymard claim in 5.1 removed and flagged under DD-25
+- [x] 4c.6 [C] The PDF prints the source list as a back page (proposal, D has none); rebuilt from v5 (24 pages, checked)
+- [ ] 4c.7 [C] Letters a, b, c on the in-text Baymard citations
+- [ ] 4c.8 [F] Decide the sources page and whether DD-25's reason needs a new source or a new decision
+
 ## 5. Checks before hand-in (19 Dec)
 
 - [ ] 5.1 [C] Character count of the counted text is at most 24,000 (aim 22,500); record it in the process note
