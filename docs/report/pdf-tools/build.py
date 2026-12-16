@@ -1,14 +1,24 @@
-"""Turns a report draft (Markdown) into a paged HTML file in template D.
+"""Inserts a report draft (Markdown) into template D and writes paged HTML.
 
 Usage: python3 docs/report/pdf-tools/build.py docs/report/2026-12-16-draft-v3.md
 Writes docs/report/pdf/<draft name>.html next to the fonts it needs; pdf.mjs
-then prints it to PDF. Only the Markdown the drafts use is supported:
-headings, paragraphs, lists, block quotes, bold, italic, links and the
-report's own markers (a line starting with the figure mark is a figure,
-a decision card or a chapter breaker).
+then prints it to an A4 PDF.
 
-Template D (Figma page 266:1777, Felix 14 Dec): A's presentation with B's
-timeline, hairline rules instead of filled cards, first person.
+The look is Felix's template D in Figma (page 266:1777): D1 cover, D2 chapter
+breaker with timeline, D3 decision page (page heading, body, pull quote,
+decision card, figure), D4 data page. report.css holds D's values. This
+script only decides which pattern each part of the draft goes into:
+
+  # title, **subtitle**, byline     -> D1 cover
+  ## N. Phase (uge X-Y): title       -> D2 breaker, then the chapter's pages
+  ## N. Title                        -> a new page with D3's page heading
+  ### N.N Title                      -> section heading (PROPOSAL, not in D)
+  > **Source:** text                 -> D3 pull quote
+  marker "Beslutningskort ..."       -> D3 decision card, fields to fill in
+  marker "Figur N: ..." / "Tabel N:" -> D3 figure with caption
+
+Photos come from docs/report/assets: cover.jpg, breaker-<chapter>.jpg and
+figur-<n>.jpg or tabel-<n>.png. A missing one prints as a marked gap.
 """
 
 import html
@@ -19,10 +29,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 FONTS = ROOT / "ref" / "brand" / "fonts"
+ASSETS = ROOT / "docs" / "report" / "assets"
 OUT = ROOT / "docs" / "report" / "pdf"
 
-# The phases and the weeks they cover, for the breakers' week strip.
-PHASES = {"Discover": "Opdag", "Define": "Definér", "Develop": "Udvikl", "Deliver": "Lever"}
+# The six weeks as D2's timeline names them.
+WEEKS = ["Research og design", "Katalog og shop", "Kurv og betaling", "Back office", "Hærdning", "Overdragelse"]
+SHOP = "Nikita Nielsen · Blomsterdekoratør"
+PERIOD = "10. nov. til 20. dec. 2026"
 
 
 def inline(text: str) -> str:
@@ -35,107 +48,117 @@ def inline(text: str) -> str:
     return text
 
 
-def week_strip(first: int, last: int) -> str:
-    cells = []
-    for week in range(1, 7):
-        on = " on" if first <= week <= last else ""
-        cells.append(f'<span class="week{on}">Uge {week}</span>')
-    return '<div class="weeks">' + "".join(cells) + "</div>"
+def asset(stem: str):
+    for ext in (".jpg", ".jpeg", ".png", ".webp"):
+        if (ASSETS / (stem + ext)).exists():
+            return f"../assets/{stem}{ext}"
+    return None
 
 
-def breaker(number: str, title: str) -> str:
-    m = re.match(r"(\w+) \(uge (\d)(?:–(\d))?\): (.+)", title)
-    if not m:
-        return ""
-    phase, first, last, rest = m.group(1), int(m.group(2)), int(m.group(3) or m.group(2)), m.group(4)
-    return (
-        '<section class="breaker">'
-        f'<p class="phase">{number} · {phase}</p>'
-        f'<h2>{inline(rest[0].upper() + rest[1:])}</h2>'
-        f"{week_strip(first, last)}"
-        "</section>"
-    )
+def photo(stem: str, what: str) -> str:
+    src = asset(stem)
+    if src:
+        return f'<img class="photo" src="{src}" alt="">'
+    return f'<div class="missing">{what} mangler ({stem})</div>'
+
+
+def css_string(text: str) -> str:
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
 def marker(text: str) -> str:
     body = text.strip().strip("*").strip()
     if body.startswith("Kapitelskiller"):
-        return ""  # the breaker page is made from the heading
-    kind = "Beslutningskort" if body.startswith("Beslutningskort") else body.split(":")[0]
-    detail = body.split(":", 1)[1].strip() if ":" in body else body
-    if kind == "Beslutningskort":
-        return f'<aside class="card"><p class="label">Beslutningskort</p><p>{inline(detail)}</p></aside>'
+        return ""  # the breaker is made from the chapter heading
+    if body.startswith("Beslutningskort"):
+        source = body.split(":")[0].replace("Beslutningskort", "").strip()
+        todo = f'<span class="todo">[udfyldes fra {html.escape(source)}]</span>'
+        fields = "".join(f'<p class="label">{name}</p><p>{todo}</p>' for name in ("Problem", "Muligheder", "Succes", "Valg"))
+        return f'<aside class="decision">{fields}</aside>'
+    kind, _, caption = body.partition(":")
+    m = re.match(r"(Figur|Tabel) (\d+)", kind)
+    stem = f"{m.group(1).lower()}-{m.group(2)}" if m else "figur"
     return (
-        f'<figure class="figure"><div class="slot">Billede mangler</div>'
-        f"<figcaption><span class=\"label\">{inline(kind)}</span> {inline(detail)}</figcaption></figure>"
+        f'<figure class="figure">{photo(stem, "Billede")}'
+        f"<figcaption>{inline(kind)}&nbsp;&nbsp;{inline(caption.strip())}</figcaption></figure>"
     )
 
 
-def convert(md: str) -> tuple[str, str, list[str]]:
+def pull_quote(lines: list[str]) -> str:
+    text = " ".join(line for line in lines if line)
+    m = re.match(r"\*\*(.+?):?\*\*:?\s*(.+)", text)
+    source, quote = (m.group(1).rstrip(":"), m.group(2)) if m else ("", text)
+    out = f'<div class="pull"><p class="quote">{inline(quote)}</p>'
+    if source:
+        out += f'<p class="source">{inline(source)}</p>'
+    return out + "</div>"
+
+
+def convert(md: str):
     lines = md.split("\n")
     # Drop the note to Felix at the top (a block quote before the title).
     while lines and (lines[0].startswith(">") or not lines[0].strip()):
         lines.pop(0)
-    title = subtitle = byline = ""
-    body: list[str] = []
-    toc: list[str] = []
+    meta = {"title": "", "subtitle": "", "byline": ""}
+    chapters: list[dict] = []
     para: list[str] = []
-    in_list = False
     quote: list[str] = []
-    stop = False
+    in_list = False
+
+    def out(block: str):
+        chapters[-1]["blocks"].append(block)
 
     def flush():
-        nonlocal para, in_list, quote
+        nonlocal para, quote, in_list
         if para:
-            body.append(f"<p>{inline(' '.join(para))}</p>")
+            out(f"<p>{inline(' '.join(para))}</p>")
             para = []
         if in_list:
-            body.append("</ul>")
+            out("</ul>")
             in_list = False
         if quote:
-            body.append(f'<blockquote class="card">{"".join(f"<p>{inline(q)}</p>" for q in quote if q)}</blockquote>')
+            out(pull_quote(quote))
             quote = []
 
     for line in lines:
-        if stop:
-            break
         s = line.rstrip()
-        if s.startswith("# ") and not title:
-            title = s[2:]
+        if s.startswith("# ") and not meta["title"]:
+            meta["title"] = s[2:]
             continue
-        if not title:
-            continue
-        if not subtitle and s.startswith("**") and s.endswith("**"):
-            subtitle = s.strip("*")
-            continue
-        if not byline and subtitle and s and not s.startswith("---") and not s.startswith("#"):
-            byline = s
-            continue
+        if not chapters:
+            if s.startswith("**") and s.endswith("**") and not meta["subtitle"]:
+                meta["subtitle"] = s.strip("*")
+            elif s and not s.startswith("---") and not s.startswith("## ") and meta["subtitle"] and not meta["byline"]:
+                meta["byline"] = s
+            if not s.startswith("## "):
+                continue
         if s == "---":
             flush()
             continue
         if s.startswith("## "):
-            flush()
+            if chapters:
+                flush()
             heading = s[3:]
             if heading.startswith("Kilder") or heading.startswith("Bilag"):
-                stop = True  # sources and appendices are set apart below
-                continue
+                break  # sources and appendices are set apart, not printed here
             m = re.match(r"(\d+)\. (.+)", heading)
-            number, name = (m.group(1), m.group(2)) if m else ("", heading)
-            toc.append(f'<li><span class="n">{number}</span> {inline(name)}</li>')
-            made = breaker(number, name) if "(uge" in name else ""
-            if made:
-                body.append(made)
-            else:
-                body.append(f'<h2 class="chapter"><span class="n">{number}</span> {inline(name)}</h2>')
+            number, name = (int(m.group(1)), m.group(2)) if m else (len(chapters) + 1, heading)
+            chapter = {"number": number, "name": name, "phase": None, "weeks": None, "blocks": []}
+            p = re.match(r"(\w+) \(uge (\d)(?:–(\d))?\): (.+)", name)
+            if p:
+                chapter["phase"] = p.group(1)
+                chapter["weeks"] = (int(p.group(2)), int(p.group(3) or p.group(2)))
+                rest = p.group(4)
+                chapter["name"] = rest[0].upper() + rest[1:]
+            chapters.append(chapter)
             continue
         if s.startswith("### "):
             flush()
-            body.append(f"<h3>{inline(s[4:])}</h3>")
+            out(f"<h3>{inline(s[4:])}</h3>")
             continue
         if s.startswith("▸"):
             flush()
-            body.append(marker(s[1:]))
+            out(marker(s[1:]))
             continue
         if s.startswith(">"):
             if para or in_list:
@@ -146,40 +169,97 @@ def convert(md: str) -> tuple[str, str, list[str]]:
             if para or quote:
                 flush()
             if not in_list:
-                body.append("<ul>")
+                out("<ul>")
                 in_list = True
-            body.append(f"<li>{inline(s[2:])}</li>")
+            out(f"<li>{inline(s[2:])}</li>")
             continue
         if not s:
             flush()
             continue
         para.append(s)
-    flush()
-    head = f'<h1>{inline(title)}</h1><p class="subtitle">{inline(subtitle)}</p><p class="byline">{inline(byline)}</p>'
-    return head, "\n".join(body), toc
+    if chapters:
+        flush()
+    return meta, chapters
 
 
-def page(head: str, body: str, toc: list[str]) -> str:
+def cover(meta: dict) -> str:
+    # The byline is "Name · Education · Month": the name goes to the foot, the rest to the kicker, as in D1.
+    parts = [p.strip() for p in meta["byline"].split("·")]
+    name, kicker = parts[0], " · ".join(parts[1:])
+    return (
+        '<section class="cover">'
+        f'{photo("cover", "Forsidefoto")}'
+        '<div class="text">'
+        f'<p class="kicker">{inline(kicker)}</p>'
+        f'<h1>{inline(meta["title"])}</h1>'
+        f'<p class="lead">{inline(meta["subtitle"])}</p>'
+        "</div>"
+        '<div class="rule"></div>'
+        f'<div class="foot"><span>{inline(name)} · {PERIOD}</span><span>{SHOP}</span></div>'
+        "</section>"
+    )
+
+
+def breaker(ch: dict) -> str:
+    first, last = ch["weeks"]
+    weeks = "".join(
+        f'<div class="week{" on" if first <= n <= last else ""}">Uge {n}<br>{topic}</div>'
+        for n, topic in enumerate(WEEKS, start=1)
+    )
+    span = f"uge {first}" if first == last else f"uge {first}–{last}"
+    stem = "breaker-%d" % ch["number"]
+    return (
+        '<section class="breaker">'
+        f'{photo(stem, "Kapitelfoto")}'
+        '<div class="shade"></div>'
+        '<div class="text">'
+        '<p class="kicker">Kapitel</p>'
+        f'<p class="number">{ch["number"]:02d}</p>'
+        f'<h2>{inline(ch["name"])}</h2>'
+        f'<p class="lead">{ch["phase"]}, {span}</p>'
+        "</div>"
+        f'<div class="timeline">{weeks}</div>'
+        "</section>"
+    )
+
+
+def page(meta: dict, chapters: list[dict]) -> str:
     css = (Path(__file__).parent / "report.css").read_text()
+    # One named page per chapter, so D3's running head names the chapter on the
+    # left and the Double Diamond phase on the right.
+    pages = []
+    for ch in chapters:
+        left = css_string(f'{ch["number"]:02d} · {ch["name"]}'.upper())
+        right = css_string(ch["phase"].upper()) if ch["phase"] else '""'
+        pages.append(f'@page ch{ch["number"]} {{ @top-left {{ content: {left}; }} @top-right {{ content: {right}; }} }}')
+    toc = "".join(f'<li><span class="n">{ch["number"]:02d}</span>{inline(ch["name"])}</li>' for ch in chapters)
+    body = [cover(meta), f'<section class="chapter toc"><h2 class="page-heading">Indhold</h2><ol>{toc}</ol></section>']
+    for ch in chapters:
+        if ch["phase"]:
+            body.append(breaker(ch))
+            head = ""
+        else:
+            head = f'<h2 class="page-heading">{inline(ch["name"])}</h2>'
+        body.append(f'<section class="chapter" style="page: ch{ch["number"]}">{head}{"".join(ch["blocks"])}</section>')
     return f"""<!doctype html>
-<html lang="da"><head><meta charset="utf-8"><title>Rapport</title><style>{css}</style></head>
+<html lang="da"><head><meta charset="utf-8"><title>{html.escape(meta["title"])}</title>
+<style>{css}
+{chr(10).join(pages)}</style></head>
 <body>
-<section class="cover"><div class="cover-top">{head}</div><div class="cover-band"><p>Nikita Nielsen · Blomsterdekoratør · Tuse</p></div></section>
-<section class="toc"><h2>Indhold</h2><ol>{"".join(toc)}</ol></section>
-<main>{body}</main>
+{chr(10).join(body)}
 </body></html>"""
 
 
 def main():
     src = Path(sys.argv[1])
-    head, body, toc = convert(src.read_text())
+    meta, chapters = convert(src.read_text())
     OUT.mkdir(parents=True, exist_ok=True)
     fonts = OUT / "fonts"
     fonts.mkdir(exist_ok=True)
     for name in ("ancizar-serif.woff2", "ancizar-serif-italic.woff2", "inter.woff2"):
         shutil.copy(FONTS / name, fonts / name)
     target = OUT / (src.stem + ".html")
-    target.write_text(page(head, body, toc))
+    target.write_text(page(meta, chapters))
     print(target)
 
 

@@ -42,7 +42,7 @@ Owner in brackets: [F] Felix, [C] Claude, [N] Nikita. Dates are targets for the 
 - [ ] 5.2 [C] No "—" or " – " in the text; pstack `unslop` rules applied; first person throughout
 - [ ] 5.3 [C] Every number and quote traced to the note sheet, the decision log, a process note or the code
 - [ ] 5.4 [F] Read the whole draft and approve it
-- [ ] 5.5 [C] Build the hand-in PDF with `docs/report/pdf-tools/` (A4, template D, cover, contents, phase breakers, page numbers), place the figures in their slots, check every page, and commit the final PDF only
+- [ ] 5.5 [C] Build the hand-in PDF with `docs/report/pdf-tools/` (the draft inserted into Figma template D), with Felix's photos and figures in `docs/report/assets/` and his answers on the four proposals (section heading, contents page, breaker lead, right-hand running head); check every page and commit the final PDF only
 
 ## Workflow follow-up
 

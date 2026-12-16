@@ -1,6 +1,7 @@
-/* Template D (Figma 266:1777): Paper ground, Ancizar Serif headings, Inter
-   body, Ink hairlines instead of filled cards, labels in Sand. Colours and
-   fonts from ref/brand/tokens.css. Never Ink on Sand. */
+/* Template D, as designed in Figma (page 266:1777, frames D1 to D4).
+   Figma frames are 595 x 842, which is A4 in points, so every value below
+   is the Figma value in pt. Colours are the brand tokens (ref/brand/tokens.css).
+   Rules marked PROPOSAL have no frame in D yet and wait for Felix. */
 @font-face { font-family: "Ancizar Serif"; src: url(fonts/ancizar-serif.woff2) format("woff2"); font-weight: 100 900; }
 @font-face { font-family: "Ancizar Serif"; src: url(fonts/ancizar-serif-italic.woff2) format("woff2"); font-weight: 100 900; font-style: italic; }
 @font-face { font-family: "Inter"; src: url(fonts/inter.woff2) format("woff2"); font-weight: 100 900; }
@@ -12,29 +13,24 @@
   --ink: #2d2a26;
 }
 
+/* D3/D4: head at y 32, text from y 76, foot at y 806, 48 pt sides. */
 @page {
   size: A4;
-  margin: 24mm 22mm 26mm;
+  margin: 76pt 48pt 56pt;
   background: var(--paper);
-  @bottom-right {
-    content: counter(page);
-    font: 9pt "Inter", sans-serif;
-    color: var(--sand);
-  }
+  @top-left { vertical-align: top; padding-top: 32pt; font: 400 8pt "Inter", sans-serif; letter-spacing: 0.08em; color: var(--sand); }
+  @top-right { vertical-align: top; padding-top: 32pt; font: 400 8pt "Inter", sans-serif; letter-spacing: 0.08em; color: var(--sand); }
+  @bottom-left { content: "Nikita Nielsen · Rapport"; vertical-align: top; padding-top: 20pt; font: 400 8pt "Inter", sans-serif; color: var(--sand); }
+  @bottom-right { content: counter(page); vertical-align: top; padding-top: 19pt; font: 400 10pt "Ancizar Serif", serif; color: var(--sand); }
 }
-@page cover { margin: 0; @bottom-right { content: none; } }
-@page breaker { @bottom-right { content: none; } }
+@page full {
+  margin: 0;
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
 
 html { background: var(--paper); }
-body {
-  margin: 0;
-  font: 10.5pt/1.55 "Inter", sans-serif;
-  color: var(--ink);
-  hyphens: auto;
-}
-
-h1, h2, h3 { font-family: "Ancizar Serif", serif; font-weight: 500; line-height: 1.15; color: var(--ink); }
-h3 { font-size: 14pt; margin: 18pt 0 6pt; break-after: avoid; }
+body { margin: 0; font: 400 10pt/1.6 "Inter", sans-serif; color: var(--ink); hyphens: auto; }
 p { margin: 0 0 8pt; orphans: 3; widows: 3; }
 ul { margin: 0 0 8pt; padding-left: 14pt; }
 li { margin-bottom: 3pt; }
@@ -42,44 +38,62 @@ strong { font-weight: 600; }
 code { font-size: 9pt; }
 .todo { color: var(--sand); font-weight: 600; }
 
-/* Cover: the title on Paper, an Ink band at the foot with Paper text. */
-.cover { page: cover; height: 297mm; display: flex; flex-direction: column; break-after: page; }
-.cover-top { flex: 1; padding: 60mm 22mm 0; }
-.cover h1 { font-size: 40pt; margin: 0 0 12pt; }
-.cover .subtitle { font: 400 15pt/1.35 "Ancizar Serif", serif; max-width: 130mm; margin-bottom: 30pt; }
-.cover .byline { color: var(--sand); }
-.cover-band { background: var(--ink); color: var(--paper); padding: 16mm 22mm; }
-.cover-band p { margin: 0; letter-spacing: 0.04em; }
+/* Label (D3 "Problem", D4 "Før"): Inter SemiBold 8, 12 % tracking, capitals, Sand. */
+.label { display: block; font: 600 8pt "Inter", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sand); margin: 0; }
 
-/* Contents */
-.toc { break-after: page; }
-.toc h2 { font-size: 24pt; margin: 0 0 18pt; }
+/* D1 cover */
+.cover { page: full; position: relative; width: 595pt; height: 842pt; overflow: hidden; break-after: page; }
+.cover .photo, .cover .missing { position: absolute; left: 0; top: 0; width: 595pt; height: 560pt; }
+.cover .text { position: absolute; left: 48pt; top: 592pt; width: 499pt; display: flex; flex-direction: column; gap: 10pt; }
+.cover .kicker { font: 600 9pt "Inter", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sand); margin: 0; }
+.cover h1 { font: 400 46pt/1.05 "Ancizar Serif", serif; margin: 0; }
+.cover .lead { font: 400 12pt/1.5 "Inter", sans-serif; margin: 0; }
+.cover .rule { position: absolute; left: 48pt; top: 776pt; width: 499pt; height: 1pt; background: var(--sand); }
+.cover .foot { position: absolute; left: 48pt; top: 790pt; width: 499pt; display: flex; justify-content: space-between; font: 400 9pt "Inter", sans-serif; color: var(--sand); }
+
+/* Photo slot: the image when it is in docs/report/assets, otherwise a marked gap. */
+.photo { object-fit: cover; display: block; }
+.missing { display: flex; align-items: center; justify-content: center; background: var(--ink); color: var(--paper); font: 400 8pt "Inter", sans-serif; }
+
+/* D2 chapter breaker with timeline */
+.breaker { page: full; position: relative; width: 595pt; height: 842pt; overflow: hidden; break-before: page; break-after: page; color: var(--paper); }
+.breaker .photo, .breaker .missing { position: absolute; left: 0; top: 0; width: 595pt; height: 842pt; }
+.breaker .missing { align-items: flex-start; padding-top: 200pt; box-sizing: border-box; }
+.breaker .shade { position: absolute; left: 0; top: 480pt; width: 595pt; height: 362pt; background: rgb(45 42 38 / 0.72); }
+.breaker .text { position: absolute; left: 48pt; bottom: 107pt; width: 499pt; display: flex; flex-direction: column; gap: 6pt; }
+.breaker .kicker { font: 600 9pt "Inter", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; margin: 0; }
+.breaker .number { font: 400 150pt/0.9 "Ancizar Serif", serif; margin: 0; }
+.breaker h2 { font: 400 30pt/1.15 "Ancizar Serif", serif; margin: 0; color: var(--paper); }
+.breaker .lead { font: 400 11pt/1.5 "Inter", sans-serif; margin: 0; }
+.timeline { position: absolute; left: 48pt; top: 772pt; width: 499pt; display: flex; gap: 4pt; align-items: flex-start; }
+.week { flex: 1; border: 1pt solid var(--paper); padding: 10pt 8pt; font: 400 8pt/1.45 "Inter", sans-serif; }
+.week.on { background: var(--paper); color: var(--ink); font-weight: 600; }
+
+/* Running chapters */
+.chapter { break-before: page; }
+/* D3/D4 page heading: Ancizar SemiBold 26, 115 %. */
+h2.page-heading { font: 600 26pt/1.15 "Ancizar Serif", serif; margin: 0 0 16pt; }
+/* PROPOSAL: D has no section level. Ancizar Regular 20 (the pull-quote size, the
+   step under the page heading), Ink. */
+h3 { font: 400 20pt/1.25 "Ancizar Serif", serif; margin: 20pt 0 8pt; break-after: avoid; }
+
+/* D3 pull quote: 2 pt Sand bar, Ancizar 20 in Sand, source in Inter 8. */
+.pull { border-left: 2pt solid var(--sand); padding: 4pt 0 4pt 20pt; margin: 16pt 0; break-inside: avoid; }
+.pull .quote { font: 400 20pt/1.25 "Ancizar Serif", serif; color: var(--sand); margin: 0 0 6pt; }
+.pull .source { font: 400 8pt "Inter", sans-serif; color: var(--sand); margin: 0; }
+
+/* D3 decision card: Ink hairlines top and bottom, labels and 9.5 text. */
+.decision { border-top: 1pt solid var(--ink); border-bottom: 1pt solid var(--ink); padding: 18pt 0; margin: 16pt 0; display: flex; flex-direction: column; gap: 10pt; break-inside: avoid; }
+.decision p:not(.label) { font: 400 9.5pt/1.5 "Inter", sans-serif; margin: 0; }
+
+/* D3 figure: full-width image, caption in Inter 8 Sand, 8 pt below. */
+.figure { margin: 16pt 0; break-inside: avoid; }
+.figure .photo, .figure .missing { width: 499pt; height: 210pt; }
+.figure .missing { background: var(--linen); color: var(--ink); }
+.figure figcaption { font: 400 8pt "Inter", sans-serif; color: var(--sand); margin-top: 8pt; }
+
+/* PROPOSAL: contents page. D has none; built from D's page heading, body and hairlines. */
 .toc ol { list-style: none; padding: 0; margin: 0; }
-.toc li { border-top: 1px solid var(--ink); padding: 7pt 0; font-size: 11.5pt; }
-.toc .n { display: inline-block; width: 22pt; color: var(--sand); }
-
-/* Chapter heading in the flow */
-h2.chapter { font-size: 22pt; margin: 26pt 0 12pt; padding-top: 8pt; border-top: 1px solid var(--ink); break-after: avoid; }
-h2.chapter .n { color: var(--sand); margin-right: 6pt; }
-main > h2.chapter:first-child { margin-top: 0; }
-
-/* Breaker: a page of its own with the phase and the week strip (B's timeline). */
-.breaker { page: breaker; break-before: page; break-after: page; height: 230mm; display: flex; flex-direction: column; justify-content: flex-end; }
-.breaker .phase { color: var(--sand); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10pt; }
-.breaker h2 { font-size: 30pt; margin: 0 0 26pt; max-width: 150mm; }
-.weeks { display: flex; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
-.week { flex: 1; padding: 8pt 0; text-align: center; font-size: 9.5pt; color: var(--sand); }
-.week + .week { border-left: 1px solid var(--linen); }
-.week.on { background: var(--ink); color: var(--paper); font-weight: 600; }
-
-/* Hairline card: decision cards and the problem statement. No fill. */
-.card { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 10pt 0; margin: 12pt 0 14pt; break-inside: avoid; }
-.card p:last-child { margin-bottom: 0; }
-blockquote.card { margin-left: 0; margin-right: 0; font: 400 13pt/1.4 "Ancizar Serif", serif; }
-.label { display: block; color: var(--sand); font: 600 8.5pt "Inter", sans-serif; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4pt; }
-
-/* Figures: a slot until the image is placed. */
-.figure { margin: 12pt 0 14pt; break-inside: avoid; }
-.figure .slot { height: 55mm; border: 1px solid var(--linen); display: flex; align-items: center; justify-content: center; color: var(--sand); font-size: 9pt; }
-.figure figcaption { font-size: 9pt; margin-top: 5pt; }
-.figure figcaption .label { display: inline; margin-right: 4pt; }
+.toc li { border-top: 1pt solid var(--ink); padding: 8pt 0; margin: 0; }
+.toc li:last-child { border-bottom: 1pt solid var(--ink); }
+.toc .n { display: inline-block; width: 24pt; color: var(--sand); }
