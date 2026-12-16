@@ -88,7 +88,9 @@ h3 { font: 400 20pt/1.25 "Ancizar Serif", serif; margin: 20pt 0 8pt; break-after
 
 /* D3 figure: full-width image, caption in Inter 8 Sand, 8 pt below. */
 .figure { margin: 16pt 0; break-inside: avoid; }
-.figure .photo, .figure .missing { width: 499pt; height: 210pt; }
+.figure .missing { width: 499pt; height: 210pt; }
+/* A figure keeps its own proportions; only the gap has D3's 210 pt. */
+.figure img.photo { width: 499pt; height: auto; }
 .figure .missing { background: var(--linen); color: var(--ink); }
 .figure figcaption { font: 400 8pt "Inter", sans-serif; color: var(--sand); margin-top: 8pt; }
 
@@ -97,3 +99,6 @@ h3 { font: 400 20pt/1.25 "Ancizar Serif", serif; margin: 20pt 0 8pt; break-after
 .toc li { border-top: 1pt solid var(--ink); padding: 8pt 0; margin: 0; }
 .toc li:last-child { border-bottom: 1pt solid var(--ink); }
 .toc .n { display: inline-block; width: 24pt; color: var(--sand); }
+
+/* A lead-in line ("Valgene.") stays with the list it introduces. */
+p:has(+ ul) { break-after: avoid; }

@@ -8,12 +8,17 @@ The final report argues for the shop's design decisions. This capability says wh
 
 ### Requirement: The problem statement has two sides
 
-The problem statement SHALL name both users and the tension between them: the owner's time per order, and the mobile buyer's trust and completion of the order. Each of the six stories SHALL say which side it serves, and where it trades one side against the other.
+The problem statement SHALL name both users and the tension between them: the owner's time per order, and the mobile buyer's trust and completion of the order. Each story SHALL say which side it serves, and where it trades one side against the other. Trust SHALL be argued from elements the shop actually has, and the conclusion SHALL open with a direct answer to both sides of the problem statement.
 
 #### Scenario: A story that favours the owner
 
 - **WHEN** a story describes a choice made to save the owner's time
 - **THEN** it also says what the choice costs or gives the buyer
+
+#### Scenario: The conclusion
+
+- **WHEN** the conclusion is read
+- **THEN** its first sentences answer how the shop saves the owner's time and how it gives the buyer clarity and trust
 
 #### Scenario: The question is read alone
 
@@ -36,12 +41,12 @@ Each story SHALL end in exactly one of three states: confirmed by a test with pe
 
 ### Requirement: Results are reported as observed
 
-The report SHALL report test results as they were observed, with the number of participants, the device, and what each one did. It SHALL NOT invent, combine or estimate participants or results. A synthetic persona walkthrough SHALL be named as one and SHALL NOT be counted as a test with people.
+The report SHALL report test results as they were observed, with the number of participants, the device, and what each one did. It SHALL NOT invent, combine or estimate participants or results. A synthetic persona walkthrough SHALL be named as one and SHALL NOT be counted as a test with people. A score instrument such as SUS SHALL NOT be reported from fewer than three participants; with one participant the test is reported as a qualitative walkthrough of named hypotheses.
 
 #### Scenario: One participant
 
 - **WHEN** one person took part
-- **THEN** the report says one, states what that person did, and claims no rate or share of buyers
+- **THEN** the report says one, states what that person did per hypothesis, reports no score, and claims no rate or share of buyers
 
 #### Scenario: Agent runs
 
@@ -82,12 +87,13 @@ The report SHALL NOT claim something in one story that another story undercuts. 
 
 ### Requirement: Length and language
 
-The counted text SHALL be at most 24,000 characters including spaces (10 standard pages of 2,400), aiming at about 22,500. Cover, contents, chapter breakers, figures, captions, decision cards, tables, sources and appendices SHALL NOT count. The text SHALL be in Danish, first person, and SHALL contain no em dashes, no en dashes used as dashes, and no AI-typical phrasing or formatting. AI SHALL be named where it changed a decision, and the author SHALL own each instruction he gave it.
+The counted text SHALL be at most 24,000 characters including spaces (10 standard pages of 2,400), aiming at about 22,500. Cover, contents, chapter breakers, figures, captions, decision cards, tables, sources and appendices SHALL NOT count. The text SHALL be in Danish, first person, and SHALL contain no em dashes, no en dashes used as dashes, and no AI-typical phrasing or formatting. AI SHALL be named where it changed a decision, and the author SHALL own each instruction he gave it. Repository paths and decision-log numbers SHALL NOT appear in the counted text; the text refers to an appendix instead.
 
 #### Scenario: Before hand-in
 
 - **WHEN** the final text is checked
 - **THEN** a character count of the counted text is at most 24,000 and a search for "—" and " – " finds nothing
+- **AND** a search for "DD-" and for file paths in the counted text finds nothing
 
 #### Scenario: AI in a story
 

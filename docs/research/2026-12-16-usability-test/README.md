@@ -16,11 +16,14 @@ Each task is tied to one story in the report, so the result changes that story's
 | T2 Gift with delivery | 5.1, the email checked three times (DD-25) | "Gentag e-mail" makes the buyer type the address a second time. If the browser fills it, or they paste, the field catches nothing |
 | T3 What will you receive? | 6.1, the photos show the size (DD-67, DD-75) | After choosing Lille, the buyer reads the photo line and does not think the photo shows Lille |
 | Laptop part | 5.2, the computer layout (DD-64, DD-69) | On a laptop, the buyer reaches "Læg i kurven" without scrolling back to the photo |
+| Closing question on trust | 5.3, what the buyer must be able to trust (P8) | The buyer would trust the shop with their card, and can say why (address, CVR, the fee shown early, Stripe's page) |
+
+The session is a qualitative walkthrough, not a measurement. No SUS score from 16 Dec (report draft v4): a score from one person looks precise but says nothing about anyone else, so it is not collected. Every finding is reported as what this person did.
 
 ## Files
 
 - [script-en.md](script-en.md): the session, 20 minutes. [script-da.md](script-da.md) is the same in Danish.
-- [sus-en.md](sus-en.md): the SUS form in English.
+- [sus-en.md](sus-en.md): the SUS form in English, kept but not used from 16 Dec.
 - [note-sheet.md](note-sheet.md): one sheet, printed.
 - `synthesis.md`: written from the note sheet after the session.
 

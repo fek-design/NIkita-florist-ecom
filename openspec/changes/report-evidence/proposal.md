@@ -47,7 +47,7 @@ Each red-team point was checked against the repository before it went into this 
 ## Impact
 
 - `docs/report/`: a new draft v3 from Felix's edit. v1 and v2 are kept.
-- `docs/research/2026-12-16-usability-test/` (new): notes, SUS scores, synthesis. The kit stays where it is.
+- `docs/research/2026-12-16-usability-test/` (new): notes and synthesis (no SUS from 16 Dec, draft v4). The kit stays where it is.
 
 - Two product questions are raised but not fixed here; each becomes its own `fix/` branch if Felix agrees: the repeat-email field's autofill (B, `frontend/src/components/checkout-form.tsx`), and an emailed warning when the schedule stops (C, the `monitoring-alerts` change).
 - Figma: the set is frozen as a version before the test round (design-process requirement "Versions are kept between tests").

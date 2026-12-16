@@ -9,7 +9,7 @@
 - [ ] The live preview opens on your phone: https://nikita-florist-frontend.vercel.app/
 - [ ] On an occasion page, choose Lille and check that the line in the photo says which size it shows ("Billedet viser …"). If it is missing, the preview is behind DevEnv: test T3 by the question alone and note it.
 - [ ] A laptop with the same page open in a private window, if you have one (part 4).
-- [ ] The paper card from part 3 printed or written out, the [note sheet](note-sheet.md) and the [SUS form](../2026-12-10-usability-test/sus-da.md) printed.
+- [ ] The paper card from part 3 printed or written out, and the [note sheet](note-sheet.md) printed. The SUS form is no longer used (part 3).
 - [ ] The participant uses **their own phone** in a private tab. Do not clear their saved email addresses: whether the browser fills them in is one of the things being tested.
 - [ ] A stopwatch.
 
@@ -70,9 +70,9 @@ After each task, ask:
 
 *Note: do they read the line in the photo? Do they think the photo shows Lille? Any gesture for the size (hands apart, "som en vase").*
 
-## Part 3: SUS (2 min)
+## Part 3: SUS (not used)
 
-*Hand over the [SUS form](../2026-12-10-usability-test/sus-da.md). Do not comment on the answers.*
+*Skip this part (from 16 Dec, report draft v4). A score from one person looks precise but says nothing about anyone else, so the report does not use SUS. The form stays in the folder.*
 
 ## Part 4: The same person on a laptop (3 min, if you have one) [report 5.2: the computer layout, DD-64 and DD-69]
 

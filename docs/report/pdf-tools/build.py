@@ -1,6 +1,6 @@
 """Inserts a report draft (Markdown) into template D and writes paged HTML.
 
-Usage: python3 docs/report/pdf-tools/build.py docs/report/2026-12-16-draft-v3.md
+Usage: python3 docs/report/pdf-tools/build.py docs/report/2026-12-16-draft-v4.md
 Writes docs/report/pdf/<draft name>.html next to the fonts it needs; pdf.mjs
 then prints it to an A4 PDF.
 

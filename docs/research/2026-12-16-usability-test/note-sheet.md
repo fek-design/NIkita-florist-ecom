@@ -45,9 +45,9 @@ Thought the photo showed Lille: yes / no / unsure
 | 2 | | |
 | 3 | | |
 
-## SUS and follow-up
+## Follow-up
 
-**SUS score:** ____ (scoring in [sus-en.md](sus-en.md))
+No SUS score (from 16 Dec): one person's score says nothing about anyone else.
 
 Hardest part:
 

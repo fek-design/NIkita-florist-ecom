@@ -57,9 +57,29 @@ Felix needs the report as one paginated PDF at the end. `docs/report/pdf-tools/b
 - **Not committed.** The HTML, the copied fonts and the PDF in `docs/report/pdf/` are ignored by git until the final version.
 - **Checked.** Draft v3 gives 20 pages. Every page was rendered to an image and compared with D's frames; the breaker and the decision card match D2 and D3.
 
+## Report patterns in Figma (16 Dec)
+
+Felix: "you didn't create any assets or patterns we can use throughout the pdf in figma, do that." The first PDF took D's values into CSS, but Figma had nothing to design the remaining pages with. New page "09 · Report patterns and assets · 16 Dec": components lifted from D1 to D4 without new values (running head, foot, page heading, body, pull quote, decision card, figure, metric tile, before and after, dead end, week in two states, breaker text, cover text) and "Rapport/…" text styles for every role. Template D itself was not touched.
+
+- **Proposals, marked as such on the page:** the section heading, a contents row and a table (D has none of the three).
+- **Figures.** Figure 1 (the two diamonds over the six weeks, with the chapters as bars) is my proposal; Figure 2 places the five desktop versions side by side from the frozen Figma frame (26 Nov) and screenshots; Figure 3 is an empty before-and-after frame waiting for Felix's cutouts. Figures 1 and 2 are exported to `docs/report/assets/`.
+- **Limits met.** A text style cannot hold Uppercase in Figwright: applying the style reset it. Label, Kicker and Running head therefore carry D's values without the style link; Felix ticks Uppercase in those three styles. A batch that timed out left two duplicate week labels in Figure 1 and a duplicate caption in Figure 2; all three were found on the rendered PDF or the scan and deleted.
+
+## Draft v4 from a critique of v3 (16 Dec)
+
+Felix pasted a critique of v3 with five points. v4 is a new file; v3 stays.
+
+1. **SUS with one person.** Dropped. A score from one person looks precise and means nothing about anyone else; it invites the over-reading 7.1 warns against. 7.1 is now a qualitative walkthrough of T1 to T3 plus the trust question, and Tabel 1 is the plan after launch. The critique's better-value option was 3 to 5 participants; Felix had already decided on one test, so v4 names three to five as what more time would have bought, and leaves that decision with him.
+2. **The 300 orders.** Replaced by a break-even: 2,200 kr. at an assumed 300 to 400 kr. an hour is 5½ to 7½ hours, which at an assumed two minutes per order is 165 to 220 orders. The assumptions are labelled; the 300 figure is gone from the report (design decision 7).
+3. **Trust had no story.** New 5.3. Each element was checked in the code before it was claimed: the footer shows address, phone, email and CVR (`site-footer.tsx`); the occasion page shows the delivery fee inside the total before the basket (`order-form.tsx`); payment is a Stripe-hosted Checkout Session (`payments/provider.ts`). "Only her own photos" is worded as a launch rule, because the preview still has stand-ins. The conclusion now opens with three sentences answering both halves.
+4. **AI authorship.** 2.3 now says what I owned (decisions, specification, review, verification) and names three rejected AI proposals that the chapters already describe. I did not claim anything the record does not show, for example data modelling.
+5. **Repository leakage.** No paths or DD numbers in the counted text. Bilag A maps each story to its DD numbers (two of the mappings carried over from v3's source list were wrong, DD-15 and DD-69, and were corrected against the log); Bilag B is chapter 8 with screenshots.
+
+Length: v3 counted 24,192 characters; after the additions v4 was 26,879, and cutting repetition (7.3, the AI paragraph in 9, the eget-beløb aside, the longer half of 6.2's weaknesses) brought it to 24,244 from chapter 1. The test results still have to go in, so task 4.10 cuts the rest.
+
 ## How the result was checked
 
-`openspec validate report-evidence` passes. A search of the change's files for em dashes and spaced en dashes finds none.
+`openspec validate report-evidence` passes. The v4 PDF has 22 pages, each rendered and looked at; figures 1 and 2 print at full width, "Valgene." no longer ends a page apart from its list, and one line of 7.2 sits alone on page 19 (pagination changes when the results go in). A search of the change's files for em dashes and spaced en dashes finds none.
 
 ## Open questions
 

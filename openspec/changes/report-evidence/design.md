@@ -34,7 +34,9 @@ See proposal.md for the red-team findings and how each was checked. The constrai
 | T2: order a birthday bouquet for delivery in 4300, with a card, and pay with the test card | 5.1: is "Gentag e-mail" typed, pasted or filled by the browser? Time on the form |
 | T3: after choosing Lille, "what will you receive?" | 6.1: the size read from the photo and its line (DD-67, DD-75) |
 | Laptop, same person, if a laptop is at hand: reach "Læg i kurven" | 5.2: does the person scroll back to the photo? (DD-64, DD-69) |
-| SUS, 10 questions | Overall usability, read against the average of 68, for one person only |
+| Closing question: would you trust the shop with your card, and why? | 5.3: trust from the shop's real details, the fee shown early and Stripe's page (P8) |
+
+**SUS dropped (16 Dec, draft v4).** It was in the first version of this table, read against the average of 68 for one person. A critique of draft v3 pointed out that a score from one person looks precise and means nothing about anyone else, so it invites exactly the over-reading the report warns against. The session is now reported as a qualitative walkthrough of T1 to T3 and the trust question. The SUS form stays in the folder, unused.
 
 The script and note sheet are in `docs/research/2026-12-16-usability-test/`. The participant keeps their saved email addresses, because autofill is part of what T2 tests. Rejected: the full 40-minute kit (too long, and most of it tests things the report does not argue); separate phone and laptop participants (Felix can do one test).
 
@@ -62,7 +64,9 @@ The story keeps its four changes of mind and gets a different ending. Mobile fir
 
 Each story closes with one short paragraph: the criterion, what was done to check it, and the state (bekræftet, afkræftet, risiko før lancering). For a risk: the check after launch, when, and the action if it fails. Pre-launch risks expected: the printer's minutes per day (DD-16), returned confirmation emails (DD-25 after launch), and the monitoring rehearsal (monitoring-alerts).
 
-### 7. The printer case with the figures we have (updated 16 Dec)
+### 7. The printer case with the figures we have (updated 16 Dec; break-even from draft v4)
+
+**Draft v4 replaces the monthly estimate with a break-even.** The 300 orders a month below was a hypothetical figure, and a critique of v3 found the paragraph built on it implausible to a reader who does not know where it came from. The report now asks when the printer has paid for itself: about 2,200 kr. excluding moms, at an assumed 300 to 400 kr. an hour, is 5½ to 7½ hours of her time; at an assumed two minutes saved per order, that is 165 to 220 orders (2,200 / 400 × 60 / 2 = 165; 2,200 / 300 × 60 / 2 = 220). The hourly value and the minutes are labelled as assumptions; at one minute the order count doubles. The 300 figure is kept below as history and is not in the report.
 
 Two of the inputs are now known:
 

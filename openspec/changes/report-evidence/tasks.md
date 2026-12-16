@@ -15,8 +15,8 @@ Owner in brackets: [F] Felix, [C] Claude, [N] Nikita. Dates are targets for the 
 - [x] 2.1 [C] A 20-minute script in English (and Danish), an English SUS form and a one-person note sheet, with a row for how "Gentag e-mail" was filled (`docs/research/2026-12-16-usability-test/`)
 - [ ] 2.2 [C] Before the session, freeze the build and the hi-fi set being tested as a version (`docs/design/versions/`), as design-process requires
 - [ ] 2.3 [F] Find one participant with the screener; note age band, phone and flower-buying habit, never a name
-- [ ] 2.4 [F] Run the session on the live preview; fill the note sheet and the SUS form
-- [ ] 2.5 [C] Write `docs/research/2026-12-16-usability-test/synthesis.md` from the sheet: what the person did per task, the SUS score, the problems, and the state of each story's hypothesis
+- [ ] 2.4 [F] Run the session on the live preview; fill the note sheet (no SUS form from 16 Dec, design decision 1)
+- [ ] 2.5 [C] Write `docs/research/2026-12-16-usability-test/synthesis.md` from the sheet: what the person did per task, the answer on trust, the problems, and the state of each story's hypothesis (held, did not hold, unresolved)
 - [ ] 2.6 [C] Add the results to their decision log entries (DD-25, DD-64, DD-67, DD-75 and any other the session touched)
 
 ## 3. Figures for the printer case (17 Dec)
@@ -28,13 +28,25 @@ Owner in brackets: [F] Felix, [C] Claude, [N] Nikita. Dates are targets for the 
 - [x] 4.1 [C] Chapter 1: the two-sided problem statement with the kitchen analogy, as Felix worded it
 - [ ] 4.2 [C] Each of the six stories ends in its state (confirmed, refuted, pre-launch risk), per design decision 6
 - [x] 4.3 [C] Chapter 5.2: the desktop story ends in the lesson of design decision 5b
-- [ ] 4.4 [C] Chapter 7: replace 7.1 with the test result; rename the agent runs to "syntetisk persona-gennemgang"
+- [ ] 4.4 [C] Chapter 7: fill 7.1's placeholder with the test result; rename the agent runs to "syntetisk persona-gennemgang"
 - [x] 4.5 [C] Chapter 8: the foundations (about 2,300 characters in the end, to keep the budget), including the withdrawal exemption (forbrugeraftaleloven § 18, stk. 2, nr. 4 and nr. 3, as the terms already say) and GDPR
 - [x] 4.6 [C] Chapter 6.2: the stopped-schedule blind spot and the 60-day pause, with what was done about them
 - [x] 4.7 [C] Chapter 4: the printer case, with the figures or with the missing inputs named
 - [x] 4.8 [C] Chapter 9: the limits (client-proxy bias, one participant, a test after the build instead of before)
 - [x] 4.9 [C] Chapter 10: the conclusion names what more time would have bought (more participants, testing before building, buyer evidence)
 - [ ] 4.10 [C] Cut to fit: drop 2.2's repeated method steps and the Develop opening paragraph if needed
+
+## 4b. Draft v4 from the critique of v3 (16 Dec)
+
+- [x] 4b.1 [C] `docs/report/2026-12-16-draft-v4.md` from v3 (v1 to v3 kept)
+- [x] 4b.2 [C] 7.1 is a qualitative walkthrough of T1 to T3 plus the trust question, no SUS; Tabel 1 is the plan after launch; the test kit marks SUS as not used
+- [x] 4b.3 [C] Chapter 4: break-even (165 to 220 orders at the labelled assumptions) instead of 300 orders a month (design decision 7)
+- [x] 4b.4 [C] New 5.3 on trust, each element checked in the code (footer details, fee on the occasion page, Stripe's hosted page); the conclusion opens with a three-sentence answer to both halves
+- [x] 4b.5 [C] 2.3: what I owned (decisions, specification, review, verification) and the AI proposals I rejected (inkjet printer, scaling to one height, cropping in her ground)
+- [x] 4b.6 [C] No repository paths or DD numbers in the counted text; Bilag A maps the stories to their DD numbers; Bilag B is chapter 8 with screenshots
+- [x] 4b.7 [C] Figma: report patterns and figures 1 to 3 on page "09 · Report patterns and assets"; figures 1 and 2 exported to `docs/report/assets/`; PDF rebuilt from v4 (22 pages, checked)
+- [ ] 4b.8 [F] Decide the proposals in the Figma pattern page (section heading, contents row, table, breaker lead, right-hand running head, figure 1) and tick Uppercase in the Label, Kicker and Running head text styles
+- [ ] 4b.9 [F] Cutouts for figure 3 (one bouquet, Lille and Stor, before and after)
 
 ## 5. Checks before hand-in (19 Dec)
 
