@@ -610,3 +610,11 @@ Decision (Felix, 10 Dec: "we add a small disclaimer text inside the product imag
 Rejected: the line under the photo (it reads as a caption for the whole page, and moves the heading); no line (the problem above).
 Shown: [390](design/proposals/2026-12-10-photo-caption-390.png), [1280](design/proposals/2026-12-10-photo-caption-1280.png).
 Test: e2e (Mellem shown for "Eget beløb"); usability test: after choosing Lille, "what will you receive?"
+
+### DD-76 "Slet anledning" at the foot of the occasion page (proposal for Felix)
+
+Date: 2026-12-16 · Principles: P11 (one system: the back office follows Polaris), heuristic 3 (user control and freedom: a mistake can be undone) · Evidence grade: C (Shopify Polaris: a destructive action sits apart at the end of the details page and is confirmed first)
+Problem: Felix made an occasion twice while testing on 16 Dec and could not remove the copy. The back office had no way to delete an occasion, and the list did not show a new one until the page was reloaded (fix in [process note](process/2026-12-16-occasion-delete-and-refresh.md)).
+Decision (fix; the look is a proposal for Felix): a "Slet anledning" button below "Gem", behind a hairline, with one line of help under it. The browser asks "Slet …? … det kan ikke fortrydes." before anything happens. Only an occasion nobody has ordered can be deleted: old orders point to theirs, so for one with orders she is told to switch off "Vis i shoppen" instead.
+Rejected: deleting from the list (B4) with a swipe or an icon (easy to hit by mistake on a phone, and the list is for the daily toggles); deleting an ordered occasion and keeping only its name on the orders (the orders already store the name, but the slips and the monthly email join on the occasion; more change than a fix should carry); a custom confirm dialog in the brand's look (the browser's own is accessible and enough for an action she will rarely use).
+Test: e2e "a new occasion shows in the list at once, and a duplicate can be deleted"; in the owner walkthrough, ask her to remove a test occasion.

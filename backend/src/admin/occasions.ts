@@ -10,6 +10,7 @@ import {
   occasionPhotos,
   occasionTiers,
   occasions,
+  orderLines,
   photoFiles,
   shopSettings,
   type Tier,
@@ -346,6 +347,50 @@ export function registerOccasionAdminRoutes(
       if (!exists) return reply.code(404).send({ error: "not found" });
       await saveOccasion(request.params.id, request.body, now());
       return reply.send({ id: request.params.id });
+    },
+  );
+
+  // "Slet anledning" (fix, 16 Dec: a duplicate made by mistake could not be
+  // removed). Only an occasion nobody has ordered: old orders keep pointing
+  // at theirs, so one with orders is hidden instead (409). Its sizes and
+  // photo rows go with it (cascade), its stored photo bytes here, and the
+  // front page falls back to the first occasion if it was the chosen one.
+  app.delete<{ Params: { id: number } }>(
+    "/vaerksted/occasions/:id",
+    { onRequest: guard, schema: { params: idParams } },
+    async (request, reply) => {
+      const id = request.params.id;
+      const result = await db().transaction(async (tx) => {
+        const [exists] = await tx
+          .select({ id: occasions.id })
+          .from(occasions)
+          .where(eq(occasions.id, id))
+          .for("update");
+        if (!exists) return "not found" as const;
+        const [ordered] = await tx
+          .select({ orderId: orderLines.orderId })
+          .from(orderLines)
+          .where(eq(orderLines.occasionId, id))
+          .limit(1);
+        if (ordered) return "has orders" as const;
+        const files = await tx
+          .delete(occasionPhotos)
+          .where(eq(occasionPhotos.occasionId, id))
+          .returning({ fileId: occasionPhotos.fileId });
+        const fileIds = files.flatMap((f) => (f.fileId ? [f.fileId] : []));
+        if (fileIds.length > 0) {
+          await tx.delete(photoFiles).where(inArray(photoFiles.id, fileIds));
+        }
+        await tx.delete(occasions).where(eq(occasions.id, id));
+        return "deleted" as const;
+      });
+      if (result === "not found") {
+        return reply.code(404).send({ error: "not found" });
+      }
+      if (result === "has orders") {
+        return reply.code(409).send({ error: "has orders" });
+      }
+      return reply.code(204).send();
     },
   );
 

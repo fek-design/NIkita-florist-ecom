@@ -237,11 +237,49 @@ export function OccasionForm({
     await refreshShop(["catalogue"]);
     setSaving(false);
     if (!initial) {
+      // Clears the browser's copy of the list too, so "‹ Anledninger" and
+      // the back button show the new one (fix, 16 Dec).
+      router.refresh();
       router.replace(`/vaerksted/anledninger/${id}?ny=1`);
       return;
     }
     router.refresh();
     setStatus({ ok: true, text: "Gemt. Shoppen viser det nu." });
+  }
+
+  // "Slet anledning" (fix, 16 Dec; Polaris: a destructive action at the foot
+  // of the details page, confirmed first). One that has been ordered is
+  // kept for the old orders, so she is told to hide it instead.
+  async function remove() {
+    if (!initial) return;
+    if (
+      !window.confirm(
+        `Slet ${initial.name}? Anledningen, dens priser og billeder forsvinder, og det kan ikke fortrydes.`,
+      )
+    ) {
+      return;
+    }
+    setStatus(null);
+    setSaving(true);
+    const res = await adminFetch(`/vaerksted/occasions/${initial.id}`, {
+      method: "DELETE",
+    }).catch(() => null);
+    if (!res?.ok) {
+      setSaving(false);
+      setStatus({
+        ok: false,
+        text:
+          res?.status === 409
+            ? `${initial.name} er bestilt før og kan ikke slettes, fordi ordrerne peger på den. Slå "Vis i shoppen" fra i stedet.`
+            : "Anledningen blev ikke slettet. Prøv igen.",
+      });
+      return;
+    }
+    await refreshShop(["catalogue"]);
+    // Navigate first, then refresh: the refresh then fetches the list itself,
+    // not the page being left.
+    router.replace("/vaerksted/anledninger");
+    router.refresh();
   }
 
   const photoSlot = (slot: PhotoSlot) => {
@@ -453,6 +491,23 @@ export function OccasionForm({
           {saving ? "Gemmer …" : "Gem"}
         </button>
       </form>
+
+      {initial && (
+        <div className={styles.dangerZone}>
+          <button
+            type="button"
+            className={styles.compact}
+            onClick={remove}
+            disabled={saving}
+          >
+            Slet anledning
+          </button>
+          <p className={styles.hint}>
+            Kun en anledning, der aldrig er bestilt. Ellers slå &quot;Vis i
+            shoppen&quot; fra.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
