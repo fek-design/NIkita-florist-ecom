@@ -90,6 +90,65 @@ Left for Felix to judge, not changed:
 - "Den er rettet" (7.1), "Rettet 17. dec." (Bilag D) and "det er rettet" (Bilag C) are true only once `fix/custom-amount-hint` is merged. "Browseren må udfylde første felt" needs `fix/email-repeat-autofill`. Neither branch is merged on 18 Dec.
 - Felix's own proofread (task 4.6).
 
+## Felix's corrections and the open items (18 Dec, hand-in day)
+
+**Felix's corrections:**
+- Hand-in is 18 Dec.
+- Keep "fem versioner" and "blomsterdekoratør".
+- Nikita already had a logo: he cleaned it up, made it legal to use, and then made a visual identity, which is the more correct name than "brand guide".
+- Every placeholder is resolved or removed.
+- The report closes on the work that starts now: running the shop and launching it.
+- He added his own photo of Nikita (Figma, "DSCF7207"), and it replaces the old one everywhere except the old drafts, with the hero's grade.
+- The Figure 3 bouquet is centred.
+
+**What was found:**
+- `feature/monitoring-alerts` holds only the OpenSpec plan; none of its tasks are done. So the monitoring is described as specified but not built, and the hand-over test as a step before launch. The test could never have been run.
+- `fix/custom-amount-hint` and `fix/email-repeat-autofill` are still not merged. "Rettet" became "rettelsen er klar og kommer med før lanceringen".
+
+**Edits (continuing the table above):**
+
+| # | Section | Before | After | Why |
+|---|---|---|---|---|
+| 16 | 1 | en lille blomsterbinders tid | en lille blomsterdekoratørs tid | Felix, 18 Dec: one word for her trade throughout, "blomsterdekoratør". |
+| 17 | 5.2 | ### 5.2 Computeren, fire gange (26. nov. til 10. dec.) | ### 5.2 Computeren i fem versioner (26. nov. til 10. dec.) | Felix, 18 Dec: "stick to five versions", as Figur 2 shows. |
+| 18 | 5.2 | På computeren blev det den 26. november to kolonner; | På computeren blev det først telefonens layout i fuld bredde, så den 26. november to kolonner; | The first of the five versions was missing from the list. |
+| 19 | 6.2 | Samtidig vises en besked i bagkontoret. Ingen nye konti. | Samtidig vises en besked i bagkontoret. Ingen nye konti. Overvågningen er specificeret, men ikke bygget før afleveringen. | Checked 18 Dec: `feature/monitoring-alerts` holds only the plan; nothing is built. The text read as if it ran. |
+| 20 | 6.2 | Kriteriet er overdragelsesprøven: en fejl, jeg fremkalder med vilje, giver én mail inden for et kvarter og én, når den er løst. [STATUS VED AFLEVERING] | Kriteriet er overdragelsesprøven før lanceringen: en fejl, jeg fremkalder med vilje, giver én mail inden for et kvarter og én, når den er løst. | Placeholder removed; the test cannot run before the feature exists. |
+| 21 | 7.1 | Den er rettet. | Rettelsen er klar og kommer med før lanceringen. | The fix is on `fix/custom-amount-hint`, not merged into DevEnv on 18 Dec. |
+| 22 | 7.1 | - **Computerens layout** (5.2) blev lavet fire gange; | - **Computerens layout** (5.2) fik fem versioner; | Five versions, as in 5.2. |
+| 23 | Tabel 1 | / Overdragelsesprøven / [STATUS VED AFLEVERING] / | / Overdragelsesprøven / Ikke bygget før afleveringen; prøven køres før lanceringen / | Placeholder replaced with the actual state. |
+| 24 | 8 | **Sådan ser den ud.** Logoet tegnede jeg ud fra hendes navn, et ginkgoblad og en cirkel. | **Sådan ser den ud.** Nikita havde allerede et logo med sit navn, et ginkgoblad og en cirkel. Jeg rettede det til, rensede det op og sørgede for, at det er lovligt at bruge, og lavede derefter en visuel identitet til hende. | Felix, 18 Dec: she already had a logo; he touched it up, made it legal to use, then made the visual identity. |
+| 25 | Bilag C | **Brand-auditten (DD-68).** Den 9. december blev al synlig tekst på ti sider gennemgået mod brandguiden. | **Gennemgangen mod den visuelle identitet (DD-68).** Den 9. december blev al synlig tekst på ti sider gennemgået mod guiden til den visuelle identitet. | "Visual identity" is the more correct name (Felix, 18 Dec). |
+| 26 | Bilag C | fandt, at hjælpeteksten var tom, når beløbet var for lavt; det er rettet. | fandt, at hjælpeteksten var tom, når beløbet var for lavt; rettelsen er klar og kommer med før lanceringen. | As in 7.1: the fix branch is not merged. |
+| 27 | Bilag D | / Rettet 17. dec., med en ny test / | / Rettelse klar 17. dec., med en ny test; kommer med før lanceringen / | As in 7.1. |
+| 28 | 10 | og det næste, der bør læses, er de beskeder, Nikita får fra sine kunder i dag. | og det næste, der bør læses, er de beskeder, Nikita får fra sine kunder i dag.  Arbejdet stopper ikke her. Det egentlige arbejde begynder først nu, når shoppen skal i drift og lanceres. Det er endnu et sted, hvor mere tid ville have hjulpet, men inden for projektets rammer gjorde jeg det, jeg mener gav mening. | Felix, 18 Dec: close by saying the journey starts with deploying and launching. |
+| 29 | 3 | Alle anledninger viste samme stand-in-foto, så det står åbent, til Nikitas billeder er inde. | Det står åbent, til Nikitas billeder er inde. | Cut for length: 7.1 already says every occasion showed the same stand-in. |
+| 30 | 4 | Det er det eneste sted, hvor et færdigt design blev smidt væk. Ingen tegning tabte til en anden; problemet skiftede, og løsningen med. | Det er det eneste sted, hvor et færdigt design blev smidt væk, fordi problemet skiftede. | Cut for length; same point in one sentence. |
+| 31 | 8 | Beslutningerne hviler på tolv designprincipper med kilder og evidensgrad (Bilag B), for eksempel "ingen overraskende omkostninger". | Beslutningerne hviler på tolv designprincipper med kilder og evidensgrad (Bilag B). | Cut for length; Bilag B lists them. |
+| 32 | 8 |  En ny test skulle først fejle på den gamle kode, ellers beviser den ingenting. |  | Cut for length; method detail, not needed for the argument. |
+| 33 | 8 | Jeg rettede det til, rensede det op og sørgede for, at det er lovligt at bruge, og lavede derefter en visuel identitet til hende. | Jeg rensede det op, gjorde det lovligt at bruge og lavede en visuel identitet omkring det. | Shorter, same facts. |
+| 34 | 10 | Resten er risici med en prøve hver (Tabel 1). Ved de tre steder i 7.1 ville en runde i tide have sparet arbejde, og det næste, der bør læses, | Resten er risici med en prøve hver (Tabel 1), og det næste, der bør læses, | Cut for length: 7.1 makes the point about the three places. |
+| 35 | 10 | Arbejdet stopper ikke her. Det egentlige arbejde begynder først nu, når shoppen skal i drift og lanceres. Det er endnu et sted, hvor mere tid ville have hjulpet, men inden for projektets rammer gjorde jeg det, jeg mener gav mening. | Arbejdet stopper ikke her; det egentlige arbejde, drift og lancering, begynder først nu. Også her ville mere tid have hjulpet, men inden for projektets rammer gjorde jeg det, jeg mener gav mening. | Shorter, same meaning. |
+| 36 | 6.2 | Overdragelsen var ikke en opgave i sidste uge: hver konto, nøgle og hemmelighed står i ét overdragelsesark, | Hver konto, nøgle og hemmelighed står i ét overdragelsesark, | Cut for length; the sentence itself shows it was not a last-week task. |
+| 37 | 5.1 | Jeg fandt det i koden den 16. december, ikke hos en bruger. | Jeg fandt det i koden den 16. december. | Cut for length: 7.1 says "i koden, ikke hos en bruger". |
+
+**The new paragraph and the closing** added about 430 characters, so cuts 28 to 36 were made where 7.1, 10 or Bilag B already says the same thing. Chapter 9 was not cut. **Count: 23.939, which is 61 under 24.000.**
+
+**Figures and photos:**
+- **Figure 3:** the bouquet was at 42 % of the width. The cutout was shifted 135 px right, with the gap filled from the ground's own edge colour, which is even across each row. The arm still leaves the frame. It is set in Figma (Figur 3 (v6), "SKABELON Produktfoto") and exported again.
+- **The photo of Nikita:** cropped to 4:5 from the top, so the feet go, then given the hero's grade. The script is now in the repository as `ref/brand/scripts/grade-photo.cjs`; it was only in a scratchpad before. It is used in:
+  - the report's chapter 3 breaker;
+  - the shop, on branch `fix/about-photo` (focal point 0 % 20 %, because she stands at the left edge; new alt text). Typecheck and 60 unit tests passed;
+  - Figma page 07, the presentation: the new photo is pasted into the two front-page screenshots at the measured position of the photo (1280: the page height matched the screenshot exactly; 390: found by scanning the screenshot);
+  - Figma page 06: four "Besøg Nikita" slots (V0.3 desktop and tablet, two phone frames). Their offsets were adjusted so her face is not cut.
+  - Not changed: pages 02, 04 and 05 (the old drafts), and the v0.6b draft frame, which already used a photo from the new shoot.
+- **"u.å.-c":** the citation broke after the hyphen in the PDF. `build.py` now keeps the suffix on one line.
+
+**Is the photo bad?** No.
+- It is sharp, in natural light, in her real doorway with her own work, and the grade takes the yellow wall to ochre like the hero.
+- Weaker points, as opinion: she looks down at the bouquet, not at the camera, and she stands at the left edge, so narrow crops cut her shoulder.
+- Both are acceptable for "Besøg Nikita", where the shop and the flowers are the message. A portrait with eye contact would be a later improvement.
+
 ## How the result was checked
 
 - **The count script:**
