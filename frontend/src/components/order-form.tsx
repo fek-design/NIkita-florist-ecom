@@ -327,8 +327,14 @@ export function OrderForm({
 
   const fee =
     fulfilment === "delivery" && check.state === "ok" ? check.feeOere : 0;
+  // In page order, so the hint under the button names what is still open.
+  // A custom amount outside the bounds is one of them: without it the hint
+  // read "Vælg først ." (usability test 17 Dec, P2).
   const missing: string[] = [];
   if (occasion.soldOut) missing.push("Buketten er udsolgt");
+  if (tier === "eget" && !custom?.ok)
+    missing.push(`et beløb fra ${kroner(minCustom)} til ${kroner(maxCustom)}`);
+  else if (!price) missing.push("en størrelse");
   if (fulfilment === "delivery" && check.state !== "ok")
     missing.push("et postnummer eller en by, vi leverer til");
   if (!date) missing.push("en dag");

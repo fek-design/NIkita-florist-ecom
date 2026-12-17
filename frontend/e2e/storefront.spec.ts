@@ -314,6 +314,10 @@ test("Eget beløb: from Lille, starts at Mellem, and reaches the cart", async ({
   await expect(
     page.getByRole("button", { name: "Læg i kurven" }),
   ).toBeDisabled();
+  // With the day and place chosen, the hint names the amount, not nothing.
+  await expect(
+    page.getByText("Vælg først et beløb fra 300 kr. til 5.000 kr."),
+  ).toBeVisible();
 
   await amount.fill("425");
   await expect(
