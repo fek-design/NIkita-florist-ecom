@@ -2,6 +2,10 @@
 
 **Status:** ready, not run. **17 Dec (Felix):** three participants instead of one. The scripts below are unchanged; [cheatsheet-da.md](cheatsheet-da.md) and [cheatsheet-en.md](cheatsheet-en.md) (with printable PDFs) put the session and a fill-in grid for all three on two pages. The section "Why one person" is kept as it was decided on 16 Dec. **17 Dec, version 2 (Felix):** the v1 tasks checked things he can check himself (autofill, the fold, the size line), so they moved to a self-check list, and the session now asks only what other people alone can show, on the screen: a five-second first impression, a purchase for their own occasion (how they choose, where they hesitate, what they check before paying), finding the size, and finding the delivery day. Use [cheatsheet-v2-da.md](cheatsheet-v2-da.md) / [cheatsheet-v2-en.md](cheatsheet-v2-en.md) and their PDFs; v1 and the scripts are kept. ~~The site does not say what happens when the recipient is not home~~: wrong, corrected the same day. Checkout has "Hvis ingen er hjemme" with three choices (at the door, a neighbour, call me); my search used "ikke hjemme" and missed it. The buyer meets it in task 2, so it is seen there. **Change:** [report-evidence](../../../openspec/changes/report-evidence/proposal.md).
 
+## Result (17 Dec)
+
+Run with two family members (57 and 20) on the local build. The analysis is in [synthesis.md](synthesis.md), with anonymised transcripts ([P1](transcript-p1-57.md), [P2](transcript-p2-20.md)). The recordings (`57.mp4`, `20.mp4`) stay on Felix's machine and are ignored by git: they show names and email addresses.
+
 ## Why one person
 
 The full kit ([2026-12-10](../2026-12-10-usability-test/README.md)) asks for 3 to 5 people at 35 to 40 minutes each. Felix can run one session before the 20 Dec hand-in (decided 16 Dec). One person cannot show how common a problem is. One person can show that a problem exists, and can confirm or refute a hypothesis for that person. The report says this, and its conclusion names more participants as the first thing more time would have bought.

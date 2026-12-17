@@ -104,6 +104,10 @@ Felix can get three participants instead of one, so the report's limit moves fro
 
 **17 Dec, the delivery address.** Felix raised that delivery never asks for an address unless the bouquet is for someone else. Checked on the code and on the live preview (iPhone viewport, Bisættelse, 4300, not ticking "til en anden"): "Leveringsadresse" is shown and required for every delivery since 27 Nov (DD-39); the tick only adds the recipient's name and phone. Screenshot in the session; where Felix saw it otherwise is open.
 
+## The two sessions, analysed once (17 Dec)
+
+Felix ran two sessions with family (57 and 20) from cheat sheet v2 on his local build and added the screen recordings. I transcribed them locally (Whisper large-v3-turbo; nothing left the machine), removed the lines Whisper invents over silence, anonymised names and spelled-out email addresses, and read a frame every five seconds of both videos so the transcript could be tied to what was on screen. The result is `docs/research/2026-12-16-usability-test/synthesis.md`: a timeline per person, the setup's effects listed first (family, help from the facilitator, one shared tab, identical stand-in photos, the local build), findings per report story, and problems with actions. The clearest finding is the size: neither could tell it, and one read Lille, Mellem and Stor as prices. The test also found a bug: a custom amount below the minimum leaves the hint "Vælg først ." empty. A correction to my own expectation: I had assumed the sessions would show whether autofill fills "Gentag e-mail"; they could not, because both used the same tab, which restores the form from session storage.
+
 ## How the result was checked
 
 v5: the PDF has 24 pages (22 plus Figure 4's reflow and the sources page), each looked at on a contact sheet; Figure 4 prints at full width on page 20 and the sources page on page 24 was checked at full size. The character count uses the same method as v4 (from "## 1." to "## Kilder", quotes and markers removed).
