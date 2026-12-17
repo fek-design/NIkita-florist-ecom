@@ -122,3 +122,6 @@ table.log td:first-child, table.log td:nth-child(3), table.log td:last-child { w
 /* Appendices: a new page each, the body styles; tall screenshots kept to a page. */
 .appendix { break-before: page; }
 .appendix .figure img.photo { width: auto; max-width: 499pt; max-height: 470pt; }
+
+/* Citation suffixes such as "u.å.-c" never break at the hyphen. */
+.nobr { white-space: nowrap; hyphens: none; }

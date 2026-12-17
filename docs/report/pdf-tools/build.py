@@ -53,6 +53,8 @@ def inline(text: str) -> str:
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", text)
     text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+    # Keep "u.å.-c" and similar on one line: a break after the hyphen strands the letter.
+    text = re.sub(r"(u\.å\.-[a-z])", r'<span class="nobr">\1</span>', text)
     text = re.sub(r"\[(TESTRESULTAT[^\]]*|STATUS[^\]]*|UDBYGGES[^\]]*)\]", r'<span class="todo">[\1]</span>', text)
     return text
 
