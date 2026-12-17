@@ -81,3 +81,7 @@ Draft v6 is on `docs/report-evidence`, which has been pushed but not merged. Thi
 Nothing to deploy. After Felix approves v7:
 1. He merges `docs/report-evidence` into `DevEnv`, then `docs/report-final`.
 2. Both changes are archived, report-evidence first, so the project-report spec is created before this change adds to it. ADDED works in either order.
+
+## Process note
+
+[docs/process/2026-12-17-report-final.md](../../../docs/process/2026-12-17-report-final.md)
