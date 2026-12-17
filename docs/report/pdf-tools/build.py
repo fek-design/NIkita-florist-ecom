@@ -1,6 +1,6 @@
 """Inserts a report draft (Markdown) into template D and writes paged HTML.
 
-Usage: python3 docs/report/pdf-tools/build.py docs/report/2026-12-16-draft-v5.md
+Usage: python3 docs/report/pdf-tools/build.py docs/report/2026-12-17-draft-v6.md
 Writes docs/report/pdf/<draft name>.html next to the fonts it needs; pdf.mjs
 then prints it to an A4 PDF.
 
@@ -14,8 +14,13 @@ script only decides which pattern each part of the draft goes into:
   ## N. Title                        -> a new page with D3's page heading
   ### N.N Title                      -> section heading (PROPOSAL, not in D)
   > **Source:** text                 -> D3 pull quote
-  marker "Beslutningskort ..."       -> D3 decision card, fields to fill in
-  marker "Figur N: ..." / "Tabel N:" -> D3 figure with caption
+  marker "Beslutningskort ...: Problem: x | Muligheder: y | ..."
+                                     -> D3 decision card (without fields: a gap to fill)
+  marker "Figur N: ..." / "Tabel N:" -> D3 figure with caption; a Tabel marker
+                                        with no image captions the table above it
+  | a | b | Markdown table          -> table (PROPOSAL, the Figma "table" pattern)
+  ## Kilder, ## Bilag X. Title       -> back matter: no number, no breaker
+  marker "Beslutningsloggen"         -> every DD entry in docs/design-decisions.md
 
 Photos come from docs/report/assets: cover.jpg, breaker-<chapter>.jpg and
 figur-<n>.jpg or tabel-<n>.png. A missing one prints as a marked gap.
@@ -30,6 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 FONTS = ROOT / "ref" / "brand" / "fonts"
 ASSETS = ROOT / "docs" / "report" / "assets"
+DECISIONS = ROOT / "docs" / "design-decisions.md"
 OUT = ROOT / "docs" / "report" / "pdf"
 
 # The six weeks as D2's timeline names them.
@@ -66,22 +72,57 @@ def css_string(text: str) -> str:
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+def decision_log() -> str:
+    # Bilag A: one row per DD entry, straight from the log, so the appendix
+    # cannot drift from it.
+    rows = []
+    text = DECISIONS.read_text()
+    for m in re.finditer(r"^### (DD-\d+) (.+)\n(.*)", text, re.M):
+        number, title, meta = m.groups()
+        date = re.search(r"Date: (\d{4})-(\d\d)-(\d\d)", meta)
+        when = f"{int(date.group(3))}/{int(date.group(2))}" if date else ""
+        principles = ", ".join(dict.fromkeys(re.findall(r"\bP\d+\b", meta.split("Evidence")[0]))) or "–"
+        grade = re.search(r"Evidence grade: ([ABC])", meta)
+        title = re.sub(r"\s*\((?:proposal|fallback|provisional)[^)]*\)\s*$", "", title, flags=re.I)
+        rows.append([number, title, when, principles, grade.group(1) if grade else "–"])
+    return table([["Nr.", "Beslutning", "Dato", "Princip", "Grad"]] + rows, "log")
+
+
+def table(rows: list[list[str]], kind: str = "") -> str:
+    head, body = rows[0], rows[1:]
+    th = "".join(f"<th>{inline(c)}</th>" for c in head)
+    tb = "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in body)
+    return f'<table class="data {kind}"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table>'
+
+
 def marker(text: str) -> str:
     body = text.strip().strip("*").strip()
     if body.startswith("Kapitelskiller"):
         return ""  # the breaker is made from the chapter heading
+    if body.startswith("Beslutningsloggen"):
+        return decision_log()
     if body.startswith("Beslutningskort"):
-        source = body.split(":")[0].replace("Beslutningskort", "").strip()
-        todo = f'<span class="todo">[udfyldes fra {html.escape(source)}]</span>'
-        fields = "".join(f'<p class="label">{name}</p><p>{todo}</p>' for name in ("Problem", "Muligheder", "Succes", "Valg"))
-        return f'<aside class="decision">{fields}</aside>'
+        source, _, rest = body.partition(":")
+        source = source.replace("Beslutningskort", "").strip()
+        fields = []
+        for part in rest.split(" | "):
+            name, _, value = part.partition(":")
+            if value:
+                fields.append(f'<p class="label">{inline(name.strip())}</p><p>{inline(value.strip())}</p>')
+        if not fields:
+            todo = f'<span class="todo">[udfyldes fra {html.escape(source)}]</span>'
+            fields = [f'<p class="label">{name}</p><p>{todo}</p>' for name in ("Problem", "Muligheder", "Succes", "Valg")]
+        fields.append(f'<p class="label">{html.escape(source)}</p>')
+        return f'<aside class="decision">{"".join(fields)}</aside>'
     kind, _, caption = body.partition(":")
-    m = re.match(r"(Figur|Tabel) (\d+)", kind)
-    stem = f"{m.group(1).lower()}-{m.group(2)}" if m else "figur"
-    return (
-        f'<figure class="figure">{photo(stem, "Billede")}'
-        f"<figcaption>{inline(kind)}&nbsp;&nbsp;{inline(caption.strip())}</figcaption></figure>"
-    )
+    m = re.match(r"(Figur|Tabel) (\w+)", kind)
+    stem = f"{m.group(1).lower()}-{m.group(2).lower()}" if m else "figur"
+    figcaption = f"<figcaption>{inline(kind)}&nbsp;&nbsp;{inline(caption.strip())}</figcaption>"
+    if m and m.group(1) == "Tabel" and not asset(stem):
+        # The table is in the text right above: the marker only captions it.
+        caption = re.sub(r"\s*\(tæller ikke\)", "", caption.strip())
+        return f'<p class="table-caption">{inline(kind)}&nbsp;&nbsp;{inline(caption)}</p>'
+    return f'<figure class="figure">{photo(stem, "Billede")}{figcaption}</figure>'
 
 
 def pull_quote(lines: list[str]) -> str:
@@ -103,13 +144,17 @@ def convert(md: str):
     chapters: list[dict] = []
     para: list[str] = []
     quote: list[str] = []
+    rows: list[list[str]] = []
     in_list = False
 
     def out(block: str):
         chapters[-1]["blocks"].append(block)
 
     def flush():
-        nonlocal para, quote, in_list
+        nonlocal para, quote, in_list, rows
+        if rows:
+            out(table(rows))
+            rows = []
         if para:
             out(f"<p>{inline(' '.join(para))}</p>")
             para = []
@@ -139,11 +184,10 @@ def convert(md: str):
             if chapters:
                 flush()
             heading = s[3:]
-            if heading.startswith("Bilag"):
-                break  # the appendices are handed in apart, not printed here
-            if heading.startswith("Kilder"):
+            if heading.startswith(("Kilder", "Bilag")):
                 # Back matter: no number, no breaker, set with the body styles.
-                chapters.append({"number": None, "name": heading, "phase": None, "weeks": None, "blocks": []})
+                kind = "sources" if heading.startswith("Kilder") else "appendix"
+                chapters.append({"number": None, "name": heading, "phase": None, "weeks": None, "blocks": [], "kind": kind})
                 continue
             m = re.match(r"(\d+)\. (.+)", heading)
             number, name = (int(m.group(1)), m.group(2)) if m else (len(chapters) + 1, heading)
@@ -156,6 +200,15 @@ def convert(md: str):
                 chapter["name"] = rest[0].upper() + rest[1:]
             chapters.append(chapter)
             continue
+        if s.startswith("|"):
+            if para or quote or in_list:
+                flush()
+            cells = [c.strip() for c in s.strip("|").split("|")]
+            if not all(re.fullmatch(r":?-+:?", c) for c in cells):
+                rows.append(cells)
+            continue
+        if rows:
+            flush()
         if s.startswith("### "):
             flush()
             out(f"<h3>{inline(s[4:])}</h3>")
@@ -236,7 +289,7 @@ def page(meta: dict, chapters: list[dict]) -> str:
         return f'{ch["number"]:02d}' if ch["number"] else ""
 
     def name(ch):
-        return f'ch{ch["number"]}' if ch["number"] else "back"
+        return f'ch{ch["number"]}' if ch["number"] else "back-" + re.sub(r"[^a-z]", "", ch["name"].lower())[:12]
 
     for ch in chapters:
         left = css_string(" · ".join(x for x in (num(ch), ch["name"]) if x).upper())
@@ -250,7 +303,7 @@ def page(meta: dict, chapters: list[dict]) -> str:
             head = ""
         else:
             head = f'<h2 class="page-heading">{inline(ch["name"])}</h2>'
-        extra = "" if ch["number"] else " sources"
+        extra = "" if ch["number"] else " " + ch.get("kind", "sources")
         body.append(f'<section class="chapter{extra}" style="page: {name(ch)}">{head}{"".join(ch["blocks"])}</section>')
     return f"""<!doctype html>
 <html lang="da"><head><meta charset="utf-8"><title>{html.escape(meta["title"])}</title>

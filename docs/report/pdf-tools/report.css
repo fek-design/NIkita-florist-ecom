@@ -106,3 +106,19 @@ p:has(+ ul) { break-after: avoid; }
 /* Sources (proposal: D has no sources page): APA 7 hanging indent, long URLs may break. */
 .sources p { padding-left: 18pt; text-indent: -18pt; overflow-wrap: anywhere; hyphens: manual; }
 .sources p:first-of-type { padding-left: 0; text-indent: 0; }
+
+/* PROPOSAL: table, from the Figma "table" pattern (page 09): Ink hairline over
+   each row, 8 pt above and below, header in the label style. */
+table.data { width: 100%; border-collapse: collapse; margin: 12pt 0 4pt; font: 400 8.5pt/1.45 "Inter", sans-serif; }
+table.data th { font: 600 7.5pt "Inter", sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sand); text-align: left; vertical-align: bottom; padding: 8pt 8pt 8pt 0; border-top: 1pt solid var(--ink); }
+table.data td { text-align: left; vertical-align: top; padding: 8pt 8pt 8pt 0; border-top: 1pt solid var(--ink); hyphens: auto; }
+table.data tr:last-child td { border-bottom: 1pt solid var(--ink); }
+table.data tr { break-inside: avoid; }
+table.log { font-size: 7.5pt; }
+table.log td { padding: 4pt 6pt 4pt 0; }
+table.log td:first-child, table.log td:nth-child(3), table.log td:last-child { white-space: nowrap; }
+.table-caption { font: 400 8pt "Inter", sans-serif; color: var(--sand); margin: 0 0 16pt; }
+
+/* Appendices: a new page each, the body styles; tall screenshots kept to a page. */
+.appendix { break-before: page; }
+.appendix .figure img.photo { width: auto; max-width: 499pt; max-height: 470pt; }

@@ -56,8 +56,19 @@ Owner in brackets: [F] Felix, [C] Claude, [N] Nikita. Dates are targets for the 
 - [x] 4c.4 [C] Chapter 3 names the three competitors; P-codes out of the prose, P1 to P12 introduced in chapter 8; three things the 281 tests prove
 - [x] 4c.5 [C] Sources in APA 7; the unsourced Baymard claim in 5.1 removed and flagged under DD-25
 - [x] 4c.6 [C] The PDF prints the source list as a back page (proposal, D has none); rebuilt from v5 (24 pages, checked)
-- [ ] 4c.7 [C] Letters a, b, c on the in-text Baymard citations
+- [x] 4c.7 [C] Letters a, b, c on the in-text Baymard citations (v6)
 - [ ] 4c.8 [F] Decide the sources page and whether DD-25's reason needs a new source or a new decision
+
+## 4d. Draft v6 from Felix's answers and the tests (17 Dec)
+
+- [x] 4d.1 [C] `docs/report/2026-12-17-draft-v6.md` from v5 (v1 to v5 kept): løkker; 5.1, 5.2 (two NN/g sources and measured causes), chapter 4's printer text, 7.1 with the two sessions, the size finding as a description error, chapter 9 drafted for Felix to rewrite
+- [x] 4d.2 [C] Tabel 1 as a table; the chapter 4 decision card filled in; letters on the Baymard citations (closes 4c.7)
+- [x] 4d.3 [C] Breaker images 4 to 6 and Figure 3 from Figma page 09 (proposals)
+- [x] 4d.4 [C] The PDF prints Bilag A to D; Bilag A generated from the decision log
+- [x] 4d.5 [C] DD-25 amended with Felix's decision of 17 Dec and the test evidence
+- [ ] 4d.6 [F] Rewrite chapter 9 in your own words
+- [ ] 4d.7 [F] Decide the table pattern, the appendix layout, the breaker images and Figure 3
+- [ ] 4d.8 [F] Explore the editable 5,000 kr. ceiling (`/opsx:explore`) if it should be in this hand-in
 
 ## 5. Checks before hand-in (19 Dec)
 
