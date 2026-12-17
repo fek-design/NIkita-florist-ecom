@@ -1,6 +1,6 @@
 # Florist e-commerce
 
-API-driven full-stack webshop for a local Danish florist that today sells only through social media. 6-week project, 10 Nov – 20 Dec 2026.
+API-driven full-stack webshop for a local Danish florist that today sells only through social media. 6-week project, 10 Nov – 18 Dec 2026 (hand-in 18 Dec).
 
 - Case: [ref/Case Synopsis - Felix.md](ref/Case%20Synopsis%20-%20Felix.md)
 - Plan and working rules: [ref/Roadmap.md](ref/Roadmap.md)

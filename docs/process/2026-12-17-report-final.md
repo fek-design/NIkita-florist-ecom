@@ -149,6 +149,21 @@ Left for Felix to judge, not changed:
 - Weaker points, as opinion: she looks down at the bouquet, not at the camera, and she stands at the left edge, so narrow crops cut her shoulder.
 - Both are acceptable for "Besøg Nikita", where the shop and the flowers are the message. A portrait with eye contact would be a later improvement.
 
+### Second round (18 Dec, later)
+
+Felix: "i was talking about the skabelon photo, are we not using that? [...] you need to crop the new about me photo and update again, yes the date is 10 nov to 18dec and it needs to be replaced everywhere".
+
+- **I misread which product photo he meant.** He meant the SKABELON template (the cutout on the gradient ground F), not only Figure 3. The cutout layer was moved 135 px, not scaled, so the bouquet sits in the middle, and the template was exported again.
+- **A gap I found while fixing it:** the shop was not using the template. `frontend/public/stand-ins/buket.jpg` was still her uncut kraft-paper photo, while `docs/design/stand-ins.md` already called it the cutout. On `fix/about-photo` the file is now the centred template export (1200×1500), and the stand-in row says so.
+- **Her photo uses Felix's crop now, not mine.** He cropped it in Figma (about 3:5, the head at the top edge). His crop is the master in the shop (`nikita.jpg`, 1200 wide) with focal point `50% 30%`. At the 168:227 slot, that keeps her face and nearly all of the bouquet. The same crop is in:
+  - the chapter 3 breaker;
+  - the four Figma slots;
+  - the two presentation screenshots, at the same 50 % 30 % framing as the live slot.
+  - On Figma page 06, two slots are wide (552×368 and 340×240). With his crop, a wide frame can show her face or the bouquet, not both, so I chose the face (*opinion*). The image node is now the size of the visible frame instead of a 4:5 image moved under a clip.
+  - Known limit: at 30 % the top of her hair bun is just cut. Moving the focal point to 0 % keeps it, but cuts the bouquet. I kept 30 %; Felix can change it with one value in `shop-photos.ts`.
+- **The dates:** the period is 10 Nov to 18 Dec everywhere. That covers the report cover (`PERIOD` in `build.py`), chapter 1, CLAUDE.md, the README, the Roadmap, the hand-over sheet, the portfolio export, the open OpenSpec changes and the report template in Figma. The Roadmap keeps one note that the hand-in moved from about 20 Dec, because that is history. Old drafts v1 to v6 and older process notes are left as they were.
+- The count is unchanged at 23.939, because "18." is as long as "20.".
+
 ## How the result was checked
 
 - **The count script:**

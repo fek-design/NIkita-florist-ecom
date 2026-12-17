@@ -1,6 +1,6 @@
 # Tasks
 
-Owner in brackets: [F] Felix, [C] Claude, [N] Nikita. Dates are targets for the 20 Dec hand-in.
+Owner in brackets: [F] Felix, [C] Claude, [N] Nikita. Dates are targets for the hand-in, which moved from 20 to 18 Dec (Felix, 18 Dec).
 
 ## 1. Decisions and base text (16 Dec)
 

@@ -73,7 +73,7 @@ How work was split, as recorded. Commit authorship: all 127 commits on all branc
 | 23 Nov | Hi-fi v1 and v2 frozen; DD-15 to DD-24; storefront build starts (brand into frontend) | `hifi:docs/design/versions/README.md:7-8`; `docs/process/2026-11-19-storefront.md:35` |
 | 23–29 Nov (planned) | Checkout and payment | `ref/Roadmap.md:76` |
 | 7–13 Dec (planned) | Hardening, usability test with 3–5 people | `ref/Roadmap.md:78, 184` |
-| 20 Dec (planned) | Hand-in | `ref/Roadmap.md:3` |
+| 18 Dec | Hand-in | `ref/Roadmap.md:3` |
 
 **Status on 24 Nov 2026:**
 - **Not live** as a shop, and will not be within the project (`ref/Roadmap.md:19`).

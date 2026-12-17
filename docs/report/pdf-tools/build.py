@@ -44,7 +44,7 @@ OUT = ROOT / "docs" / "report" / "pdf"
 # The six weeks as D2's timeline names them.
 WEEKS = ["Research og design", "Katalog og shop", "Kurv og betaling", "Back office", "Hærdning", "Overdragelse"]
 SHOP = "Nikita Nielsen · Blomsterdekoratør"
-PERIOD = "10. nov. til 20. dec. 2026"
+PERIOD = "10. nov. til 18. dec. 2026"
 
 
 def inline(text: str) -> str:
