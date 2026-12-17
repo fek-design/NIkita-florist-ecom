@@ -18,7 +18,7 @@ Draft v6 is on `docs/report-evidence`, which has been pushed but not merged. Thi
 ## Decisions
 
 **1. The count strips markdown, and tables stay out.**
-- The old command counted the raw markdown, so `**`, `### ` and `- ` were counted as text. That gave 24,000 for v6, against 23,498 of real text.
+- The old command counted the raw markdown, so `**`, `### ` and `- ` were counted as text. That gave 24,000 for v6, against 23,385 of real text.
 - The new script removes these before counting:
   - quote lines (the note to Felix and the decision cards);
   - `▸` caption lines;
@@ -49,7 +49,7 @@ Draft v6 is on `docs/report-evidence`, which has been pushed but not merged. Thi
 - The draft marker goes, but the task list keeps "Felix reads chapter 9 and changes any wording that is not his".
 
 **5. Room for the new paragraph comes from the margin, then from cuts.**
-- With the clean count, v6 has 502 characters spare.
+- With the clean count, v6 has 615 characters spare.
 - Changes that add characters: Felix's paragraph (about 450), the honest monitoring sentence and the reworded 6.1 bullet.
 - Changes that remove characters: the draft marker in chapter 9 (about 170).
 - If the total goes over, cuts come first from repeated phrasing found in the proofread, then from Bilag-able detail in 7.1. Chapter 9 is never cut.

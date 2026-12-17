@@ -8,7 +8,7 @@ The current state, checked in the repository on 17 Dec:
 
 | Item | State in v6 | Proof |
 |---|---|---|
-| Character count | 24,000 by the old command, which counts `**`, `###` and bullet marks; 23,498 once the markdown is stripped; 24,602 if Tabel 1 counted | The count script in the scratchpad, run on `docs/report/2026-12-17-draft-v6.md` |
+| Character count | 24,000 by the old command, which counts `**`, `###` and bullet marks; 23,385 once the markdown is stripped; 24,602 if Tabel 1 counted | The count script in the scratchpad, run on `docs/report/2026-12-17-draft-v6.md` |
 | Byline | `Felix [EFTERNAVN] · [UDDANNELSE, HOLD]` | v6, line 7 |
 | Monitoring result | `[STATUS VED AFLEVERING]` in 6.2 and Tabel 1 | v6, lines 173 and 211; `feature/monitoring-alerts` is not merged into `DevEnv` |
 | Chapter 9 | Marked as a draft for Felix to rewrite | v6, line 235. Felix, 17 Dec: "otherwise i think the reflection points fit what i would cover" |

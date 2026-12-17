@@ -26,11 +26,14 @@ Photos come from docs/report/assets: cover.jpg, breaker-<chapter>.jpg and
 figur-<n>.jpg or tabel-<n>.png. A missing one prints as a marked gap.
 """
 
+import contextlib
 import html
 import re
 import shutil
 import sys
 from pathlib import Path
+
+import count  # sibling script: the counted text (anslag)
 
 ROOT = Path(__file__).resolve().parents[3]
 FONTS = ROOT / "ref" / "brand" / "fonts"
@@ -325,6 +328,9 @@ def main():
     target = OUT / (src.stem + ".html")
     target.write_text(page(meta, chapters))
     print(target)
+    # The counted text, on stderr so the HTML path stays the only stdout line.
+    with contextlib.redirect_stdout(sys.stderr):
+        count.main()
 
 
 if __name__ == "__main__":

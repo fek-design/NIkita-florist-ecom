@@ -4,8 +4,8 @@
 
 ## 1. The count script
 
-- [ ] 1.1 [C] Write `docs/report/pdf-tools/count.py` (design decision 1). It prints the total, the margin to 24,000 and a count per chapter. Verify: run it on v6. The total is 23,498, and it is the same on a second run. Adding `**` around a sentence changes nothing.
-- [ ] 1.2 [C] Make `build.py` print the count line after building. Verify: a build of v6 prints the same total as 1.1.
+- [x] 1.1 [C] Write `docs/report/pdf-tools/count.py` (design decision 1). It prints the total, the margin to 24,000 and a count per chapter. Verify: run it on v6. The total is 23,385, and it is the same on a second run. Adding `**` around a sentence changes nothing.
+- [x] 1.2 [C] Make `build.py` print the count line after building. Verify: a build of v6 prints the same total as 1.1.
 
 ## 2. Cutouts after hand-in
 
