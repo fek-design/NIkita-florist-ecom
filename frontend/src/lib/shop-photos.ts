@@ -21,12 +21,14 @@ export const HERO_PHOTO: ShopPhoto = {
   position: "50% 62%",
 };
 
-/** The owner in her shop with a large bouquet, for "Besøg Nikita". Felix's
- * own photo (18 Dec) in his crop (about 3:5), given the hero's grade
- * (ref/brand/scripts/grade-photo.cjs). The slot is 168:227, so 30 % from
- * the top keeps her face and nearly all of the bouquet. */
+/** The owner in her doorway with a large bouquet, for "Besøg Nikita". Felix's
+ * own photo (DSCF7217, 18 Dec) in his crop (about 6:7). Its colour is moved
+ * toward the hero's (ref/brand/scripts/match-photo.cjs), then it gets the
+ * hero's grade (grade-photo.cjs). The slot is 168:227, narrower than the
+ * photo, so it keeps the left edge: she stands at the left, and the right side
+ * is the shop window. */
 export const NIKITA_PHOTO: ShopPhoto = {
   url: "/photos/nikita.jpg",
-  alt: "Nikita i butikken med en stor buket",
-  position: "50% 30%",
+  alt: "Nikita i døren til butikken med en stor buket",
+  position: "0% 50%",
 };

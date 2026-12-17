@@ -13,6 +13,8 @@ Photos shown in place of the owner's own until content is produced (built last, 
 
 **10 Dec, evening (Felix: "apply a filter to the old nikita picture ... in the about me"; "replace the hero with the new hero image we made"):** `nikita.jpg` left `stand-ins/`. The shop's own photos now live in `frontend/public/photos/` and `src/lib/shop-photos.ts`: `hero.jpg` (the Christmas bouquet on the shelf, `shelf-graded` below) and `nikita.jpg` (the same photo of Nikita, warm white balance plus the hero's grade). Both are hers, not stand-ins. The stock picture uploaded as a test photo for Bisættelse in the local database (the old `lille` stand-in) was deleted. The only stand-in left is `buket.jpg`.
 
+**18 Dec (Felix: "i got a new one and cropped it but the color is off, fix it to match the hero"):** `nikita.jpg` is now Felix's photo DSCF7217 in his own crop from Figma (page 07), with the hero's colour. The grade alone made it greyer, because the hero's warmth comes from its amber light, not from the grade. So `ref/brand/scripts/match-photo.cjs` first moves its colour toward `hero.jpg` (strength 0.6; at 0.8 it turned orange), then `grade-photo.cjs` runs as before. The slot keeps the left edge (`0% 50%`), where she stands.
+
 The originals in `ref/` are Felix's and not committed; the copies are resized for the web (largest side 1000–2000 px, JPEG).
 
 **From 4 Dec (DD-56):** `lille`, `mellem` and `stor` show only on local runs and previews. A production build never shows them (`standInFor` returns nothing when `NEXT_PUBLIC_VERCEL_ENV` is `production`); a bouquet without her photo shows "Foto kommer" there.
