@@ -209,3 +209,16 @@ test("without the tick the bouquet goes to the buyer", async ({ page }) => {
   await page.getByLabel("Buketten skal leveres til en anden end mig").uncheck();
   await expect(page.getByLabel("Modtagerens navn")).toHaveCount(0);
 });
+
+test("the browser may fill the email, not its repeat", async ({ page }) => {
+  // DD-25 (Felix, 17 Dec): autofill on the first field, off on the second.
+  await fillCart(page);
+  await expect(page.getByLabel("E-mail", { exact: true })).toHaveAttribute(
+    "autocomplete",
+    "email",
+  );
+  await expect(page.getByLabel("Gentag e-mail")).toHaveAttribute(
+    "autocomplete",
+    "off",
+  );
+});

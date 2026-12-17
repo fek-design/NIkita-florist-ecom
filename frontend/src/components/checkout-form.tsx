@@ -394,10 +394,14 @@ function Checkout({ cancelled }: { cancelled: boolean }) {
             Vi sender kvitteringen hertil.
           </p>
         </div>
+        {/* DD-25, Felix 17 Dec: the browser may fill the first field, never
+            this one, so the buyer types the address once and the check
+            still means something. Paste is not blocked (assistive tools and
+            password managers need it). */}
         {input("emailRepeat", "Gentag e-mail", {
           type: "email",
           inputMode: "email",
-          autoComplete: "email",
+          autoComplete: "off",
         })}
         {input("phone", "Telefon", { type: "tel", autoComplete: "tel" })}
       </fieldset>
