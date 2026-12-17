@@ -1,6 +1,6 @@
 # One-person usability test (planned for 17 or 18 Dec 2026)
 
-**Status:** ready, not run. **Change:** [report-evidence](../../../openspec/changes/report-evidence/proposal.md).
+**Status:** ready, not run. **17 Dec (Felix):** three participants instead of one. The scripts below are unchanged; [cheatsheet-da.md](cheatsheet-da.md) and [cheatsheet-en.md](cheatsheet-en.md) (with printable PDFs) put the session and a fill-in grid for all three on two pages. The section "Why one person" is kept as it was decided on 16 Dec. **Change:** [report-evidence](../../../openspec/changes/report-evidence/proposal.md).
 
 ## Why one person
 
