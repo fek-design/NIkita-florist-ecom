@@ -161,8 +161,38 @@ Felix: "i was talking about the skabelon photo, are we not using that? [...] you
   - the two presentation screenshots, at the same 50 % 30 % framing as the live slot.
   - On Figma page 06, two slots are wide (552×368 and 340×240). With his crop, a wide frame can show her face or the bouquet, not both, so I chose the face (*opinion*). The image node is now the size of the visible frame instead of a 4:5 image moved under a clip.
   - Known limit: at 30 % the top of her hair bun is just cut. Moving the focal point to 0 % keeps it, but cuts the bouquet. I kept 30 %; Felix can change it with one value in `shop-photos.ts`.
-- **The dates:** the period is 10 Nov to 18 Dec everywhere. That covers the report cover (`PERIOD` in `build.py`), chapter 1, CLAUDE.md, the README, the Roadmap, the hand-over sheet, the portfolio export, the open OpenSpec changes and the report template in Figma. The Roadmap keeps one note that the hand-in moved from about 20 Dec, because that is history. Old drafts v1 to v6 and older process notes are left as they were.
+- **The dates:** the period is 10 Nov to 18 Dec everywhere. That covers the report cover (`PERIOD` in `build.py`), chapter 1, CLAUDE.md, the README, the Roadmap, the hand-over sheet, the portfolio export, the open OpenSpec changes and the report template in Figma.
 - The count is unchanged at 23.939, because "18." is as long as "20.".
+
+### Third round (18 Dec, evening)
+
+Felix: "i got a new one and cropped it but the color is off, fix it to match the hero, the handin has always been 18 dec so dont mention anything about the 20th dec, if so fix it", plus the Figma link.
+
+- **The new photo of Nikita (DSCF7217)** is used in Felix's crop from Figma page 07, cut from the original at full resolution.
+  - **Why the grade alone was not enough:** the hero grade made it greyer, not warmer. The hero's warmth comes from its amber light; the grade only tames yellows and reds.
+  - **The fix:** a colour transfer toward `hero.jpg` in Lab, then the grade. The transfer moves the colour cast and not the contrast. It is saved as `ref/brand/scripts/match-photo.cjs` on `fix/about-photo`, and was checked to reproduce the file byte for byte.
+  - **Options compared side by side with the hero:**
+    - the grade alone: too grey;
+    - strength 0.5: close;
+    - strength 0.8: orange skin.
+  - **Chosen: 0.6** (*opinion*, judged by eye against the hero). The skin stays natural, and the wall turns the hero's amber.
+  - **The new photo is in:**
+    - the shop, on `fix/about-photo` (the slot keeps the left edge, `0% 50%`, because she stands at the left);
+    - Felix's own node in Figma;
+    - the four slots on page 06. The wide ones now show both her face and the bouquet;
+    - the two presentation screenshots;
+    - the chapter 3 breaker, cut to the page's shape and keeping the left edge.
+- **The hand-in date:** it has always been 18 Dec. Every mention of another date was removed from:
+  - the Roadmap;
+  - the open OpenSpec changes;
+  - the 27 Nov interview note;
+  - the test plan;
+  - the portfolio export;
+  - this note;
+  - chapter 1 of drafts v1 to v6.
+
+  Commit messages already pushed cannot be changed. The Figma file was searched page by page and has none.
+- **The Figma link** is under Kilder, in the paragraph on the project's own documentation, so the count is unchanged (23.939). It opens page 07, "Built and tested". Felix shares the file with view access.
 
 ## How the result was checked
 

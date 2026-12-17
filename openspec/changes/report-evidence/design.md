@@ -4,7 +4,7 @@
 
 See proposal.md for the red-team findings and how each was checked. The constraints:
 
-- Hand-in is 20 Dec (moved to 18 Dec; Felix, 18 Dec). Today is 16 Dec. Felix can run one test session, on 17 or 18 Dec (decided 16 Dec). 18 and 19 Dec are for writing.
+- Hand-in is 18 Dec. Today is 16 Dec. Felix can run one test session, on 17 or 18 Dec (decided 16 Dec). 18 and 19 Dec are for writing.
 - The test kit exists (`docs/research/2026-12-10-usability-test/`): script, note sheet, SUS form and a screener. A full session runs 35 to 40 minutes, too long for people recruited at a day's notice.
 - The live preview (`https://nikita-florist-frontend.vercel.app/`) runs Stripe in test mode, so a participant can pay with the test card and no money moves.
 - Felix has edited draft v2 outside git. His edit is the base for v3.

@@ -8,7 +8,7 @@ Run with two family members (57 and 20) on the local build. The analysis is in [
 
 ## Why one person
 
-The full kit ([2026-12-10](../2026-12-10-usability-test/README.md)) asks for 3 to 5 people at 35 to 40 minutes each. Felix can run one session before the 20 Dec hand-in (decided 16 Dec). One person cannot show how common a problem is. One person can show that a problem exists, and can confirm or refute a hypothesis for that person. The report says this, and its conclusion names more participants as the first thing more time would have bought.
+The full kit ([2026-12-10](../2026-12-10-usability-test/README.md)) asks for 3 to 5 people at 35 to 40 minutes each. Felix can run one session before the 18 Dec hand-in (decided 16 Dec). One person cannot show how common a problem is. One person can show that a problem exists, and can confirm or refute a hypothesis for that person. The report says this, and its conclusion names more participants as the first thing more time would have bought.
 
 ## What it tests
 

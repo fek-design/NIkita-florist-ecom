@@ -2,7 +2,7 @@
 
 ## Why
 
-The report is handed in on 18 Dec (moved from 20 Dec, Felix, 18 Dec), and draft v6 is not ready to hand in. It still has four placeholders. Felix will not have time to cut out Nikita's photos before the exam deadline, so that work moves to after the hand-in (17 Dec). The cutout service itself stays. Its character count comes from a one-off command that counts markdown symbols. Chapter 9 also lacks the point Felix wants most. And nobody has read the whole text for errors since v1.
+The report is handed in on 18 Dec, and draft v6 is not ready to hand in. It still has four placeholders. Felix will not have time to cut out Nikita's photos before the exam deadline, so that work moves to after the hand-in (17 Dec). The cutout service itself stays. Its character count comes from a one-off command that counts markdown symbols. Chapter 9 also lacks the point Felix wants most. And nobody has read the whole text for errors since v1.
 
 The current state, checked in the repository on 17 Dec:
 

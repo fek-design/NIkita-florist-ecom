@@ -1,6 +1,6 @@
 # Roadmap: Florist E-commerce Solution
 
-**Period:** 10 Nov – 18 Dec 2026 (6 weeks; hand-in 18 Dec, moved from about 20 Dec)
+**Period:** 10 Nov – 18 Dec 2026 (6 weeks; hand-in 18 Dec)
 **Source:** [Case Synopsis - Felix.md](Case%20Synopsis%20-%20Felix.md)
 
 ## Goal
@@ -15,7 +15,7 @@ These are not stated in the synopsis. Each one changes the plan if it is wrong.
 
 | # | Assumption | If wrong |
 |---|---|---|
-| 1 | Hand-in is 18 Dec 2026 (was around 20 Dec) | Shift week 6 |
+| 1 | Hand-in is 18 Dec 2026 | Shift week 6 |
 | 2 | The florist is a real business that will actually go live | **Answered 16 Nov: not live within the project.** Deliver a finished package she can take into use later. Production payment and domain work are dropped from week 6; a go-live guide is added ([interview notes](../docs/process/2026-11-16-owner-interview.md)) |
 | 3 | A written report or exam presentation is part of the deliverable | If not, the documentation track shrinks to handover docs |
 | 4 | Delivery is local (own delivery + pickup in store), not national shipping | **Confirmed 16 Nov:** town area, flat 80 kr. Postcode list still to come |

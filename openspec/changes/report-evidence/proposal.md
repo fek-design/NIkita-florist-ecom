@@ -2,7 +2,7 @@
 
 ## Why
 
-A red-team review of report draft v2 (16 Dec) found that the report argues for decisions made from written success criteria, then delivers none of the evidence. No person has tested the shop. By the report's own rule in section 2.2, a choice nothing could prove wrong is an opinion, so the six stories stay opinions. Felix agrees: "sure i made the logical choices but where is the realworld evidence to back them up?" The hand-in is 20 Dec, so there is time for one real test round but no time for more.
+A red-team review of report draft v2 (16 Dec) found that the report argues for decisions made from written success criteria, then delivers none of the evidence. No person has tested the shop. By the report's own rule in section 2.2, a choice nothing could prove wrong is an opinion, so the six stories stay opinions. Felix agrees: "sure i made the logical choices but where is the realworld evidence to back them up?" The hand-in is 18 Dec, so there is time for one real test round but no time for more.
 
 Each red-team point was checked against the repository before it went into this proposal (pstack `interrogate`: only findings with proof survive). The result:
 
