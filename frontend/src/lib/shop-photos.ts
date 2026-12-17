@@ -21,9 +21,12 @@ export const HERO_PHOTO: ShopPhoto = {
   position: "50% 62%",
 };
 
-/** The owner in front of her shop, for "Besøg Nikita". */
+/** The owner in her shop doorway, for "Besøg Nikita". Felix's own photo
+ * (18 Dec), cropped to 4:5 and given the hero's grade
+ * (ref/brand/scripts/grade-photo.cjs). She stands at the left edge, so a
+ * narrower slot crops from the right. */
 export const NIKITA_PHOTO: ShopPhoto = {
   url: "/photos/nikita.jpg",
-  alt: "Nikita foran butikken med en kurv fuld af blomster",
-  position: "50% 20%",
+  alt: "Nikita i døren til butikken med en stor buket",
+  position: "0% 20%",
 };
