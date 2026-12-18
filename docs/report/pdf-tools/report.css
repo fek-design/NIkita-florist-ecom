@@ -44,8 +44,8 @@ code { font-size: 9pt; }
 /* D1 cover */
 .cover { page: full; position: relative; width: 595pt; height: 842pt; overflow: hidden; break-after: page; }
 .cover .photo, .cover .missing { position: absolute; left: 0; top: 0; width: 595pt; height: 560pt; }
-/* The hero bouquet fills 31 % to 88 % of the photo; centred, the crop cut its lowest flowers (Felix, 18 Dec). Same focal point as the shop. */
-.cover .photo { object-position: 50% 70%; }
+/* The hero bouquet fills 31 % to 88 % of the photo; centred, the crop cut its lowest flowers (Felix, 18 Dec). Same focal point as the shop (50 % 74 %). */
+.cover .photo { object-position: 50% 74%; }
 .cover .text { position: absolute; left: 48pt; top: 592pt; width: 499pt; display: flex; flex-direction: column; gap: 10pt; }
 .cover .kicker { font: 600 9pt "Inter", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sand); margin: 0; }
 .cover h1 { font: 400 46pt/1.05 "Ancizar Serif", serif; margin: 0; }

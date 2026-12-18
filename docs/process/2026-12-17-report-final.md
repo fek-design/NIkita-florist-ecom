@@ -205,7 +205,14 @@ Felix: "i got a new one and cropped it but the color is off, fix it to match the
   - **Measured on a grid:** the bouquet fills 31 % to 88 % of the photo's height. My first estimate was wrong because I read it off a scaled-down preview.
   - **Why it gets cut:** a 16:10 crop (desktop, and the tablet band) shows only half the height, so it cannot hold the whole bouquet. At 62 %, the lowest flowers were cut. The Figma desktop frame showed 44 % to 90 %, which cut the top half. The report cover cropped from the centre, which put the lowest flowers on the edge.
   - **The fix:** one focal point, 50 % 70 %, for the shop, the Figma frame, the presentation screenshot and the report cover. In 16:10 the bouquet is centred and only leaf tips go. On the cover the whole bouquet shows, resting on the table. The phone's 4:5 shows the whole photo and did not change.
-  - **Still Felix's call:** the whole bouquet on desktop needs a taller frame, about 4:3, and that is a layout decision (DD-69, his 648 × 376 frame).
+  - **Felix chose 4:3 for the desktop hero** ("yes lets do 4:3"). It replaces the 16:10 frame (DD-71); the focal point moved to 50 % 74 %.
+    - **Why it now fits:** 4:3 shows 60 % of the photo's height and the bouquet needs 57 %, so it shows whole with a little room at both ends.
+    - **Checked in the running branch build at 1280 × 800:** the photo runs from y 96 to 579, and the button sits at y 331, so it is still on the first screen.
+    - **Updated with it:**
+      - the Figma desktop frame (648 × 486);
+      - the 1280 presentation screenshot, now a real full-page screenshot of that build instead of a patched one;
+      - the report cover, given the same 74 %.
+    - **Not changed:** the tablet band (DD-31) is still wider than 16:10 and loses leaf tips. Changing its height is a separate layout question for Felix.
 - **The Figma link** is under Kilder, in the paragraph on the project's own documentation, so the count is unchanged (23.939). It opens page 07, "Built and tested". Felix shares the file with view access.
 
 ## How the result was checked
