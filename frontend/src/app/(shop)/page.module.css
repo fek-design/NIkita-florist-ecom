@@ -213,7 +213,10 @@
      4:5, so the photo and the button fit a 1280 x 800 screen and the text
      column is not lost in empty space.
      Changed 10 Dec (Felix): 16:10 instead of square, lower, so the photo reads
-     like a screen (his frame "Forside-billede ... desktop" is 648 x 376). */
+     like a screen (his frame "Forside-billede ... desktop" is 648 x 376).
+     Changed 18 Dec (Felix): 4:3. The hero bouquet fills 57 % of its photo's
+     height and 16:10 shows only 50 %, so it was always cut; 4:3 shows 60 %.
+     At 1280 x 800 the photo ends at about y 579, so the button still shows. */
   .top {
     display: grid;
     grid-template-columns: 7fr 5fr;
@@ -227,7 +230,7 @@
   }
 
   .hero > * {
-    height: 62.5cqw;
+    height: 75cqw;
   }
 
   .featured {
