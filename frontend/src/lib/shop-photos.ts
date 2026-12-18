@@ -25,15 +25,12 @@ export const HERO_PHOTO: ShopPhoto = {
   position: "50% 74%",
 };
 
-/** The owner in her doorway with a large bouquet, for "Besøg Nikita". Felix's
- * own photo (DSCF7217, 18 Dec) in his crop (about 6:7). Its colour is moved
- * toward the hero's without its red or saturation, and black stays black
- * (ref/brand/scripts/match-photo.cjs), then it gets the hero's grade
- * (grade-photo.cjs). The slot is 168:227, narrower than the
- * photo, so it keeps the left edge: she stands at the left, and the right side
- * is the shop window. */
+/** The owner in front of her shop in the snow, for "Besøg Nikita": the
+ * original photo from 10 Dec (warm white balance plus the hero's grade).
+ * Felix, 18 Dec: the live build keeps this one; his new photo (DSCF7217)
+ * is used in the report and in Figma. Her face sits high, so 20 %. */
 export const NIKITA_PHOTO: ShopPhoto = {
   url: "/photos/nikita.jpg",
-  alt: "Nikita i døren til butikken med en stor buket",
-  position: "0% 50%",
+  alt: "Nikita foran butikken med en kurv fuld af blomster",
+  position: "50% 20%",
 };
