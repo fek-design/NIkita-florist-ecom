@@ -237,6 +237,8 @@ The whole report was read again, in the same order as the first proofread. Facts
 
 Count after the pass: 23.978, which is 22 under 24.000. The PDF was rebuilt with 35 pages.
 
+**The shop link (Felix, 18 Dec, after merging the proofread):** https://nikita-florist-frontend.vercel.app is under Kilder, on its own line under the Figma link. It is called a test version before launch, because the shop does not go live in the project. The address answered 200 before it was added. Each link now ends its line, so no full stop gets copied with it. The count is unchanged (23.978), because Kilder is not counted. Branch `docs/report-vercel-link`, off DevEnv.
+
 ## How the result was checked
 
 - **The count script:**
