@@ -1,6 +1,6 @@
 # Roadmap: Florist E-commerce Solution
 
-**Period:** 10 Nov – 20 Dec 2026 (6 weeks)
+**Period:** 10 Nov – 18 Dec 2026 (6 weeks; hand-in 18 Dec)
 **Source:** [Case Synopsis - Felix.md](Case%20Synopsis%20-%20Felix.md)
 
 ## Goal
@@ -15,7 +15,7 @@ These are not stated in the synopsis. Each one changes the plan if it is wrong.
 
 | # | Assumption | If wrong |
 |---|---|---|
-| 1 | Hand-in is around 20 Dec 2026 | Shift week 6 |
+| 1 | Hand-in is 18 Dec 2026 | Shift week 6 |
 | 2 | The florist is a real business that will actually go live | **Answered 16 Nov: not live within the project.** Deliver a finished package she can take into use later. Production payment and domain work are dropped from week 6; a go-live guide is added ([interview notes](../docs/process/2026-11-16-owner-interview.md)) |
 | 3 | A written report or exam presentation is part of the deliverable | If not, the documentation track shrinks to handover docs |
 | 4 | Delivery is local (own delivery + pickup in store), not national shipping | **Confirmed 16 Nov:** town area, flat 80 kr. Postcode list still to come |
@@ -76,7 +76,7 @@ AI writes most of the code and drafts. A human owns every decision and every mer
 | 3 | 23–29 Nov | Checkout and payment | Test-mode order paid end to end |
 | 4 | 30 Nov – 6 Dec | Automation and admin | Order flow runs with no manual steps |
 | 5 | 7–13 Dec | Hardening | Security, GDPR, performance and SEO verified |
-| 6 | 14–20 Dec | Launch and handover | Live (or demo-ready), documented, handed in |
+| 6 | 14–18 Dec | Launch and handover | Live (or demo-ready), documented, handed in |
 
 Feature freeze is the end of week 4. Weeks 5 and 6 add no new features.
 
@@ -228,7 +228,7 @@ The highest-risk week. Start with payment integration on day one.
 
 **Exit criteria:** every claim in the synopsis (performance, SEO/GEO, security, GDPR) has a dated, recorded result behind it. No open critical or high issues.
 
-### Week 6: Launch and handover (14–20 Dec)
+### Week 6: Launch and handover (14–18 Dec)
 
 - Full real catalog and content entered and proofread by the owner. **Content is built last** (decided 27 Nov): photos, texts and real prices stay marked placeholders until here, and the photo plan is Felix's to make (the brand guide's photo rules apply)
 - Production payment account live. One real low-value purchase and refund completed

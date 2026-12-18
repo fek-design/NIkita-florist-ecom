@@ -2,7 +2,7 @@
 
 A webshop for a local florist in Tuse, Denmark, who today sells only through social media. Customers choose a bouquet by occasion in three sizes, pick a delivery or pickup day, and pay with MobilePay or card. The owner runs the shop from her phone: orders print themselves on a receipt printer, and she registers phone orders and sales in the shop in the same system.
 
-A 6-week education project (10 Nov – 20 Dec 2026) by Felix, judged on the reasons behind every design choice as much as on the code.
+A 6-week education project (10 Nov – 18 Dec 2026) by Felix, judged on the reasons behind every design choice as much as on the code.
 
 > **Status, 4 Dec 2026 (an interim snapshot).** Storefront, checkout with Stripe (test mode) and the owner's back office are built and tested. Next: usability tests, legal pages, the hardening week, the owner's own photos, and the hand-over. The open items are in [ref/Roadmap.md](ref/Roadmap.md) under "Carried over".
 

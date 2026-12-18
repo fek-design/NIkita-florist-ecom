@@ -31,3 +31,9 @@ next-env.d.ts
 .DS_Store
 *.pem
 npm-debug.log*
+
+# Report PDF builds (docs/report/pdf-tools/). The final PDF is committed with git add -f.
+docs/report/pdf/
+
+# Test recordings: personal data (faces, voices, names on screen) and too large for git. Kept on Felix's machine only.
+docs/research/**/*.mp4
