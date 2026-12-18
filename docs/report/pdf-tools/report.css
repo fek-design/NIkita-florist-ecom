@@ -1,0 +1,129 @@
+/* Template D, as designed in Figma (page 266:1777, frames D1 to D4).
+   Figma frames are 595 x 842, which is A4 in points, so every value below
+   is the Figma value in pt. Colours are the brand tokens (ref/brand/tokens.css).
+   Rules marked PROPOSAL have no frame in D yet and wait for Felix. */
+@font-face { font-family: "Ancizar Serif"; src: url(fonts/ancizar-serif.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Ancizar Serif"; src: url(fonts/ancizar-serif-italic.woff2) format("woff2"); font-weight: 100 900; font-style: italic; }
+@font-face { font-family: "Inter"; src: url(fonts/inter.woff2) format("woff2"); font-weight: 100 900; }
+
+:root {
+  --paper: #f7f4ef;
+  --linen: #dcd4d1;
+  --sand: #7a644f;
+  --ink: #2d2a26;
+}
+
+/* D3/D4: head at y 32, text from y 76, foot at y 806, 48 pt sides. */
+@page {
+  size: A4;
+  margin: 76pt 48pt 56pt;
+  background: var(--paper);
+  @top-left { vertical-align: top; padding-top: 32pt; font: 400 8pt "Inter", sans-serif; letter-spacing: 0.08em; color: var(--sand); }
+  @top-right { vertical-align: top; padding-top: 32pt; font: 400 8pt "Inter", sans-serif; letter-spacing: 0.08em; color: var(--sand); }
+  @bottom-left { content: "Nikita Nielsen · Rapport"; vertical-align: top; padding-top: 20pt; font: 400 8pt "Inter", sans-serif; color: var(--sand); }
+  @bottom-right { content: counter(page); vertical-align: top; padding-top: 19pt; font: 400 10pt "Ancizar Serif", serif; color: var(--sand); }
+}
+@page full {
+  margin: 0;
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+html { background: var(--paper); }
+body { margin: 0; font: 400 10pt/1.6 "Inter", sans-serif; color: var(--ink); hyphens: auto; }
+p { margin: 0 0 8pt; orphans: 3; widows: 3; }
+ul { margin: 0 0 8pt; padding-left: 14pt; }
+li { margin-bottom: 3pt; }
+strong { font-weight: 600; }
+code { font-size: 9pt; }
+.todo { color: var(--sand); font-weight: 600; }
+
+/* Label (D3 "Problem", D4 "Før"): Inter SemiBold 8, 12 % tracking, capitals, Sand. */
+.label { display: block; font: 600 8pt "Inter", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sand); margin: 0; }
+
+/* D1 cover */
+.cover { page: full; position: relative; width: 595pt; height: 842pt; overflow: hidden; break-after: page; }
+.cover .photo, .cover .missing { position: absolute; left: 0; top: 0; width: 595pt; height: 560pt; }
+/* The hero bouquet fills 31 % to 88 % of the photo; centred, the crop cut its lowest flowers (Felix, 18 Dec). Same focal point as the shop (50 % 74 %). */
+.cover .photo { object-position: 50% 74%; }
+.cover .text { position: absolute; left: 48pt; top: 592pt; width: 499pt; display: flex; flex-direction: column; gap: 10pt; }
+.cover .kicker { font: 600 9pt "Inter", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sand); margin: 0; }
+.cover h1 { font: 400 46pt/1.05 "Ancizar Serif", serif; margin: 0; }
+.cover .lead { font: 400 12pt/1.5 "Inter", sans-serif; margin: 0; }
+.cover .rule { position: absolute; left: 48pt; top: 776pt; width: 499pt; height: 1pt; background: var(--sand); }
+.cover .foot { position: absolute; left: 48pt; top: 790pt; width: 499pt; display: flex; justify-content: space-between; font: 400 9pt "Inter", sans-serif; color: var(--sand); }
+
+/* Photo slot: the image when it is in docs/report/assets, otherwise a marked gap. */
+.photo { object-fit: cover; display: block; }
+.missing { display: flex; align-items: center; justify-content: center; background: var(--ink); color: var(--paper); font: 400 8pt "Inter", sans-serif; }
+
+/* D2 chapter breaker with timeline */
+.breaker { page: full; position: relative; width: 595pt; height: 842pt; overflow: hidden; break-before: page; break-after: page; color: var(--paper); }
+.breaker .photo, .breaker .missing { position: absolute; left: 0; top: 0; width: 595pt; height: 842pt; }
+.breaker .missing { align-items: flex-start; padding-top: 200pt; box-sizing: border-box; }
+.breaker .shade { position: absolute; left: 0; top: 480pt; width: 595pt; height: 362pt; background: rgb(45 42 38 / 0.72); }
+.breaker .text { position: absolute; left: 48pt; bottom: 107pt; width: 499pt; display: flex; flex-direction: column; gap: 6pt; }
+.breaker .kicker { font: 600 9pt "Inter", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; margin: 0; }
+.breaker .number { font: 400 150pt/0.9 "Ancizar Serif", serif; margin: 0; }
+.breaker h2 { font: 400 30pt/1.15 "Ancizar Serif", serif; margin: 0; color: var(--paper); }
+.breaker .lead { font: 400 11pt/1.5 "Inter", sans-serif; margin: 0; }
+.timeline { position: absolute; left: 48pt; top: 772pt; width: 499pt; display: flex; gap: 4pt; align-items: flex-start; }
+.week { flex: 1; border: 1pt solid var(--paper); padding: 10pt 8pt; font: 400 8pt/1.45 "Inter", sans-serif; }
+.week.on { background: var(--paper); color: var(--ink); font-weight: 600; }
+
+/* Running chapters */
+.chapter { break-before: page; }
+/* D3/D4 page heading: Ancizar SemiBold 26, 115 %. */
+h2.page-heading { font: 600 26pt/1.15 "Ancizar Serif", serif; margin: 0 0 16pt; }
+/* PROPOSAL: D has no section level. Ancizar Regular 20 (the pull-quote size, the
+   step under the page heading), Ink. */
+h3 { font: 400 20pt/1.25 "Ancizar Serif", serif; margin: 20pt 0 8pt; break-after: avoid; }
+
+/* D3 pull quote: 2 pt Sand bar, Ancizar 20 in Sand, source in Inter 8. */
+.pull { border-left: 2pt solid var(--sand); padding: 4pt 0 4pt 20pt; margin: 16pt 0; break-inside: avoid; }
+.pull .quote { font: 400 20pt/1.25 "Ancizar Serif", serif; color: var(--sand); margin: 0 0 6pt; }
+.pull .source { font: 400 8pt "Inter", sans-serif; color: var(--sand); margin: 0; }
+
+/* D3 decision card: Ink hairlines top and bottom, labels and 9.5 text. */
+.decision { border-top: 1pt solid var(--ink); border-bottom: 1pt solid var(--ink); padding: 18pt 0; margin: 16pt 0; display: flex; flex-direction: column; gap: 10pt; break-inside: avoid; }
+.decision p:not(.label) { font: 400 9.5pt/1.5 "Inter", sans-serif; margin: 0; }
+
+/* D3 figure: full-width image, caption in Inter 8 Sand, 8 pt below. */
+.figure { margin: 16pt 0; break-inside: avoid; }
+.figure .missing { width: 499pt; height: 210pt; }
+/* A figure keeps its own proportions; only the gap has D3's 210 pt. */
+.figure img.photo { width: 499pt; height: auto; }
+.figure .missing { background: var(--linen); color: var(--ink); }
+.figure figcaption { font: 400 8pt "Inter", sans-serif; color: var(--sand); margin-top: 8pt; }
+
+/* PROPOSAL: contents page. D has none; built from D's page heading, body and hairlines. */
+.toc ol { list-style: none; padding: 0; margin: 0; }
+.toc li { border-top: 1pt solid var(--ink); padding: 8pt 0; margin: 0; }
+.toc li:last-child { border-bottom: 1pt solid var(--ink); }
+.toc .n { display: inline-block; width: 24pt; color: var(--sand); }
+
+/* A lead-in line ("Valgene.") stays with the list it introduces. */
+p:has(+ ul) { break-after: avoid; }
+
+/* Sources (proposal: D has no sources page): APA 7 hanging indent, long URLs may break. */
+.sources p { padding-left: 18pt; text-indent: -18pt; overflow-wrap: anywhere; hyphens: manual; }
+.sources p:first-of-type { padding-left: 0; text-indent: 0; }
+
+/* PROPOSAL: table, from the Figma "table" pattern (page 09): Ink hairline over
+   each row, 8 pt above and below, header in the label style. */
+table.data { width: 100%; border-collapse: collapse; margin: 12pt 0 4pt; font: 400 8.5pt/1.45 "Inter", sans-serif; }
+table.data th { font: 600 7.5pt "Inter", sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sand); text-align: left; vertical-align: bottom; padding: 8pt 8pt 8pt 0; border-top: 1pt solid var(--ink); }
+table.data td { text-align: left; vertical-align: top; padding: 8pt 8pt 8pt 0; border-top: 1pt solid var(--ink); hyphens: auto; }
+table.data tr:last-child td { border-bottom: 1pt solid var(--ink); }
+table.data tr { break-inside: avoid; }
+table.log { font-size: 7.5pt; }
+table.log td { padding: 4pt 6pt 4pt 0; }
+table.log td:first-child, table.log td:nth-child(3), table.log td:last-child { white-space: nowrap; }
+.table-caption { font: 400 8pt "Inter", sans-serif; color: var(--sand); margin: 0 0 16pt; }
+
+/* Appendices: a new page each, the body styles; tall screenshots kept to a page. */
+.appendix { break-before: page; }
+.appendix .figure img.photo { width: auto; max-width: 499pt; max-height: 470pt; }
+
+/* Citation suffixes such as "u.å.-c" never break at the hyphen. */
+.nobr { white-space: nowrap; hyphens: none; }

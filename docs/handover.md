@@ -61,9 +61,9 @@ Not done yet, planned for week 6: a rehearsal of the transfer (moving one projec
 
 | Asset | Owner now | What to do at hand-over | Status |
 |---|---|---|---|
-| Logo artwork (`ref/brand/Logo.svg` and its exports) | Felix, made for the shop | Confirm in writing that the shop may use and change it freely | in use |
+| Logo artwork (`ref/brand/Logo.svg` and its exports) | Nikita's own logo, cleaned up by Felix and made legal to use (Felix, 18 Dec); the visual identity around it is Felix's work for the shop | Confirm in writing that the shop may use and change it freely | in use |
 | Fonts (Ancizar Serif, Inter) | Open licence (SIL OFL 1.1) | Nothing: the licence travels with the files | in use |
-| Product and shop photos (her bouquets, shelf, doorway) | Nikita: she or Felix takes them of her work and her shop; the cutouts and template edits are Felix's work for the shop | Confirm in writing that the shop owns the photos and may use them anywhere, and that Felix may show them in his portfolio and report. Agree how the cutout service continues after hand-over (who sends what, how fast, and whether it is paid) | first test batch 8–9 Dec (drafts in Figma only); none in the shop yet |
+| Product and shop photos (her bouquets, shelf, doorway) | Nikita: she or Felix takes them of her work and her shop; the cutouts and template edits are Felix's work for the shop | Confirm in writing that the shop owns the photos and may use them anywhere, and that Felix may show them in his portfolio and report. Agree how the cutout service continues after hand-over (who sends what, how fast, and whether it is paid) | first test batch 8–9 Dec (drafts in Figma); one test cutout, the SKABELON template, is the stand-in bouquet on branch `fix/about-photo` (18 Dec). The cutouts of her photos are done after the hand-in (18 Dec), before launch (Felix, 17 Dec) |
 | Product-photo template (Figma "SKABELON · Produktfoto 1600×2000", hi-fi page, section V0.6) | Felix's Figma account | Keep with Felix while he does the cutouts; export a copy for her if she or someone else takes them over | made 8 Dec |
 
 ## Personal details in the shop
