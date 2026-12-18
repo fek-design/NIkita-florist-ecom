@@ -17,14 +17,18 @@ type ShopPhoto = {
 export const HERO_PHOTO: ShopPhoto = {
   url: "/photos/hero.jpg",
   alt: "Julebuket med røde roser og amaryllis på hylden i butikken",
-  // The bouquet sits low in the frame: the desktop 16:10 crop keeps it.
-  position: "50% 62%",
+  // The bouquet fills 31 % to 88 % of the photo's height (centre 59.5 %). A
+  // 16:10 crop shows only half the height, so it cannot hold the whole
+  // bouquet; 70 % centres it and loses only leaf tips at both ends. 62 % cut
+  // the lowest flowers (Felix, 18 Dec). The phone's 4:5 shows the whole photo.
+  position: "50% 70%",
 };
 
 /** The owner in her doorway with a large bouquet, for "Besøg Nikita". Felix's
  * own photo (DSCF7217, 18 Dec) in his crop (about 6:7). Its colour is moved
- * toward the hero's (ref/brand/scripts/match-photo.cjs), then it gets the
- * hero's grade (grade-photo.cjs). The slot is 168:227, narrower than the
+ * toward the hero's without its red or saturation, and black stays black
+ * (ref/brand/scripts/match-photo.cjs), then it gets the hero's grade
+ * (grade-photo.cjs). The slot is 168:227, narrower than the
  * photo, so it keeps the left edge: she stands at the left, and the right side
  * is the shop window. */
 export const NIKITA_PHOTO: ShopPhoto = {
