@@ -192,6 +192,20 @@ Felix: "i got a new one and cropped it but the color is off, fix it to match the
   - chapter 1 of drafts v1 to v6.
 
   Commit messages already pushed cannot be changed. The Figma file was searched page by page and has none.
+- **Felix on the 0.6 version: "its over saturated and the red spills on her black pants".** Both were real.
+  - **The red trousers:** the transfer shifted every pixel by the same amount, the darks included.
+  - **The oversaturation:** I had copied the hero's red, but much of that red is its flowers, not its light. I had also copied the hero's colour spread.
+  - **The fix:**
+    - the yellow-blue axis moves 0.55 and the red axis only 0.25;
+    - tones below L 30 get less of the shift;
+    - the spread is not copied;
+    - saturation is lowered to 0.82.
+  - **Checked:** zoomed in on the trousers, black now. The final file was made by the saved script itself. It replaced the earlier version everywhere listed above.
+- **Felix: "the hero is weighed too low and it actually cuts off the bouquet in most cases where its autocropped".**
+  - **Measured on a grid:** the bouquet fills 31 % to 88 % of the photo's height. My first estimate was wrong because I read it off a scaled-down preview.
+  - **Why it gets cut:** a 16:10 crop (desktop, and the tablet band) shows only half the height, so it cannot hold the whole bouquet. At 62 %, the lowest flowers were cut. The Figma desktop frame showed 44 % to 90 %, which cut the top half. The report cover cropped from the centre, which put the lowest flowers on the edge.
+  - **The fix:** one focal point, 50 % 70 %, for the shop, the Figma frame, the presentation screenshot and the report cover. In 16:10 the bouquet is centred and only leaf tips go. On the cover the whole bouquet shows, resting on the table. The phone's 4:5 shows the whole photo and did not change.
+  - **Still Felix's call:** the whole bouquet on desktop needs a taller frame, about 4:3, and that is a layout decision (DD-69, his 648 × 376 frame).
 - **The Figma link** is under Kilder, in the paragraph on the project's own documentation, so the count is unchanged (23.939). It opens page 07, "Built and tested". Felix shares the file with view access.
 
 ## How the result was checked
