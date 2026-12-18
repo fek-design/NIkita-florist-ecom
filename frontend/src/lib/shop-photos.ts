@@ -17,11 +17,12 @@ type ShopPhoto = {
 export const HERO_PHOTO: ShopPhoto = {
   url: "/photos/hero.jpg",
   alt: "Julebuket med røde roser og amaryllis på hylden i butikken",
-  // The bouquet fills 31 % to 88 % of the photo's height (centre 59.5 %). A
-  // 16:10 crop shows only half the height, so it cannot hold the whole
-  // bouquet; 70 % centres it and loses only leaf tips at both ends. 62 % cut
-  // the lowest flowers (Felix, 18 Dec). The phone's 4:5 shows the whole photo.
-  position: "50% 70%",
+  // The bouquet fills 31 % to 88 % of the photo's height (centre 59.5 %).
+  // The desktop 4:3 frame shows 60 % of it, so 74 % keeps the whole bouquet
+  // with a little room at both ends (Felix, 18 Dec: 62 % cut it). The tablet
+  // band shows about half the height and loses only leaf tips; the phone's
+  // 4:5 shows the whole photo.
+  position: "50% 74%",
 };
 
 /** The owner in her doorway with a large bouquet, for "Besøg Nikita". Felix's
