@@ -15,6 +15,8 @@ Photos shown in place of the owner's own until content is produced (built last, 
 
 **18 Dec (Felix: "i got a new one and cropped it but the color is off, fix it to match the hero"):** `nikita.jpg` is now Felix's photo DSCF7217 in his own crop from Figma (page 07), with the hero's colour. The grade alone made it greyer, because the hero's warmth comes from its amber light, not from the grade. So `ref/brand/scripts/match-photo.cjs` first moves its colour toward `hero.jpg`, then `grade-photo.cjs` runs as before. The first version (an even shift of 0.6) was oversaturated and turned her black trousers red (Felix). Now the yellow-blue axis moves 0.55 and the red axis only 0.25, because much of the hero's red is its flowers, not its light. Dark tones get less of the shift, and saturation is lowered to 0.82. The slot keeps the left edge (`0% 50%`), where she stands.
 
+**18 Dec, later (Felix: "use the old about me image for the vercel build"):** the shop is back on the original photo from 10 Dec, in the snow, with its old focal point `50% 20%` and alt text. DSCF7217, with the hero's colour, stays in the report (chapter 3) and in Figma. `match-photo.cjs` stays in the repository for when the new photo is used.
+
 The originals in `ref/` are Felix's and not committed; the copies are resized for the web (largest side 1000–2000 px, JPEG).
 
 **From 4 Dec (DD-56):** `lille`, `mellem` and `stor` show only on local runs and previews. A production build never shows them (`standInFor` returns nothing when `NEXT_PUBLIC_VERCEL_ENV` is `production`); a bouquet without her photo shows "Foto kommer" there.
