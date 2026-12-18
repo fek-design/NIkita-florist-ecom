@@ -30,8 +30,8 @@
 - [x] 4.3 [C] Run the count again after the proofread and write the number, date and file name in the process note. Verify: the total is at most 24,000.
 - [x] 4.4 [C] Build the v7 PDF, check every page on a contact sheet, and look at changed pages at full size. Verify: no overflow, the byline is right on the cover, and Tabel 1 shows no placeholder.
 - [x] 4.5 [C] Write the process-note section for this change: the goal, the cutout decision, the count method and the proofread log. Link it from design.md. Commit. Verify: `git status` is clean, and Felix is told the branch is ready to push.
-- [ ] 4.6 [F] Proofread v7 yourself after Claude's pass: read it in full, accept or reject the logged corrections, change any wording in chapter 9 that is not yours, and approve it.
-- [ ] 4.7 [C] For every passage Felix changed in 4.6, proofread it again, run the count and rebuild and check the PDF. Verify: the count is at most 24,000, and the process note logs Felix's changes.
+- [x] 4.6 [F] Proofread v7 yourself after Claude's pass: read it in full, accept or reject the logged corrections, change any wording in chapter 9 that is not yours, and approve it.
+- [x] 4.7 [C] For every passage Felix changed in 4.6, proofread it again, run the count and rebuild and check the PDF. Verify: the count is at most 24,000, and the process note logs Felix's changes. Done 18 Dec: Felix changed nothing; Claude's final pass made 6 corrections (rows 38 to 43), count 23.978.
 
 ## Workflow follow-up
 

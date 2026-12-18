@@ -215,6 +215,28 @@ Felix: "i got a new one and cropped it but the color is off, fix it to match the
     - **Not changed:** the tablet band (DD-31) is still wider than 16:10 and loses leaf tips. Changing its height is a separate layout question for Felix.
 - **The Figma link** is under Kilder, in the paragraph on the project's own documentation, so the count is unchanged (23.939). It opens page 07, "Built and tested". Felix shares the file with view access.
 
+### Final proofread (18 Dec, after Felix's)
+
+Felix proofread v7 and made no edits; he merged `fix/about-photo` (#35) and `docs/report-final` (#36). This last pass is on branch `docs/report-final-proofread`, off DevEnv.
+
+The whole report was read again, in the same order as the first proofread. Facts that could have changed since then were checked against the merged DevEnv:
+- 281 backend tests: run again, 281 passed;
+- 76 decisions in the log, the last DD-76;
+- Sand on Linen 3,82:1 in `ref/brand/contrast.md`;
+- `fix/custom-amount-hint`, `fix/email-repeat-autofill` and `feature/monitoring-alerts` are still not merged, so "klar og kommer med før lanceringen" and "ikke bygget" stay true;
+- no mention of 16:10 anywhere in the report, so the 4:3 hero needed no text change.
+
+| # | Where | Before | After | Why |
+|---|---|---|---|---|
+| 38 | 4 | som jeg først tegnede i A4 og derfor lavede om til samme 80 mm-rulle. | som jeg først tegnede i A4 og så lavede om til samme 80 mm-rulle. | "Derfor" gave a cause that is not in the sentence. |
+| 39 | 5.2 | bad jeg mit kodeværktøj om noget uklart: at jeg kunne lide designet, som det så ud live, og fik en smal kolonne. | gav jeg mit kodeværktøj en uklar besked: at jeg kunne lide designet, som det så ud live. Jeg fik en smal kolonne. | Liking a design is not a request; the result gets its own sentence. |
+| 40 | 7.1 | To personer er under normen på tre til fem, så et fund kan vise et mønster | To personer er under normen på tre til fem, der skal til, før et fund viser et mønster | The old sentence read as if two people were enough to show a pattern, the opposite of the point. |
+| 41 | 8 | Efter GDPR er Nikita dataansvarlig. | Efter GDPR, forordning (EU) 2016/679, er Nikita dataansvarlig. | The regulation was in Kilder but never cited in the text. |
+| 42 | 10 | og CVR og en betaling på Stripes side | og CVR og af en betaling på Stripes side | Two "og" in a row read as one list; "af" makes the payment a second source of trust. |
+| 43 | Bilag B, P11 | Logo fra hendes navn og et ginkgoblad | Hendes eget logo, renset op | Left over from before Felix's correction (18 Dec) that the logo was hers. |
+
+Count after the pass: 23.978, which is 22 under 24.000. The PDF was rebuilt with 35 pages.
+
 ## How the result was checked
 
 - **The count script:**
